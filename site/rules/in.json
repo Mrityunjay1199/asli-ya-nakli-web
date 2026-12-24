@@ -408,7 +408,7 @@
         ],
         "hinglish": [
           "kyc expire ho gaya",
-          "account band ho jayega",
+          "account … band ho jayega",
           "account block ho jayega",
           "khata band ho jayega"
         ]
@@ -416,10 +416,12 @@
       "notWithScope": "message",
       "notWith": [
         "branch",
+        "net banking",
         "शाखा",
         "wrong pin",
         "incorrect pin",
-        "attempts"
+        "attempts",
+        "reported lost"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
@@ -451,6 +453,8 @@
           "your number … will be suspended",
           "your mobile number … will be blocked",
           "your mobile number … will be suspended",
+          "your mobile number … will be disconnected",
+          "your sim … will be disconnected",
           "sim will be blocked",
           "sim will be deactivated",
           "number will be blocked",
@@ -479,7 +483,9 @@
           "aapka sim … block ho jayega",
           "aapka sim … band ho jayega",
           "aapka number … band kar diya jayega",
-          "aapka number … band ho jayega"
+          "aapka number … band ho jayega",
+          "aapka mobile number … band ho jayega",
+          "aapki bijli … kaat di jayegi"
         ]
       },
       "notWithScope": "message",
@@ -499,6 +505,7 @@
         "re-verification",
         "recharge",
         "recharged",
+        "validity",
         "रिचार्ज",
         "देय",
         "भुगतान न",
@@ -528,6 +535,7 @@
           "parcel contains",
           "parcel seized",
           "parcel … has been seized",
+          "containing drugs",
           "parcel … seized by customs",
           "drugs found",
           "illegal items",
@@ -724,6 +732,7 @@
         "hi": [
           "पार्ट टाइम जॉब",
           "घर बैठे कमाई",
+          "घर बैठे … कमाएं",
           "जॉइनिंग फीस",
           "रोज कमाएं"
         ],
