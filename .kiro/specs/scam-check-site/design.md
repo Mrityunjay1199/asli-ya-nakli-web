@@ -53,7 +53,7 @@ docs/research/official-facts.md, docs/SOURCES.md
 {
   "version": "0.1.0",
   "country": "IN",
-  "checked": "2026-12-26",
+  "checked": "2026-12-25",
   "timeZone": "Asia/Kolkata",
   "sources": { "pib_tcccpr_2025": {"title": "...", "url": "https://www.pib.gov.in/...", "date": "2025-02-12"}, "...": {} },
   "bannedWords": {"en": ["safe", "genuine", "legit", "trusted"], "hi": ["सुरक्षित", "असली है"], "hinglish": ["safe hai", "asli hai"]},
@@ -66,7 +66,7 @@ docs/research/official-facts.md, docs/SOURCES.md
     "tenDigit": {"digits": 10, "source": "pib_1600_rbi_2025"},
     "shortCodes": [{"value": "1909", "meaning": {...}, "source": "trai_ucc_faq"}, {"value": "1930", ...}, {"value": "1963", ...}, {"value": "1800110420", ...}],
     "headerSuffixes": {"P": {...}, "S": {...}, "T": {...}, "G": {...}, "source": "..."},
-    "headerLookup": "https://smsheader.trai.gov.in/",
+    "headerLookup": {"url": "https://smsheader.trai.gov.in/", "source": "trai_header_lookup"},
     "cannotTellOwner": {"en": "...", "hi": "..."}
   },
   "signs": [
@@ -75,10 +75,10 @@ docs/research/official-facts.md, docs/SOURCES.md
       "severity": "high",
       "patterns": {"en": ["digital arrest", "..."], "hi": ["डिजिटल अरेस्ट", "..."], "hinglish": ["digital arrest", "giraftar", "..."]},
       "explain": {"en": "...", "hi": "..."},
-      "source": "pib_digital_arrest_2024"
+      "sources": ["pib_digital_arrest_2024", "pib_digital_arrest_pm_2024"]
     }
   ],
-  "claims": {"bfsi": ["bank", "बैंक", "insurance", "mutual fund", "..."], "government": ["..."]},
+  "claims": {"bfsi": ["bank", "बैंक", "insurance", "mutual fund", "..."], "government": ["..."]},   // checkMessage returns claim keys: "bfsi", "government"
   "alertWords": ["kyc", "blocked", "otp", "...", "ब्लॉक"],
   "partner": {"nijama": {"sign": "job_offer",
                          "template": {"en": "A message offering a job or paid tasks{extra}. Is this a known job-scam pattern?"},
@@ -96,7 +96,7 @@ docs/research/official-facts.md, docs/SOURCES.md
   },
   "rbiLiability": [
     {"id": "rbi_2017", "transactionsTo": "2026-12-31", "count": "working_days_after_bank_message",
-     "zeroWithin": 3, "limitedWithin": 7, "limitedCaps": {...}, "appliesTo": {...}, "notCovered": {...}, "scope": {...}, "source": "rbi_2017"},
+     "zeroWithin": 3, "limitedWithin": 7, "limitedCaps": [{"cap": 5000, "accounts": {...}}, ...], "limitedRule": {...}, "appliesTo": {...}, "notCovered": {...}, "scope": {...}, "source": "rbi_2017"},
     {"id": "rbi_2027", "transactionsFrom": "2027-01-01", "count": "calendar_days_after_transaction",
      "zeroWithin": 5, "appliesTo": {...}, "notCovered": {...}, "scope": {...},
      "oneTimeRelief": {"maxGrossLoss": 50000, "percent": 85, "cap": 25000, "within": 5,
@@ -110,6 +110,8 @@ docs/research/official-facts.md, docs/SOURCES.md
 ```
 
 Only `claims.bfsi` triggers the 1600 Sign (Req 2.2). Sign ids are those in `official-facts.md` → Rule pack map.
+
+The pack also holds, as built in Task 1: `sources[].title` as `{en, hi}`; `sender.tenDigit`, `sender.international`, `sender.otherNumber` meanings; `headerSuffixes.none`; `rbiLiability[].limitedRule` / `afterRule`; `drafts.*.note` and `drafts.chakshu.dateFormat` (`dd/mm/yyyy`); `partner.nijama.join`; `notes.bankDateMissing`, `notes.workingDays`. A Sign carries `sources: [...]` (every source its explanation draws on); the first one is the link shown first. `in.json` is a data file and is exempt from the ~300-line rule (K-023).
 
 Rules: Banned words are matched as whole words over Site text (requirements glossary): Latin with `\b`, Devanagari with whitespace or punctuation (`[\s\p{P}]` or string edge) as the boundary. The `bannedWords` field itself is not scanned. Every sign, series, short code, channel, rule and draft names a `source` id that exists in `sources`, and that source is in `official-facts.md` and names that item (Task 0 records the mapping in `official-facts.md` → "Rule pack map"). A test enforces the id and URL part. All user-facing text (en and hi) for Checker results lives in the pack; `.hocon` instructions hold no facts.
 
@@ -169,7 +171,7 @@ draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, 
 - Refusals from core and `App.page`: `{ok:false, reason, field}` (AGENTS.md) with `reason` a key of the pack's `reasons`. The page shows the pack text in the chosen language. `site-actions.js` and `reviewDetails` turn the key into the pack English text: `{ok:false, reason: <text>, code: <key>, field}` (or `{refusal: <text>}`), and the model puts it in the visitor's language.
 - `partnerText` joins several extras with "and".
 - Quote: the matched words plus up to 4 words on each side, cut from the visitor's original text.
-- Text: matching runs on normalised text with an offset map back to the original, so quotes are cut from the original. NFC, lower-case, zero-width characters stripped, spaces collapsed; Devanagari and Latin patterns matched separately; Latin with word boundaries.
+- Text (K-022): matching runs on normalised text with an offset map back to the original, so quotes are cut from the original. Normalise: NFC, lower-case, zero-width characters stripped, spaces collapsed, Devanagari nukta removed and chandrabindu folded to anusvara (patterns are normalised the same way). A pattern matches at a word start: Latin after `\b`, Devanagari after whitespace, punctuation or the string start; the pattern may end mid-word, so `otp bata` matches "otp batao". A match is ignored when one of the pack's `negations` ("never", "do not", "don't", "mat", "न", "नहीं", "कभी", ...) stands within the 3 words before it, so "never share OTP" does not fire. Patterns in `hi` may mix scripts ("otp बताइए").
 - Numbers (K-020): (1) strip spaces, `-`, `(`, `)` and `.`; any other non-digit except a leading `+` is refused (`field: "number"`), and so is input with no digits left. The 20-character limit is checked on the input as given, before stripping. (2) A leading `+` or `00`: country code 91 → the rest is the national part, marked prefixed; another country code → `international`; `+` or `00` with no digits after it is refused. After `+91`/`0091`, one more leading `0` is dropped (`+91 0 11…`). Else 12 digits starting `91`, or 11 digits starting `0` → the last 10 digits, marked prefixed; else the number as given, bare. (3) On the national part, in order: a pack short code or fixed number (1909, 1930, 1963, 1800110420) → `short_code`; `140…` at 10 digits → `promo_140`; `1600…` / `1601…` → `bfsi_1600` / `service_1601` (series match only at 10 digits; shorter goes on to the next steps); `1800…` → `other_number`; 10 digits and prefixed (an STD landline such as `011…` included) → `ten_digit`; 10 digits, bare, not starting with 0 or 1 → `ten_digit`; anything else → `other_number`.
 - Limits: text 1–4000 chars; number ≤ 20 chars; header ≤ 15 chars; draft `sender` ≤ 20, `summary` ≤ 500; case `title` ≤ 80, `refs` ≤ 5 items of ≤ 40 chars each.
 

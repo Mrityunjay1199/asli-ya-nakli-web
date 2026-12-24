@@ -12,7 +12,7 @@ const DEVANAGARI = /[\u0900-\u097F]/u;
 const LATIN = /[a-z]/u;
 
 /** Keys whose strings are matching data or ids, not Site text. */
-const NOT_SITE_TEXT = new Set(["bannedWords", "patterns", "claims", "alertWords", "source", "id", "url", "value", "alt", "sign", "count", "sendTo"]);
+const NOT_SITE_TEXT = new Set(["bannedWords", "patterns", "claims", "alertWords", "negations", "source", "sources", "id", "url", "value", "alt", "sign", "count", "sendTo"]);
 
 /**
  * Every value of a "source" key anywhere in the pack, with its path.
@@ -24,18 +24,23 @@ function sourceRefs(value, path = "") {
   if (Array.isArray(value)) return value.flatMap((v, i) => sourceRefs(v, `${path}[${i}]`));
   if (value && typeof value === "object") {
     return Object.entries(value).flatMap(([k, v]) =>
-      k === "source" && typeof v === "string" ? [{ path, id: v }] : sourceRefs(v, path ? `${path}.${k}` : k),
+      k === "source" && typeof v === "string"
+        ? [{ path, id: v }]
+        : k === "sources" && Array.isArray(v) && path !== ""
+          ? v.map((id) => ({ path, id }))
+          : sourceRefs(v, path ? `${path}.${k}` : k),
     );
   }
   return [];
 }
 
 /**
- * The Sign family ids marked "Kept" in the facts file's family table.
- * @returns {string[]}
+ * The Sign families marked "Kept" in the facts file's family table, with their source ids.
+ * @returns {Map<string, string[]>}
  */
-function keptFamilyIds() {
-  return [...facts.matchAll(/^\| `([a-z_]+)` \| [^|]+ \| Kept/gmu)].map((m) => m[1]);
+function keptFamilies() {
+  const rows = [...facts.matchAll(/^\| `([a-z_]+)` \| [^|]+ \| Kept[^|]*\| ([^\n]*)\|$/gmu)];
+  return new Map(rows.map((m) => [m[1], [...m[2].matchAll(/`([a-z0-9_]+)`/gu)].map((x) => x[1])]));
 }
 
 test("pack has version, checked date and time zone", () => {
@@ -50,13 +55,13 @@ test("every source has an https URL that is in official-facts.md", () => {
     assert.match(s.url, /^https:\/\//u, id);
     assert.ok(facts.includes(s.url), `${id}: ${s.url} is not in official-facts.md`);
     assert.ok(facts.includes(`\`${id}\``), `${id} is not named in the Rule pack map`);
-    assert.ok(s.title.length > 0, id);
+    assert.ok(s.title.en.length > 0 && DEVANAGARI.test(s.title.hi), id);
   }
 });
 
 test("every source reference resolves", () => {
   const refs = sourceRefs(pack);
-  assert.ok(refs.length > 30);
+  assert.ok(refs.length > 40);
   for (const { path, id } of refs) assert.ok(id in pack.sources, `${path}: unknown source ${id}`);
 });
 
@@ -87,10 +92,14 @@ test("reporting windows match the facts", () => {
   );
 });
 
-test("the pack ships exactly the Sign families kept in the facts file", () => {
-  const kept = keptFamilyIds();
-  assert.equal(kept.length, 12);
-  assert.deepEqual(pack.signs.map((/** @type {{id: string}} */ s) => s.id).sort(), [...kept].sort());
+test("the pack ships exactly the Sign families kept in the facts file, with the same sources", () => {
+  const kept = keptFamilies();
+  assert.equal(kept.size, 12);
+  assert.deepEqual(pack.signs.map((/** @type {{id: string}} */ s) => s.id).sort(), [...kept.keys()].sort());
+  for (const sign of pack.signs) {
+    assert.ok(sign.sources.length > 0, sign.id);
+    assert.deepEqual([...sign.sources].sort(), [...(kept.get(sign.id) ?? [])].sort(), sign.id);
+  }
 });
 
 test("each Sign has patterns in en, hi and Hinglish and explanations in en and hi", () => {

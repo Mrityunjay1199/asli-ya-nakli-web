@@ -1,4 +1,4 @@
-# Challenge rules used by the spec (checked 26 Dec 2026)
+# Challenge rules used by the spec (checked 25 Dec 2026)
 
 Devpost pages return 403 to scripts, so these come from search-result extracts. The owner re-checks the Medium items on Devpost before submission.
 
