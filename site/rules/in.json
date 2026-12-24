@@ -344,6 +344,7 @@
           "enforcement directorate",
           "arrest warrant",
           "money laundering case",
+          "involved in money laundering",
           "case against you",
           "trai officer",
           "from trai",
@@ -365,6 +366,7 @@
           "नारकोटिक्स विभाग"
         ],
         "hinglish": [
+          "money laundering ka case",
           "giraftar kar",
           "giraftari ho",
           "arrest kar lenge",
@@ -402,6 +404,7 @@
           "card will be blocked",
           "your … account has been blocked",
           "your account has been blocked",
+          "your account has been temporarily blocked",
           "your … account has been suspended",
           "your account has been suspended"
         ],
@@ -461,7 +464,10 @@
         "as per your request",
         "as requested",
         "अनुरोध पर",
-        "temporarily blocked due"
+        "temporarily blocked due",
+        "minimum due",
+        "not paid",
+        "overdue"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
@@ -528,6 +534,7 @@
           "aapka number … band ho jayega",
           "aapka mobile number … band ho jayega",
           "aapka sim … band kar diya jayega",
+          "aapka sim … deactivate ho jayega",
           "aapki bijli … kaat di jayegi"
         ]
       },
@@ -737,6 +744,7 @@
         "with the driver",
         "with your driver",
         "with your captain",
+        "with captain",
         "with the rider",
         "with your professional",
         "with the technician",
@@ -882,6 +890,8 @@
           "task complete karo",
           "roz kamao",
           "roz kamaye",
+          "roj kamao",
+          "roj kamaye",
           "daily kamai"
         ]
       },
@@ -1006,6 +1016,7 @@
         "hi": [
           "हमारी हिरासत में",
           "पुलिस हिरासत में है",
+          "पुलिस की हिरासत में",
           "तुरंत पैसे भेजो",
           "तुरंत पैसे भेजें"
         ],
@@ -1013,6 +1024,8 @@
           "hamari hirasat mein",
           "police hirasat mein hai",
           "police custody mein",
+          "police ki custody mein",
+          "police ki hirasat mein",
           "humari custody mein",
           "hamari custody mein",
           "turant paise bhejo",
