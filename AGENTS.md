@@ -64,6 +64,7 @@ docs/                 STATUS, DECISIONS, research, SOURCES
 ## Secrets
 - Never in the repo, tests, logs or commit messages. Keys live outside the repo: laptop `~/Personal/hackathons/secrets/.env`; PC the same path in WSL. `.env.example` lists names only.
 - Never ask the owner to paste a key into chat.
+- When you run another coding agent (opencode, Codex, ...) from a shell, do not load `secrets/.env` into its environment unless that task needs a key. Loaded keys let the agent reach paid models and services. Pass a single key for a single run instead.
 
 ## Git and machines
 - Work happens on the owner's PC (WSL `~/Personal/<repo>`) or laptop (`~/Personal/<repo>`). GitHub is the hand-off: **commit and push at the end of every task and update `docs/STATUS.md` before ending a session**, so any agent on either machine can continue.
