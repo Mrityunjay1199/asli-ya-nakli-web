@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard generated, copied and secret files",
+      "trigger": "PreToolUse",
+      "description": "Blocks agent writes, moves and deletes to files that must not be edited by hand: the copied runtime, generated files, copied core, .env and secrets (rules in .kiro/scripts/protected-paths.json). Runs only on file-writing tools, never on reads or the shell; fails open on any internal error.",
+      "matcher": "^(fs_write|str_replace|fs_append|delete_file|smart_relocate)$",
+      "action": {
+        "type": "command",
+        "command": "p=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.kiro/scripts/path-guard.py\"; python3 \"$p\"; s=$?; if [ \"$s\" -eq 3 ]; then exit 2; fi; exit 0",
+        "timeout": 10
+      }
+    }
+  ]
+}

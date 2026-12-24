@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Decide, skip owner items, hand off",
+      "trigger": "Stop",
+      "description": "Before ending a run: decide normal questions instead of asking, park owner items for the end of the spec, and leave STATUS.md, commits and push in order so work continues on the other machine (AGENTS.md, D-006).",
+      "action": {
+        "type": "agent",
+        "prompt": "Only if this session has been building a spec's tasks; in planning, Q&A, research or any other chat, ignore this and end normally. Check before ending (AGENTS.md): 1) If your last message asks the owner something that is not an owner item, don't wait: take the recommended option, act on it, log a K-row in docs/DECISIONS.md with one line of why, and continue. Owner items are only: cost, accounts, keys or secrets, published wording or a public release, a change of direction, and anything listed in docs/STATUS.md -> Needs owner. 2) If a task needs the owner and other tasks don't depend on it, leave that task unchecked, add it to docs/STATUS.md -> Needs owner with the task id and what is needed, and carry on. 3) Otherwise continue with the next unchecked task of the active spec. Never start another spec without the owner's go, and start nothing if the owner paused work or said another session is running it. 4) When every task is done: run the final checks, get the fresh final review, fix every HIGH and MEDIUM finding, then ask the owner once, all items together, in Hinglish: numbered options with the recommendation first, ending with 'Other: write your own answer'. 5) Before ending any session that changed files: docs/STATUS.md says the active spec, the next step and what is uncommitted; everything is committed and pushed, so an agent on the other machine can continue. If not, do it now. If none of this applies, end normally."
+      }
+    }
+  ]
+}

@@ -70,4 +70,5 @@ docs/                 STATUS, DECISIONS, research, SOURCES
 - The laptop is the owner's organisation laptop: no system installs (no apt, no sudo, no global npm). Project-local `npm install` only.
 - Commits keep the owner's git identity and end with the trailer `AI-Agent: <tool> (<model>)`.
 - Stage files by name (never `git add -A` / `git add .`). Never amend, force-push or rewrite pushed history. Never change git config.
+- Kiro hooks in `.kiro/hooks/` enforce the rules above (guard for generated, copied and secret files; decide instead of asking; hand-off check; Discord alert on the PC). Other agents have no hooks: follow the same rules by hand.
 - Conventional commits scoped to the spec, e.g. `feat(scam-check-site): ...`.
