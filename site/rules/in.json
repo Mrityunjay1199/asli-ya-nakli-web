@@ -397,7 +397,9 @@
           "account will be blocked",
           "account will be permanently blocked",
           "account will be suspended",
-          "card will be blocked"
+          "card will be blocked",
+          "account has been blocked",
+          "account has been suspended"
         ],
         "hi": [
           "खाता … बंद हो जाएगा",
@@ -405,6 +407,8 @@
           "अकाउंट … ब्लॉक हो जाएगा",
           "अकाउंट … बंद हो जाएगा",
           "खाता … बंद कर दिया जाएगा",
+          "खाता ब्लॉक कर दिया गया",
+          "खाता बंद कर दिया गया",
           "खाता … ब्लॉक कर दिया जाएगा",
           "अकाउंट … ब्लॉक कर दिया जाएगा",
           "अकाउंट … बंद कर दिया जाएगा",
@@ -421,6 +425,8 @@
           "khata … block kar diya jayega",
           "khata … band kar diya jayega",
           "account … block kar diya jayega",
+          "account block ho gaya",
+          "account band ho gaya",
           "account … band kar diya jayega",
           "card … block ho jayega",
           "card … band ho jayega",
@@ -444,7 +450,9 @@
         "netflix",
         "instagram",
         "sim card",
-        "सिम कार्ड"
+        "सिम कार्ड",
+        "as per your request",
+        "temporarily"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
@@ -502,7 +510,6 @@
           "bijli connection … kaat diya jayega",
           "electricity connection … kaat diya jayega",
           "connection … kaat diya jayega",
-          "aaj raat … kat jayegi",
           "aapki bijli … kat jayegi",
           "aapki light … kat jayegi",
           "aapka connection … kat jayega",
@@ -584,6 +591,7 @@
           "पार्सल में ड्रग्स",
           "पार्सल जब्त",
           "पार्सल पकड़ा गया",
+          "पार्सल कस्टम ने पकड़",
           "जिसमें ड्रग्स",
           "पार्सल में नशीले पदार्थ",
           "पार्सल में नकली पासपोर्ट"
@@ -592,6 +600,7 @@
           "parcel mein drugs",
           "courier mein drugs",
           "parcel pakda gaya",
+          "parcel customs ne pakad",
           "parcel mein drugs mile",
           "jisme drugs"
         ]
@@ -612,6 +621,9 @@
         "en": [
           "send me the code",
           "please send the otp",
+          "kindly send the otp",
+          "send the otp to this number",
+          "send the otp to me",
           "give me the otp",
           "tell me the code",
           "tell me the … code",
@@ -648,6 +660,8 @@
           "ओटीपी … भेज दो",
           "ओटीपी … भेजिए",
           "ओटीपी … भेजो",
+          "ओटीपी दे दीजिए",
+          "ओटीपी दीजिए",
           "कोड भेजो",
           "कोड भेज दो",
           "कोड भेज दीजिए",
@@ -677,6 +691,8 @@
           "otp … share kij",
           "otp … send karo",
           "otp bolo",
+          "otp bol",
+          "otp dijiye",
           "upi pin daal",
           "code … bata",
           "code … forward kar",
@@ -749,7 +765,25 @@
         "अमेजन … को",
         "फ्लिपकार्ट … को",
         "स्विगी … को",
-        "जोमैटो … को"
+        "जोमैटो … को",
+        "उबर … को",
+        "ओला … को",
+        "रैपिडो … को",
+        "ब्लिंकिट … को",
+        "जेप्टो … को",
+        "uber … को",
+        "ola … को",
+        "rapido … को",
+        "swiggy … को",
+        "zomato … को",
+        "amazon … को",
+        "flipkart … को",
+        "blinkit … को",
+        "zepto … को",
+        "driver … को",
+        "delivery … को",
+        "at the time of delivery",
+        "डिलीवरी के समय"
       ],
       "notWithCode": true,
       "explain": {
