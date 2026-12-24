@@ -402,6 +402,10 @@
           "खाता बंद हो जाएगा",
           "खाता ब्लॉक हो जाएगा",
           "अकाउंट ब्लॉक हो जाएगा",
+          "खाता … बंद कर दिया जाएगा",
+          "खाता … ब्लॉक कर दिया जाएगा",
+          "अकाउंट … ब्लॉक कर दिया जाएगा",
+          "अकाउंट … बंद कर दिया जाएगा",
           "कार्ड बंद हो जाएगा",
           "कार्ड ब्लॉक हो जाएगा",
           "kyc खत्म हो गया"
@@ -409,6 +413,10 @@
         "hinglish": [
           "kyc expire ho gaya",
           "account … band ho jayega",
+          "khata … block kar diya jayega",
+          "khata … band kar diya jayega",
+          "account … block kar diya jayega",
+          "account … band kar diya jayega",
           "account block ho jayega",
           "khata band ho jayega"
         ]
@@ -421,7 +429,8 @@
         "wrong pin",
         "incorrect pin",
         "attempts",
-        "reported lost"
+        "reported lost",
+        "new card"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
@@ -463,6 +472,7 @@
         ],
         "hi": [
           "बिल अपडेट नहीं",
+          "आपका सिम … बंद कर दिया जाएगा",
           "आपकी बिजली … काट दी जाएगी",
           "आपकी बिजली … कट जाएगी",
           "आपका बिजली कनेक्शन … काट दिया जाएगा",
@@ -485,6 +495,7 @@
           "aapka number … band kar diya jayega",
           "aapka number … band ho jayega",
           "aapka mobile number … band ho jayega",
+          "aapka sim … band kar diya jayega",
           "aapki bijli … kaat di jayegi"
         ]
       },
@@ -495,6 +506,11 @@
         "planned",
         "shutdown",
         "non-payment",
+        "non payment",
+        "nonpayment",
+        "arrears",
+        "pending bill",
+        "bill payment",
         "dues",
         "not been used",
         "not paid",
@@ -573,6 +589,9 @@
       "patterns": {
         "en": [
           "send me the code",
+          "please send the otp",
+          "give me the otp",
+          "tell me the code",
           "share the code",
           "share the otp",
           "share the … otp",
@@ -598,6 +617,8 @@
           "कोड बता",
           "कोड … बता दीजिए",
           "ओटीपी … बता",
+          "ओटीपी शेयर की",
+          "ओटीपी … शेयर कर",
           "कोड भेजो",
           "कोड भेज दो",
           "कोड भेज दीजिए",
@@ -619,6 +640,10 @@
         ],
         "hinglish": [
           "otp … bata",
+          "otp … share kar",
+          "otp share kij",
+          "code … bata",
+          "code … forward kar",
           "code bhejo",
           "code bhej do",
           "code bhej dijiye",
