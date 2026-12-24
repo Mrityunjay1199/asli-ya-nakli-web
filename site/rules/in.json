@@ -398,8 +398,10 @@
           "account will be permanently blocked",
           "account will be suspended",
           "card will be blocked",
-          "account has been blocked",
-          "account has been suspended"
+          "your … account has been blocked",
+          "your account has been blocked",
+          "your … account has been suspended",
+          "your account has been suspended"
         ],
         "hi": [
           "खाता … बंद हो जाएगा",
@@ -407,8 +409,8 @@
           "अकाउंट … ब्लॉक हो जाएगा",
           "अकाउंट … बंद हो जाएगा",
           "खाता … बंद कर दिया जाएगा",
-          "खाता ब्लॉक कर दिया गया",
-          "खाता बंद कर दिया गया",
+          "आपका खाता … कर दिया गया",
+          "आपका अकाउंट … कर दिया गया",
           "खाता … ब्लॉक कर दिया जाएगा",
           "अकाउंट … ब्लॉक कर दिया जाएगा",
           "अकाउंट … बंद कर दिया जाएगा",
@@ -425,8 +427,10 @@
           "khata … block kar diya jayega",
           "khata … band kar diya jayega",
           "account … block kar diya jayega",
-          "account block ho gaya",
-          "account band ho gaya",
+          "aapka … account block ho gaya",
+          "aapka account block ho gaya",
+          "aapka account band ho gaya",
+          "aapka khata band ho gaya",
           "account … band kar diya jayega",
           "card … block ho jayega",
           "card … band ho jayega",
@@ -444,7 +448,6 @@
         "attempts",
         "reported lost",
         "new card",
-        "pan is not linked",
         "debit transactions",
         "inactivity",
         "netflix",
@@ -620,6 +623,7 @@
       "patterns": {
         "en": [
           "send me the code",
+          "send me the … code",
           "please send the otp",
           "kindly send the otp",
           "send the otp to this number",
@@ -696,6 +700,7 @@
           "upi pin daal",
           "code … bata",
           "code … forward kar",
+          "otp … forward kar",
           "code bhejo",
           "code bhej do",
           "code bhej dijiye",
@@ -903,9 +908,11 @@
         ],
         "hinglish": [
           "lottery lagi",
+          "lottery jeet",
           "inaam jeeta",
           "gift jeeta",
-          "jeet gaye ho"
+          "jeet gaye ho",
+          "lucky draw mein"
         ]
       },
       "explain": {
@@ -999,6 +1006,9 @@
         "hinglish": [
           "hamari hirasat mein",
           "police hirasat mein hai",
+          "police custody mein",
+          "humari custody mein",
+          "hamari custody mein",
           "turant paise bhejo",
           "jaldi paise bhejo",
           "paise bhejo abhi"
