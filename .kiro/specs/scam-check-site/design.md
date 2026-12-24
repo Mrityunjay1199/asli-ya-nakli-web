@@ -55,7 +55,7 @@ docs/research/official-facts.md, docs/SOURCES.md
   "country": "IN",
   "checked": "2026-12-26",
   "timeZone": "Asia/Kolkata",
-  "sources": { "trai_tcccpr_2025": {"title": "...", "url": "https://www.pib.gov.in/...", "date": "2025-02-12"}, "...": {} },
+  "sources": { "pib_tcccpr_2025": {"title": "...", "url": "https://www.pib.gov.in/...", "date": "2025-02-12"}, "...": {} },
   "bannedWords": {"en": ["safe", "genuine", "legit", "trusted"], "hi": ["सुरक्षित", "असली है"], "hinglish": ["safe hai", "asli hai"]},
   "sender": {
     "series": [
@@ -64,7 +64,7 @@ docs/research/official-facts.md, docs/SOURCES.md
       {"id": "service_1601", "prefix": "1601", "meaning": {...}, "source": "..."}
     ],
     "tenDigit": {"digits": 10, "source": "pib_1600_rbi_2025"},
-    "shortCodes": [{"value": "1909", "meaning": {...}, "source": "..."}, {"value": "1930", ...}],
+    "shortCodes": [{"value": "1909", "meaning": {...}, "source": "trai_ucc_faq"}, {"value": "1930", ...}, {"value": "1963", ...}, {"value": "1800110420", ...}],
     "headerSuffixes": {"P": {...}, "S": {...}, "T": {...}, "G": {...}, "source": "..."},
     "headerLookup": "https://smsheader.trai.gov.in/",
     "cannotTellOwner": {"en": "...", "hi": "..."}
@@ -109,7 +109,7 @@ docs/research/official-facts.md, docs/SOURCES.md
 }
 ```
 
-Only `claims.bfsi` triggers the 1600 Sign (Req 2.2). Sign ids in `partner.extra` are examples until Task 0 fixes the family ids.
+Only `claims.bfsi` triggers the 1600 Sign (Req 2.2). Sign ids are those in `official-facts.md` → Rule pack map.
 
 Rules: Banned words are matched as whole words over Site text (requirements glossary): Latin with `\b`, Devanagari with whitespace or punctuation (`[\s\p{P}]` or string edge) as the boundary. The `bannedWords` field itself is not scanned. Every sign, series, short code, channel, rule and draft names a `source` id that exists in `sources`, and that source is in `official-facts.md` and names that item (Task 0 records the mapping in `official-facts.md` → "Rule pack map"). A test enforces the id and URL part. All user-facing text (en and hi) for Checker results lives in the pack; `.hocon` instructions hold no facts.
 
@@ -143,7 +143,7 @@ checkMessage({ text, number?, numberKind?: "ten_digit", header?, channel?: "call
 checkSender({ number? | header? | numberKind?, channel?, claims?, alert? }, rules)   // exactly one of number, header or numberKind
   -> { ok: true,
        kind: "promo_140"|"bfsi_1600"|"service_1601"|"ten_digit"|"international"|"short_code"|"other_number"|"header",
-       meaning: {en, hi}, header?: {operatorCode, areaCode, sender, suffix, suffixMeaning}, signs: [...], source,   // operator and area as raw letters
+       meaning: {en, hi}, header?: {operatorCode, areaCode, sender, suffix, suffixMeaning}   // operator and area letters shown raw, never named (K-018), signs: [...], source,   // operator and area as raw letters
        lookup?, cannotTellOwner: {en, hi} }
    | { ok: false, reason, field }
 
@@ -163,14 +163,14 @@ draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, 
 
 ```
 
-- `checkMessage` passes its `claims`, `channel` and whether an alert word was found to `checkSender`. The 1600-series Sign fires only for `channel: "call"`, a BFSI claim (government too only if Task 0 found a source, Req 2.2) and `ten_digit`. The -P Sign fires only for an alert word and a -P suffix. A header without a suffix parses with "no suffix shown" and no suffix Sign.
+- `checkMessage` passes its `claims`, `channel` and whether an alert word was found to `checkSender`. The 1600-series Sign fires only for `channel: "call"`, a BFSI claim (K-017) and `ten_digit`. The -P Sign fires only for an alert word and a -P suffix. A header without a suffix parses with "no suffix shown" and no suffix Sign.
 - Sender Signs: `checkSender` emits them; `checkMessage` copies them into `signs` with `quote` = the number or header as given, or `null` plus the `fromWhatYouSaid` note when only `numberKind` was given. `numberKind` alone gives a sender result with `kind: "ten_digit"` and no number.
 - Verdict: computed over the message Signs plus every sender Sign (both sender Signs are `medium`, so alone they give `be_careful`): any `high` sign → `do_not_respond`; else any sign → `be_careful`; else `no_signs_found` with the note.
 - Refusals from core and `App.page`: `{ok:false, reason, field}` (AGENTS.md) with `reason` a key of the pack's `reasons`. The page shows the pack text in the chosen language. `site-actions.js` and `reviewDetails` turn the key into the pack English text: `{ok:false, reason: <text>, code: <key>, field}` (or `{refusal: <text>}`), and the model puts it in the visitor's language.
 - `partnerText` joins several extras with "and".
 - Quote: the matched words plus up to 4 words on each side, cut from the visitor's original text.
 - Text: matching runs on normalised text with an offset map back to the original, so quotes are cut from the original. NFC, lower-case, zero-width characters stripped, spaces collapsed; Devanagari and Latin patterns matched separately; Latin with word boundaries.
-- Numbers: strip spaces and `-`; `+91`, `91` (12 digits) or a leading `0` before 10 digits is removed; then, in order: `140…` → `promo_140`; `1600…` / `1601…` → service series; a pack short code → `short_code`; `+` and not `+91` → `international`; any other 10 digits → `ten_digit`; anything else → `other_number` (any other length or form).
+- Numbers: strip spaces and `-`; `+91`, `91` (12 digits) or a leading `0` before 10 digits is removed; then, in order: a pack short code or fixed number (1909, 1930, 1963, 1800110420) → `short_code`; `140…` → `promo_140`; `1600…` / `1601…` → service series; `+` and not `+91` → `international`; 10 digits not starting with 0 or 1 → `ten_digit`; anything else → `other_number` (any other length or form).
 - Limits: text 1–4000 chars; number ≤ 20 chars; header ≤ 15 chars; draft `sender` ≤ 20, `summary` ≤ 500; case `title` ≤ 80, `refs` ≤ 5 items of ≤ 40 chars each.
 
 ## Page (`js/page/`)
