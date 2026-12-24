@@ -393,7 +393,6 @@
         "en": [
           "kyc expired",
           "kyc has expired",
-          "kyc is not updated",
           "kyc will expire",
           "kyc expires today",
           "account will be blocked",
@@ -407,7 +406,6 @@
           "अकाउंट ब्लॉक हो जाएगा",
           "कार्ड बंद हो जाएगा",
           "कार्ड ब्लॉक हो जाएगा",
-          "केवाईसी अपडेट नहीं है",
           "kyc खत्म हो गया"
         ],
         "hinglish": [
@@ -431,37 +429,56 @@
       "severity": "high",
       "patterns": {
         "en": [
-          "your electricity will be disconnected",
-          "your electricity will be cut",
-          "your power will be cut",
-          "your connection will be disconnected",
-          "your gas connection will be disconnected",
-          "your gas connection will be cut",
-          "your sim will be blocked",
-          "your sim will be deactivated",
-          "your number will be disconnected",
-          "your mobile number will be blocked",
-          "your mobile number will be disconnected",
-          "your number will be blocked"
+          "bill was not updated",
+          "bill is not updated",
+          "will be disconnected tonight",
+          "will be disconnected today",
+          "your electricity … will be disconnected",
+          "your electricity … will be cut",
+          "your power … will be disconnected",
+          "your connection … will be disconnected",
+          "your gas connection … will be disconnected",
+          "your sim … will be blocked",
+          "your sim … will be deactivated",
+          "your number … will be blocked",
+          "your number … will be disconnected",
+          "your number … will be suspended",
+          "your mobile number … will be blocked",
+          "your mobile number … will be suspended"
         ],
         "hi": [
-          "आपकी बिजली कट",
-          "आपकी बिजली काट",
-          "आपका बिजली कनेक्शन कट",
-          "आपका कनेक्शन काट",
-          "आपका सिम बंद",
-          "आपका सिम ब्लॉक",
-          "आपका नंबर बंद"
+          "बिल अपडेट नहीं",
+          "आपकी बिजली … काट दी जाएगी",
+          "आपकी बिजली … कट जाएगी",
+          "आपका बिजली कनेक्शन … काट दिया जाएगा",
+          "आपका कनेक्शन … काट दिया जाएगा",
+          "आपका सिम … बंद हो जाएगा",
+          "आपका सिम … ब्लॉक हो जाएगा",
+          "आपका नंबर … बंद कर दिया जाएगा",
+          "आपका मोबाइल नंबर … बंद कर दिया जाएगा",
+          "आपका नंबर … बंद हो जाएगा"
         ],
         "hinglish": [
-          "aapki bijli kat",
-          "aapki light kat",
-          "aapka connection kat",
-          "aapka sim band",
-          "aapka sim block",
-          "aapka number band"
+          "bill update nahi",
+          "aapki bijli … kat jayegi",
+          "aapki light … kat jayegi",
+          "aapka connection … kat jayega",
+          "aapka sim … block ho jayega",
+          "aapka sim … band ho jayega",
+          "aapka number … band kar diya jayega",
+          "aapka number … band ho jayega"
         ]
       },
+      "notWith": [
+        "maintenance",
+        "in your area",
+        "planned",
+        "shutdown",
+        "मेंटेनेंस",
+        "क्षेत्र में",
+        "rakhrakhav",
+        "inverter"
+      ],
       "explain": {
         "en": "Calls or messages threatening to disconnect your mobile number are a known fraud: DoT and TRAI do not authorise anyone to make such calls, and a disconnection for billing or KYC is done by your telecom operator. KYC and payment messages about electricity and gas are a fraud category DoT lists for Chakshu reports.",
         "hi": "मोबाइल नंबर काटने की धमकी वाली कॉल या संदेश एक जानी-पहचानी ठगी है: DoT और TRAI किसी को ऐसी कॉल करने का अधिकार नहीं देते, और बिल या KYC की वजह से कनेक्शन आपकी टेलीकॉम कंपनी काटती है। बिजली और गैस के KYC या भुगतान वाले संदेश ठगी की वह श्रेणी हैं जिसे DoT चक्षु शिकायतों के लिए गिनता है।"
@@ -548,17 +565,16 @@
         ]
       },
       "notWith": [
-        "delivery agent",
-        "delivery executive",
-        "delivery person",
-        "delivery partner",
-        "delivery associate",
-        "delivery boy",
+        "delivery",
+        "wishmaster",
+        "professional",
+        "technician",
         "driver",
         "captain",
         "rider",
         "डिलीवरी"
       ],
+      "notWithCode": true,
       "explain": {
         "en": "Banks and other payment companies never ask for your password, PIN, OTP or CVV. Do not share them, your card details or your UPI PIN with anyone.",
         "hi": "बैंक और दूसरी पेमेंट कंपनियाँ कभी आपका पासवर्ड, PIN, OTP या CVV नहीं माँगतीं। इन्हें, अपने कार्ड की जानकारी या UPI PIN किसी को न बताएँ।"
@@ -811,8 +827,8 @@
       "id": "bfsi_not_1600",
       "severity": "medium",
       "explain": {
-        "en": "Banks, insurers, mutual funds, stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number.",
-        "hi": "बैंक, बीमा कंपनियाँ, म्यूचुअल फ़ंड, स्टॉकब्रोकर और TRAI के 1600 निर्देशों में बताई गई दूसरी संस्थाएँ सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से करती हैं, यह उनके लिए अनिवार्य है। यह कॉल ख़ुद को बैंक या ऐसी संस्था बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
+        "en": "Banks, insurers, mutual funds, qualified stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number.",
+        "hi": "बैंक, बीमा कंपनियाँ, म्यूचुअल फ़ंड, क्वालिफ़ाइड स्टॉकब्रोकर और TRAI के 1600 निर्देशों में बताई गई दूसरी संस्थाओं को सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से ही करनी होती है। यह कॉल ख़ुद को बैंक या ऐसी संस्था बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
       },
       "sources": [
         "pib_1600_rbi_2025",
@@ -880,10 +896,36 @@
     "notAfterBefore": [
       "worry",
       "panic",
-      "ghabraiye",
-      "ghabrao",
-      "घबराइए",
-      "घबराएं"
+      "be",
+      "hesitate",
+      "delay",
+      "disconnect",
+      "cut"
+    ],
+    "windowStops": [
+      "and",
+      "just",
+      "then",
+      "aur",
+      "bas",
+      "phir",
+      "और",
+      "बस",
+      "फिर"
+    ],
+    "pairs": [
+      [
+        "कभी",
+        "नहीं"
+      ],
+      [
+        "kabhi",
+        "nahi"
+      ],
+      [
+        "never",
+        "ask"
+      ]
     ],
     "notAfterAfter": [
       "to",
