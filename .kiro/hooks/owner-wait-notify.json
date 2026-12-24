@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Notify owner when Kiro waits",
+      "trigger": "Stop",
+      "description": "When a Kiro chat stops and waits for the owner, post a Discord alert through /usr/local/bin/kiro-notify on the builder PC (D-234). Does nothing where that script doesn't exist (laptop, CI).",
+      "action": {
+        "type": "command",
+        "command": "[ -x /usr/local/bin/kiro-notify ] && /usr/local/bin/kiro-notify; exit 0",
+        "timeout": 20
+      }
+    }
+  ]
+}
