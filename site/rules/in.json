@@ -368,7 +368,9 @@
           "giraftar kar",
           "giraftari ho",
           "arrest kar lenge",
-          "case darj",
+          "pe case darj",
+          "par case darj",
+          "khilaf case darj",
           "cbi se bol",
           "police se bol",
           "custom department se"
@@ -391,6 +393,7 @@
         "en": [
           "kyc expired",
           "kyc has expired",
+          "kyc is not updated",
           "kyc will expire",
           "kyc expires today",
           "account will be blocked",
@@ -402,6 +405,9 @@
           "खाता बंद हो जाएगा",
           "खाता ब्लॉक हो जाएगा",
           "अकाउंट ब्लॉक हो जाएगा",
+          "कार्ड बंद हो जाएगा",
+          "कार्ड ब्लॉक हो जाएगा",
+          "केवाईसी अपडेट नहीं है",
           "kyc खत्म हो गया"
         ],
         "hinglish": [
@@ -425,32 +431,35 @@
       "severity": "high",
       "patterns": {
         "en": [
-          "electricity will be disconnected",
-          "electricity will be cut",
-          "power will be cut",
-          "connection will be disconnected",
-          "gas connection will be disconnected",
-          "gas connection will be cut",
-          "sim will be blocked",
-          "sim will be deactivated",
-          "number will be disconnected",
-          "number will be blocked"
+          "your electricity will be disconnected",
+          "your electricity will be cut",
+          "your power will be cut",
+          "your connection will be disconnected",
+          "your gas connection will be disconnected",
+          "your gas connection will be cut",
+          "your sim will be blocked",
+          "your sim will be deactivated",
+          "your number will be disconnected",
+          "your mobile number will be blocked",
+          "your mobile number will be disconnected",
+          "your number will be blocked"
         ],
         "hi": [
-          "बिजली कट जाएगी",
-          "बिजली काट दी जाएगी",
-          "कनेक्शन काट दिया जाएगा",
-          "सिम बंद हो जाएगा",
-          "सिम ब्लॉक हो जाएगा",
-          "नंबर बंद हो जाएगा"
+          "आपकी बिजली कट",
+          "आपकी बिजली काट",
+          "आपका बिजली कनेक्शन कट",
+          "आपका कनेक्शन काट",
+          "आपका सिम बंद",
+          "आपका सिम ब्लॉक",
+          "आपका नंबर बंद"
         ],
         "hinglish": [
-          "bijli kat jayegi",
-          "bijli cut ho jayegi",
-          "light kat jayegi",
-          "sim band ho jayega",
-          "sim block ho jayega",
-          "number band ho jayega"
+          "aapki bijli kat",
+          "aapki light kat",
+          "aapka connection kat",
+          "aapka sim band",
+          "aapka sim block",
+          "aapka number band"
         ]
       },
       "explain": {
@@ -479,14 +488,14 @@
         "hi": [
           "पार्सल में ड्रग्स",
           "पार्सल जब्त",
-          "नशीले पदार्थ",
+          "पार्सल में नशीले पदार्थ",
           "पार्सल में नकली पासपोर्ट"
         ],
         "hinglish": [
           "parcel mein drugs",
           "courier mein drugs",
           "parcel pakda gaya",
-          "drugs mile"
+          "parcel mein drugs mile"
         ]
       },
       "explain": {
@@ -513,19 +522,18 @@
           "enter your upi pin",
           "share your pin",
           "share your upi pin",
-          "cvv number",
+          "tell me the cvv",
           "share your cvv",
           "share your password",
           "card number and cvv"
         ],
         "hi": [
-          "ओटीपी बताएं",
-          "ओटीपी बताइए",
-          "ओटीपी शेयर करें",
-          "ओटीपी भेजें",
-          "पिन बताएं",
-          "पासवर्ड बताएं",
-          "सीवीवी बताएं",
+          "ओटीपी बता",
+          "ओटीपी भेज",
+          "ओटीपी शेयर कर",
+          "पिन बता",
+          "पासवर्ड बता",
+          "सीवीवी बता",
           "otp बता",
           "otp शेयर",
           "otp भेज"
@@ -535,9 +543,22 @@
           "otp bhej",
           "otp share karo",
           "pin bata",
-          "password bata"
+          "password bata",
+          "cvv bata"
         ]
       },
+      "notWith": [
+        "delivery agent",
+        "delivery executive",
+        "delivery person",
+        "delivery partner",
+        "delivery associate",
+        "delivery boy",
+        "driver",
+        "captain",
+        "rider",
+        "डिलीवरी"
+      ],
       "explain": {
         "en": "Banks and other payment companies never ask for your password, PIN, OTP or CVV. Do not share them, your card details or your UPI PIN with anyone.",
         "hi": "बैंक और दूसरी पेमेंट कंपनियाँ कभी आपका पासवर्ड, PIN, OTP या CVV नहीं माँगतीं। इन्हें, अपने कार्ड की जानकारी या UPI PIN किसी को न बताएँ।"
@@ -590,16 +611,18 @@
           "part-time job",
           "earn per day",
           "earn from home",
-          "daily income",
-          "like videos",
-          "rate hotels",
+          "daily income from home",
+          "like videos and earn",
+          "rate hotels and earn",
           "prepaid task",
-          "registration fee"
+          "job registration fee",
+          "joining fee",
+          "registration fee for the job"
         ],
         "hi": [
           "पार्ट टाइम जॉब",
           "घर बैठे कमाई",
-          "रजिस्ट्रेशन फीस",
+          "जॉइनिंग फीस",
           "रोज कमाएं"
         ],
         "hinglish": [
@@ -689,7 +712,7 @@
           "nude video",
           "nude photo",
           "obscene video",
-          "private video",
+          "your private video",
           "viral your video",
           "make your video viral",
           "recorded you"
@@ -727,13 +750,14 @@
           "urgent money needed"
         ],
         "hi": [
-          "हिरासत में",
-          "पुलिस हिरासत",
+          "हमारी हिरासत में",
+          "पुलिस हिरासत में है",
           "तुरंत पैसे भेजो",
           "तुरंत पैसे भेजें"
         ],
         "hinglish": [
-          "hirasat mein",
+          "hamari hirasat mein",
+          "police hirasat mein hai",
           "turant paise bhejo",
           "jaldi paise bhejo",
           "paise bhejo abhi"
@@ -787,8 +811,8 @@
       "id": "bfsi_not_1600",
       "severity": "medium",
       "explain": {
-        "en": "Banks and other entities regulated by RBI, SEBI, PFRDA and IRDAI must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number.",
-        "hi": "RBI, SEBI, PFRDA और IRDAI के नियम वाले बैंकों और दूसरी संस्थाओं को सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से करनी होती है। यह कॉल ख़ुद को बैंक या ऐसी संस्था बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
+        "en": "Banks, insurers, mutual funds, stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number.",
+        "hi": "बैंक, बीमा कंपनियाँ, म्यूचुअल फ़ंड, स्टॉकब्रोकर और TRAI के 1600 निर्देशों में बताई गई दूसरी संस्थाएँ सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से करती हैं, यह उनके लिए अनिवार्य है। यह कॉल ख़ुद को बैंक या ऐसी संस्था बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
       },
       "sources": [
         "pib_1600_rbi_2025",
@@ -840,15 +864,32 @@
       "कभी नहीं"
     ],
     "after": [
-      "na",
       "nahi",
       "mat",
       "na karein",
+      "na karen",
+      "na de",
       "mat karo",
-      "न",
       "नहीं",
       "मत",
-      "न करें"
+      "न करें",
+      "न दें",
+      "न बताएं",
+      "न बताएँ"
+    ],
+    "notAfterBefore": [
+      "worry",
+      "panic",
+      "ghabraiye",
+      "ghabrao",
+      "घबराइए",
+      "घबराएं"
+    ],
+    "notAfterAfter": [
+      "to",
+      "तो",
+      "warna",
+      "वरना"
     ]
   },
   "alertWords": [

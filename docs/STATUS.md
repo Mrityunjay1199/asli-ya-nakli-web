@@ -5,7 +5,8 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- (none open now). Coming later, per tasks.md: wording approval list (before Task 12), Otari key or accept untested default model (Task 11), Cloudflare account or public repo (Task 12), repo public + Devpost items (Task 13).
+- (not blocking) K-026: `relative_emergency` (high) also fires on real family requests such as "Papa please send money urgently, hostel fees ki last date kal hai", giving "do not respond". Keep it high, or make it medium? Recommendation: keep high, because missing a fake emergency costs more than a false alarm on a real request.
+- Coming later, per tasks.md: wording approval list (before Task 12), Otari key or accept untested default model (Task 11), Cloudflare account or public repo (Task 12), repo public + Devpost items (Task 13).
 
 ## Wording review list (owner approves before hosting, Req 8.4)
 - Rule pack text, English and Hindi: `site/rules/in.json` (sign explanations, sender meanings, channel labels, RBI texts, drafts notes, reasons, notes). Draft wording by Kiro; Hindi needs a native check.
