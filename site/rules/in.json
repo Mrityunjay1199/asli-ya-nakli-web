@@ -393,7 +393,6 @@
         "en": [
           "kyc expired",
           "kyc has expired",
-          "kyc will expire",
           "kyc expires today",
           "account will be blocked",
           "account will be suspended",
@@ -414,6 +413,14 @@
           "khata band ho jayega"
         ]
       },
+      "notWithScope": "message",
+      "notWith": [
+        "branch",
+        "शाखा",
+        "wrong pin",
+        "incorrect pin",
+        "attempts"
+      ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
         "hi": "ठग KYC पूरा करने जैसे बहानों से लोगों को फँसाते हैं और बैंक या पेमेंट कंपनी बनकर बात करते हैं। बैंक कभी आपका पासवर्ड, PIN, OTP या CVV नहीं माँगते।"
@@ -443,7 +450,12 @@
           "your number … will be disconnected",
           "your number … will be suspended",
           "your mobile number … will be blocked",
-          "your mobile number … will be suspended"
+          "your mobile number … will be suspended",
+          "sim will be blocked",
+          "sim will be deactivated",
+          "number will be blocked",
+          "number will be deactivated",
+          "number will be suspended"
         ],
         "hi": [
           "बिल अपडेट नहीं",
@@ -459,6 +471,8 @@
         ],
         "hinglish": [
           "bill update nahi",
+          "bijli connection … kaat diya jayega",
+          "aaj raat … kat jayegi",
           "aapki bijli … kat jayegi",
           "aapki light … kat jayegi",
           "aapka connection … kat jayega",
@@ -468,6 +482,7 @@
           "aapka number … band ho jayega"
         ]
       },
+      "notWithScope": "message",
       "notWith": [
         "maintenance",
         "in your area",
@@ -482,6 +497,10 @@
         "due date",
         "store",
         "re-verification",
+        "recharge",
+        "recharged",
+        "रिचार्ज",
+        "देय",
         "भुगतान न",
         "भुगतान नहीं",
         "bill pay nahi",
@@ -518,6 +537,8 @@
         "hi": [
           "पार्सल में ड्रग्स",
           "पार्सल जब्त",
+          "पार्सल पकड़ा गया",
+          "जिसमें ड्रग्स",
           "पार्सल में नशीले पदार्थ",
           "पार्सल में नकली पासपोर्ट"
         ],
@@ -546,9 +567,12 @@
           "send me the code",
           "share the code",
           "share the otp",
+          "share the … otp",
           "share your otp",
           "share otp",
           "tell me the otp",
+          "tell me otp",
+          "tell me … otp",
           "tell the otp",
           "tell otp",
           "what is the otp",
@@ -565,6 +589,7 @@
         "hi": [
           "कोड बता",
           "कोड … बता दीजिए",
+          "ओटीपी … बता",
           "कोड भेजो",
           "कोड भेज दो",
           "कोड भेज दीजिए",
@@ -585,6 +610,7 @@
           "otp भेज दीजिए"
         ],
         "hinglish": [
+          "otp … bata",
           "code bhejo",
           "code bhej do",
           "code bhej dijiye",
@@ -608,6 +634,10 @@
         "with the delivery",
         "with our delivery",
         "with your delivery",
+        "delivery partner",
+        "delivery agent",
+        "delivery executive",
+        "delivery associate",
         "with the driver",
         "with your driver",
         "with your captain",
@@ -674,7 +704,12 @@
           "part time work from home",
           "work from home job",
           "work from home and earn",
-          "earn … daily by",
+          "earn … daily",
+          "earn … per day",
+          "earn upto",
+          "just like videos",
+          "like youtube videos",
+          "like instagram posts",
           "by liking",
           "earn per day",
           "earn from home",
@@ -978,6 +1013,16 @@
         "nahi"
       ]
     ],
+    "inGap": [
+      "mat",
+      "nahi",
+      "na",
+      "not",
+      "never",
+      "न",
+      "नहीं",
+      "मत"
+    ],
     "notAfterAfter": [
       "to",
       "toh",
@@ -987,6 +1032,14 @@
       "वरना"
     ]
   },
+  "codeWords": [
+    "otp",
+    "code",
+    "dac",
+    "pin",
+    "ओटीपी",
+    "कोड"
+  ],
   "alertWords": [
     "kyc",
     "otp",
