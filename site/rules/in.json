@@ -474,8 +474,12 @@
         "in your area",
         "planned",
         "shutdown",
+        "non-payment",
+        "dues",
+        "not been used",
         "मेंटेनेंस",
         "क्षेत्र में",
+        "बकाया",
         "rakhrakhav",
         "inverter"
       ],
@@ -529,6 +533,8 @@
       "severity": "high",
       "patterns": {
         "en": [
+          "send me the code",
+          "share the code",
           "share the otp",
           "share your otp",
           "share otp",
@@ -545,6 +551,8 @@
           "card number and cvv"
         ],
         "hi": [
+          "कोड बता",
+          "कोड भेज",
           "ओटीपी बता",
           "ओटीपी भेज",
           "ओटीपी शेयर कर",
@@ -556,6 +564,8 @@
           "otp भेज"
         ],
         "hinglish": [
+          "code bhej",
+          "code bata",
           "otp bata",
           "otp bhej",
           "otp share karo",
@@ -565,14 +575,20 @@
         ]
       },
       "notWith": [
-        "delivery",
-        "wishmaster",
-        "professional",
-        "technician",
-        "driver",
-        "captain",
-        "rider",
-        "डिलीवरी"
+        "with the delivery",
+        "with our delivery",
+        "with your delivery",
+        "with the driver",
+        "with your driver",
+        "with your captain",
+        "with the rider",
+        "with your professional",
+        "with the technician",
+        "with wishmaster",
+        "delivery wale",
+        "delivery wala",
+        "डिलीवरी वाले",
+        "डिलीवरी बॉय"
       ],
       "notWithCode": true,
       "explain": {
@@ -893,25 +909,26 @@
       "न बताएं",
       "न बताएँ"
     ],
-    "notAfterBefore": [
-      "worry",
-      "panic",
-      "be",
-      "hesitate",
-      "delay",
-      "disconnect",
-      "cut"
-    ],
-    "windowStops": [
+    "betweenAllowed": [
+      "ask",
+      "asks",
+      "asking",
+      "you",
+      "to",
+      "ever",
+      "anyone",
+      "any",
+      "your",
+      "the",
+      "us",
+      "we",
+      "will",
+      "call",
+      "calls",
       "and",
-      "just",
-      "then",
-      "aur",
-      "bas",
-      "phir",
-      "और",
-      "बस",
-      "फिर"
+      "or",
+      "message",
+      "sms"
     ],
     "pairs": [
       [
@@ -921,16 +938,14 @@
       [
         "kabhi",
         "nahi"
-      ],
-      [
-        "never",
-        "ask"
       ]
     ],
     "notAfterAfter": [
       "to",
+      "toh",
       "तो",
       "warna",
+      "varna",
       "वरना"
     ]
   },
