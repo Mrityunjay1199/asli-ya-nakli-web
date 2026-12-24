@@ -396,6 +396,8 @@
           "kyc expires today",
           "account will be blocked",
           "account will be permanently blocked",
+          "account will be temporarily blocked",
+          "wallet will be blocked",
           "account will be suspended",
           "card will be blocked",
           "your … account has been blocked",
@@ -409,8 +411,10 @@
           "अकाउंट … ब्लॉक हो जाएगा",
           "अकाउंट … बंद हो जाएगा",
           "खाता … बंद कर दिया जाएगा",
-          "आपका खाता … कर दिया गया",
-          "आपका अकाउंट … कर दिया गया",
+          "आपका खाता … ब्लॉक कर दिया गया",
+          "आपका खाता … बंद कर दिया गया",
+          "आपका अकाउंट … ब्लॉक कर दिया गया",
+          "आपका अकाउंट … बंद कर दिया गया",
           "खाता … ब्लॉक कर दिया जाएगा",
           "अकाउंट … ब्लॉक कर दिया जाएगा",
           "अकाउंट … बंद कर दिया जाएगा",
@@ -455,7 +459,9 @@
         "sim card",
         "सिम कार्ड",
         "as per your request",
-        "temporarily"
+        "as requested",
+        "अनुरोध पर",
+        "temporarily blocked due"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
