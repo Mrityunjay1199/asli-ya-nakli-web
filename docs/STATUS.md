@@ -1,11 +1,14 @@
 # Status
 
-**Active spec:** `scam-check-site`. Requirements and design drafted (not yet reviewed); `tasks.md` not written yet.
-**Next step:** write `tasks.md`, run the spec review by a fresh agent, fix findings, commit the spec, then Task 1.
+**Active spec:** `scam-check-site`. Requirements, design and tasks written and reviewed by fresh agents (6 rounds; HIGH and MEDIUM findings fixed).
+**Next step:** Task 0 (facts for the Rule pack) in `.kiro/specs/scam-check-site/tasks.md`.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- (none open)
+- (none open now). Coming later, per tasks.md: wording approval list (before Task 12), Otari key or accept untested default model (Task 11), Cloudflare account or public repo (Task 12), repo public + Devpost items (Task 13).
+
+## Wording review list (owner approves before hosting, Req 8.4)
+- (empty until Task 1)
 
 ## Machines
 - Laptop: `~/Personal/asli-ya-nakli-web`. PC: WSL `~/Personal/asli-ya-nakli-web` (to set up when the PC is back online).
@@ -13,4 +16,4 @@
 - Keys: `~/Personal/hackathons/secrets/.env` (`OPENROUTER_API_KEY`), outside the repo.
 
 ## Working tree
-Uncommitted: AGENTS.md, CLAUDE.md, GEMINI.md, docs/, .kiro/specs/scam-check-site/ (draft).
+Spec committed in its own commit; nothing else pending after it.
