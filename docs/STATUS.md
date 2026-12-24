@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** `scam-check-site`. Requirements, design and tasks written and reviewed by fresh agents (6 rounds; HIGH and MEDIUM findings fixed).
-**Next step:** Task 0 (facts for the Rule pack) in `.kiro/specs/scam-check-site/tasks.md`.
+**Next step:** Task 1 (scaffold and Rule pack); Task 0 done in `.kiro/specs/scam-check-site/tasks.md`.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner

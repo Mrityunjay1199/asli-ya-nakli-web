@@ -6,7 +6,7 @@ Only state these in the product. Re-check anything marked Medium before relying 
 - DND: register by SMS or call to 1909, TRAI DND app, operator app/site, Sanchar Saathi Chakshu-UCC. Categories 1–8: banking/insurance/financial, real estate, education, health, consumer goods/auto, communication/broadcasting/entertainment/IT, tourism/leisure, food/beverages.
 - 3rd Amendment SMS codes to 1909: `BLOCK PROMO` (all promotional; not service/transactional/government), `BLOCK 1`–`BLOCK 8`, `UNBLOCK ALL`, `UNBLOCK 91`–`98`. USSD `*1909*50#`, `*1909*1#`–`*8#`, `*#1909*90#`. Start date depends on Gazette date (not confirmed). Source: https://www.trai.gov.in/sites/default/files/2026-09/Regulation_18092026.pdf
 - Complaint window: 7 days (since 12 Feb 2025; was 3). Needs your number, sender number/header, date, short description. Unregistered senders: complain without DND. Late = "report", no direct action. TRAI's own FAQ pages still say 3 days (stale). https://www.pib.gov.in/PressReleasePage.aspx?PRID=2102413
-- SMS complaint format (Medium, from TRAI FAQ): forward to 1909 as `The UCC, XXXXXXXXXX, dd/mm/yy`.
+- SMS complaint format (High, re-checked 26 Dec 2026): forward to 1909 as `The UCC, XXXXXXXXXX, dd/mm/yy`, where XXXXXXXXXX is the number or header. TRAI FAQ https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc (its "3 days" is stale) and TRAI press note https://www.trai.gov.in/sites/default/files/2024-09/Press_rel._for_1909.pdf ("appending the telephone number/SMS header and date of receipt").
 - Appeal within 15 days if unhappy (3rd Amendment). Caller-ID apps may not blanket-tag 140xx/1600xx/1601xx. https://www.pib.gov.in/PressReleasePage.aspx?PRID=2311989
 
 ## Number series
@@ -23,7 +23,7 @@ Only state these in the product. Re-check anything marked Medium before relying 
 - Chakshu, suspected fraud call/SMS/WhatsApp: https://sancharsaathi.gov.in/sfc/ "Report within 30 days for action". Attempted fraud only; lost money → 1930 / cybercrime.gov.in. Crowd-sourced analysis, not individual action.
 - International call showing +91: https://sancharsaathi.gov.in/InternationalCall/ReportIntCall.jsp or 1963 / 1800110420.
 - Mobile connections in your name (TAFCOP): https://tafcop.sancharsaathi.gov.in/telecomUser/ (limit 9; 6 in J&K, Assam, NE).
-- Genuine bank helplines (Medium): https://sancharsaathi.gov.in/FinancialInstitutions/fiHome.jsp
+- Genuine bank helplines (High, re-checked 26 Dec 2026): DoT search of each bank/FI's official number, toll-free and WhatsApp number: https://sancharsaathi.gov.in/FinancialInstitutions/fiHome.jsp
 - IMEI check: SMS `KYM <IMEI>` to 14422.
 - Chakshu categories: investment/trading; DoT/TRAI impersonation; police/CBI/customs/Aadhaar/RBI impersonation; posing as relative/friend; KYC/payment for bank, electricity, gas, insurance; fake customer care; job/gift/lottery/loan offers; IVR/robo calls; sextortion; suspicious links.
 
@@ -41,6 +41,64 @@ Only state these in the product. Re-check anything marked Medium before relying 
 - Counting, 2027 rule (re-read 26 Dec 2026): applies to electronic banking transactions **on or after 1 Jan 2027** (so the transaction date picks the rule, not the report date). Zero liability for third-party breach reported to the bank within 5 calendar days **from the date of its occurrence**; later = bank policy. Covers commercial banks **other than** small finance banks, payments banks, RRBs and local area banks. One-time relief (para 76T): individual or sole proprietor, gross loss up to ₹50,000, loss from customer negligence, 85% of net loss or ₹25,000 whichever is less, once in a lifetime, bank finds it bona fide, reported to NCRP/1930 **and** the bank within 5 calendar days of occurrence; only for transactions up to one year from 1 Jan 2027 (para 76U). Bank responds within 45 calendar days (domestic) or 60 (cross-border).
 - Banks never ask for password, PIN, OTP, CVV. https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=49986
 - RBI BE(A)WARE booklet: https://rbidocs.rbi.org.in/rdocs/content/pdfs/BEAWARE07032022.pdf
+
+## Rule pack map (Task 0, 26 Dec 2026)
+Every URL below returned HTTP 200 on 26 Dec 2026 and was read for the words quoted. Short source ids are the ones the Rule pack uses.
+
+| id | Source | Says |
+|---|---|---|
+| `pib_chakshu_categories_2026` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2223779 (DoT, 5 Feb 2026) | Chakshu categories: fake customer care; IVR/robo calls; impersonation as DoT/TRAI; impersonation as police, CBI, customs, Aadhaar, RBI etc; impersonation as relative/friend; investment, stock market and trading; KYC and payment related to bank/electricity/gas/insurance; malicious link/website; online job/lottery/gifts/loan offers; sextortion. Chakshu is for attempted fraud; money lost goes to I4C. |
+| `chakshu` | https://sancharsaathi.gov.in/sfc/ | Report within 30 days for action; examples bank account/wallet/SIM/gas/electricity/KYC update, impersonation as government official, sextortion; lost money → 1930 / cybercrime.gov.in |
+| `pib_digital_arrest_2024` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570 (MHA, 14 May 2024) | Criminals pose as police, CBI, Narcotics, RBI, **Enforcement Directorate**; say a **parcel** with illegal goods, drugs or fake passports was sent to/for the victim; or a **near or dear one** is in their custody; demand money; "digital arrest" over Skype/video; report on 1930 / cybercrime.gov.in |
+| `pib_spoofed_calls_2024` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2067113 (DoT, Oct 2024) | International spoofed calls showing +91 numbers; used for DoT/TRAI disconnection threats, digital arrest, drugs in courier, police impersonation |
+| `pib_dot_disconnection_2024` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020557 (DoT, 14 May 2024) | Fake calls threatening to disconnect mobile numbers; DoT/TRAI authorise no one to call for this; WhatsApp calls from foreign numbers (like +92) impersonating officials; report at Chakshu, or 1930 if a victim |
+| `pib_trai_disconnection_2025` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2119782 (TRAI, 7 Apr 2025) | TRAI does not contact customers about disconnection; any such call/message claiming TRAI is a potential fraud; disconnection for billing/KYC is done by the operator |
+| `pib_task_jobs_2023` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=1982936 (MHA, 6 Dec 2023) | Organised investment / **task-based part-time job** frauds; websites blocked |
+| `rbi_safe_digital_2020` | https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=49986 (RBI, 22 Jun 2020) | Fraud on pretexts such as KYC completion and impersonating banks; banks never ask for password, PIN, OTP, CVV; don't share UPI-PIN |
+| `pib_1600_rbi_2025` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2191647 (TRAI, 19 Nov 2025) | 1600 series assigned for BFSI and Government organisations; **mandate** dates only for RBI-, SEBI-, PFRDA-regulated entities; entities "continuing to use **standard 10-digit numbers** for service and transactional calls" must shift to 1600 |
+| `pib_1600_irdai_2025` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2205350 (TRAI, 17 Dec 2025) | IRDAI-regulated insurers: 1600 by 15 Feb 2026 |
+| `pib_1601_2026` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342597 | 1601 series for other sectors (see Number series above) |
+| `pib_tcccpr_2025` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2102413 (TRAI, 12 Feb 2025) | 7-day complaint window; complaints against **unregistered senders** need no prior DND preference; minimum data: complainant number, sender number/header, date, brief; headers suffixed -P/-S/-T/-G |
+| `trai_ucc_faq` | https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc | 1909 SMS format |
+| `trai_header_lookup` | https://smsheader.trai.gov.in/ | Header lookup |
+| `intl_call_report` | https://sancharsaathi.gov.in/InternationalCall/ReportIntCall.jsp | Report incoming international call with Indian number; or call 1963 / 1800110420 |
+| `tafcop` | https://tafcop.sancharsaathi.gov.in/telecomUser/ | Mobile connections in your name |
+| `bank_helplines` | https://sancharsaathi.gov.in/FinancialInstitutions/fiHome.jsp | Official bank/FI numbers |
+| `ncrp` | https://cybercrime.gov.in/ | National Cyber Crime Reporting Portal |
+| `pib_money_lost_2026` | https://www.pib.gov.in/PressReleasePage.aspx?PRID=2301973 | 1930 and cybercrime.gov.in at once |
+| `rbi_2017` | https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11040 | 2017 liability rule, counting and caps (below) |
+| `rbi_2026_167` | https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13543 | 2027 liability rule and relief |
+| `trai_3rd_amendment_2026` | https://www.trai.gov.in/sites/default/files/2026-09/Regulation_18092026.pdf | 1909 BLOCK codes (not used by the site yet) |
+
+**Sign families (Req 1.4) → sources**
+| Family | Kept? | Source ids |
+|---|---|---|
+| Digital arrest / impersonation of police, CBI, ED, customs, TRAI, DoT, RBI | Kept | `pib_digital_arrest_2024`, `pib_chakshu_categories_2026`, `pib_trai_disconnection_2025` |
+| KYC or account block | Kept | `pib_chakshu_categories_2026`, `rbi_safe_digital_2020` |
+| Electricity, gas or SIM disconnection | Kept | `pib_chakshu_categories_2026`, `chakshu`, `pib_dot_disconnection_2024`, `pib_trai_disconnection_2025` |
+| Courier or parcel with illegal items | Kept | `pib_digital_arrest_2024`, `pib_spoofed_calls_2024` |
+| Request for OTP, PIN, CVV or password | Kept | `rbi_safe_digital_2020` |
+| Screen-sharing or remote-access app | **Dropped** (K-015) | Only media reports of an I4C social-media advisory (Dec 2025); RBI booklet blocked to scripts |
+| Investment or trading group | Kept | `pib_chakshu_categories_2026`, `pib_task_jobs_2023` |
+| `job_offer` (incl. task-based part-time jobs) | Kept, partner trigger | `pib_chakshu_categories_2026`, `pib_task_jobs_2023` |
+| Lottery, gift or prize | Kept | `pib_chakshu_categories_2026` |
+| Loan offer | Kept | `pib_chakshu_categories_2026` |
+| Sextortion | Kept | `pib_chakshu_categories_2026`, `chakshu` |
+| Relative or friend in an emergency asking for money | Kept | `pib_chakshu_categories_2026`, `pib_digital_arrest_2024` |
+| Suspicious link | Kept | `pib_chakshu_categories_2026` ("malicious link/website") |
+
+**Sender facts**
+- Number classes: `promo_140`, `bfsi_1600`, `service_1601` from the Number series sources. `ordinary_mobile` has **no clean source**: the numbering plan does not split mobile from landline by first digit (landline area codes such as 79 and 80 start with 7 or 8, and TRAI's 2024 numbering paper plans mobile levels 2, 3, 4 and 6: https://www.trai.gov.in/sites/default/files/2024-09/CP_06062024_0.pdf). The sourced class is **`ten_digit`**, a standard 10-digit Indian number (mobile or landline), from `pib_1600_rbi_2025` (K-016). `international` (a country code other than +91): `pib_dot_disconnection_2024`, `pib_spoofed_calls_2024`.
+- Short codes used: 1909 (`trai_ucc_faq`), 1930 (`pib_digital_arrest_2024`), 1963 and 1800110420 (`intl_call_report`). 14422 is not used (no URL recorded).
+- 1600 Sign: BFSI claims only. The series is open to government, but no source requires government service calls to use it (K-017).
+- -P Sign alert words: KYC (`rbi_safe_digital_2020`, `pib_chakshu_categories_2026`), OTP/PIN/CVV/password (`rbi_safe_digital_2020`), disconnection/block (`pib_dot_disconnection_2024`, `pib_trai_disconnection_2025`). Header suffix meanings: `pib_tcccpr_2025`. A KYC/OTP/disconnection alert is a service or transactional message, so a -P header on one is a mismatch.
+- 1909 DND condition: unregistered senders can be reported without a DND preference (`pib_tcccpr_2025`). The site says: "If the sender is a registered business (a header), a complaint is acted on only if you set a DND preference."
+
+**Counting conventions**: 1909 ("within 7 days of receiving"), Chakshu ("within 30 days of receiving") and RBI 2027 ("within five calendar days from the date of its occurrence") do not say whether the first day counts. Not stated → day 1 = incident date (K-011).
+
+**RBI 2017 caps (Table 1, `rbi_2017`)**: customer liability for a 4–7 working-day delay is the transaction value or the cap, whichever is lower. ₹5,000: BSBD accounts. ₹10,000: all other savings accounts; pre-paid payment instruments and gift cards; current/cash credit/overdraft accounts of MSMEs; current/CC/OD accounts of individuals with annual average balance (365 days before the fraud) or limit up to ₹25 lakh; credit cards with limit up to ₹5 lakh. ₹25,000: all other current/CC/OD accounts; credit cards with limit above ₹5 lakh. Beyond 7 working days: bank's board-approved policy.
+
+**Still Medium**: header-suffix start date (6 May 2025, secondary sources only); the site does not state it.
 
 ## Not verified
 Gazette date of 3rd Amendment; pre-amendment DND keywords; DND app name; header-suffix start date; RRB, small finance bank and payments bank rules from 1 Jan 2027 (the 2027 directions exclude them); official golden-hour length.

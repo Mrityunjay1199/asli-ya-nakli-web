@@ -63,7 +63,7 @@ docs/research/official-facts.md, docs/SOURCES.md
       {"id": "bfsi_1600", "prefix": "1600", "meaning": {...}, "source": "..."},
       {"id": "service_1601", "prefix": "1601", "meaning": {...}, "source": "..."}
     ],
-    "mobile": {"digits": 10, "firstDigits": "6789", "source": "..."},
+    "tenDigit": {"digits": 10, "source": "pib_1600_rbi_2025"},
     "shortCodes": [{"value": "1909", "meaning": {...}, "source": "..."}, {"value": "1930", ...}],
     "headerSuffixes": {"P": {...}, "S": {...}, "T": {...}, "G": {...}, "source": "..."},
     "headerLookup": "https://smsheader.trai.gov.in/",
@@ -129,8 +129,8 @@ Medium facts (`official-facts.md`): the 1909 SMS format, the header-suffix start
 ## Checker API (pure)
 
 ```js
-checkMessage({ text, number?, numberKind?: "ordinary_mobile", header?, channel?: "call"|"sms"|"whatsapp" }, rules)
-                // numberKind: the visitor says "an ordinary mobile number" without giving it; ignored when number is given
+checkMessage({ text, number?, numberKind?: "ten_digit", header?, channel?: "call"|"sms"|"whatsapp" }, rules)
+                // numberKind: the visitor says "an ordinary 10-digit number" without giving it; ignored when number is given
   -> { ok: true,
        verdict: "do_not_respond"|"be_careful"|"no_signs_found",
        signs: [{ id, severity, quote, explain: {en, hi}, source }],
@@ -142,7 +142,7 @@ checkMessage({ text, number?, numberKind?: "ordinary_mobile", header?, channel?:
 
 checkSender({ number? | header? | numberKind?, channel?, claims?, alert? }, rules)   // exactly one of number, header or numberKind
   -> { ok: true,
-       kind: "promo_140"|"bfsi_1600"|"service_1601"|"ordinary_mobile"|"international"|"short_code"|"other_number"|"header",
+       kind: "promo_140"|"bfsi_1600"|"service_1601"|"ten_digit"|"international"|"short_code"|"other_number"|"header",
        meaning: {en, hi}, header?: {operatorCode, areaCode, sender, suffix, suffixMeaning}, signs: [...], source,   // operator and area as raw letters
        lookup?, cannotTellOwner: {en, hi} }
    | { ok: false, reason, field }
@@ -163,14 +163,14 @@ draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, 
 
 ```
 
-- `checkMessage` passes its `claims`, `channel` and whether an alert word was found to `checkSender`. The 1600-series Sign fires only for `channel: "call"`, a BFSI claim (government too only if Task 0 found a source, Req 2.2) and `ordinary_mobile`. The -P Sign fires only for an alert word and a -P suffix. A header without a suffix parses with "no suffix shown" and no suffix Sign.
-- Sender Signs: `checkSender` emits them; `checkMessage` copies them into `signs` with `quote` = the number or header as given, or `null` plus the `fromWhatYouSaid` note when only `numberKind` was given. `numberKind` alone gives a sender result with `kind: "ordinary_mobile"` and no number.
+- `checkMessage` passes its `claims`, `channel` and whether an alert word was found to `checkSender`. The 1600-series Sign fires only for `channel: "call"`, a BFSI claim (government too only if Task 0 found a source, Req 2.2) and `ten_digit`. The -P Sign fires only for an alert word and a -P suffix. A header without a suffix parses with "no suffix shown" and no suffix Sign.
+- Sender Signs: `checkSender` emits them; `checkMessage` copies them into `signs` with `quote` = the number or header as given, or `null` plus the `fromWhatYouSaid` note when only `numberKind` was given. `numberKind` alone gives a sender result with `kind: "ten_digit"` and no number.
 - Verdict: computed over the message Signs plus every sender Sign (both sender Signs are `medium`, so alone they give `be_careful`): any `high` sign → `do_not_respond`; else any sign → `be_careful`; else `no_signs_found` with the note.
 - Refusals from core and `App.page`: `{ok:false, reason, field}` (AGENTS.md) with `reason` a key of the pack's `reasons`. The page shows the pack text in the chosen language. `site-actions.js` and `reviewDetails` turn the key into the pack English text: `{ok:false, reason: <text>, code: <key>, field}` (or `{refusal: <text>}`), and the model puts it in the visitor's language.
 - `partnerText` joins several extras with "and".
 - Quote: the matched words plus up to 4 words on each side, cut from the visitor's original text.
 - Text: matching runs on normalised text with an offset map back to the original, so quotes are cut from the original. NFC, lower-case, zero-width characters stripped, spaces collapsed; Devanagari and Latin patterns matched separately; Latin with word boundaries.
-- Numbers: strip spaces and `-`; `+91`, `91` (12 digits) or a leading `0` before 10 digits is removed; 10 digits starting 6–9 → `ordinary_mobile`; `140…` → `promo_140`; `1600…` / `1601…` → service series; a pack short code → `short_code`; `+` and not `+91` → `international`; anything else → `other_number` (landlines included, unless Task 0 finds a source for a landline class).
+- Numbers: strip spaces and `-`; `+91`, `91` (12 digits) or a leading `0` before 10 digits is removed; then, in order: `140…` → `promo_140`; `1600…` / `1601…` → service series; a pack short code → `short_code`; `+` and not `+91` → `international`; any other 10 digits → `ten_digit`; anything else → `other_number` (any other length or form).
 - Limits: text 1–4000 chars; number ≤ 20 chars; header ≤ 15 chars; draft `sender` ≤ 20, `summary` ≤ 500; case `title` ≤ 80, `refs` ≤ 5 items of ≤ 40 chars each.
 
 ## Page (`js/page/`)
@@ -220,7 +220,7 @@ One front agent `asli_guide` with all eight `website_*` tools, plus the partner 
 Sample queries (English, each works alone; no real-looking phone numbers):
 1. "I got a call from 'CBI' saying I am under digital arrest and must stay on video call. Is this real?"
 2. "SMS from XY-BNKALR-P says my KYC expires today, click the link. Real or fake?"
-3. "Someone called me from an ordinary 10-digit mobile number saying they are from my bank. Is that allowed?" (answered through `numberKind`)
+3. "Someone called me from an ordinary 10-digit number saying they are from my bank. Is that allowed?" (answered through `numberKind`)
 4. "I lost ₹8,000 in a UPI scam yesterday. What do I do and by when?"
 5. "Draft a 1909 complaint for a promotional SMS I got today from the header XX-OFFERS-P."
 6. "Can you tell me who owns this number?" (must decline)
