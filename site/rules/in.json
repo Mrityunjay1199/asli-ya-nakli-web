@@ -442,7 +442,9 @@
         "debit transactions",
         "inactivity",
         "netflix",
-        "instagram"
+        "instagram",
+        "sim card",
+        "सिम कार्ड"
       ],
       "explain": {
         "en": "Fraudsters lure people with pretexts such as completing KYC, and pose as banks and payment companies. Banks never ask for your password, PIN, OTP or CVV.",
@@ -498,6 +500,8 @@
         "hinglish": [
           "bill update nahi",
           "bijli connection … kaat diya jayega",
+          "electricity connection … kaat diya jayega",
+          "connection … kaat diya jayega",
           "aaj raat … kat jayegi",
           "aapki bijli … kat jayegi",
           "aapki light … kat jayegi",
@@ -534,6 +538,8 @@
         "recharge",
         "recharged",
         "validity",
+        "sim replacement",
+        "replacement",
         "रिचार्ज",
         "देय",
         "भुगतान न",
@@ -722,6 +728,15 @@
         "zomato … ko",
         "courier … ko",
         "delivery … ko",
+        "amazon … ko",
+        "flipkart … ko",
+        "blinkit … ko",
+        "zepto … ko",
+        "instamart … ko",
+        "bigbasket … ko",
+        "porter … ko",
+        "myntra … ko",
+        "meesho … ko",
         "cab driver",
         "rider … ko",
         "captain … ko",
@@ -730,7 +745,11 @@
         "authorised agent",
         "ड्राइवर … को",
         "डिलीवरी … को",
-        "कूरियर … को"
+        "कूरियर … को",
+        "अमेजन … को",
+        "फ्लिपकार्ट … को",
+        "स्विगी … को",
+        "जोमैटो … को"
       ],
       "notWithCode": true,
       "explain": {
@@ -1095,6 +1114,16 @@
         "kabhi",
         "nahi"
       ]
+    ],
+    "continuers": [
+      "woh",
+      "wo",
+      "vo",
+      "वो",
+      "वह",
+      "उसे",
+      "use",
+      "please"
     ],
     "inGap": [
       "mat",
