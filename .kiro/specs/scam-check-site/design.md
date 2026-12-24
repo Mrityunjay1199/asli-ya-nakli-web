@@ -105,7 +105,7 @@ docs/research/official-facts.md, docs/SOURCES.md
   "drafts": {"ucc_1909": {"format": "The UCC, {sender}, {date}", "dateFormat": "dd/mm/yy", "source": "..."}, "chakshu": {...}},
   "senderSigns": [{"id": "bfsi_not_1600", "severity": "medium", "source": "..."}, {"id": "alert_on_promo_header", "severity": "medium", "source": "..."}],
   "reasons": {"text_too_long": {"en": "...", "hi": "..."}, "...": {}},
-  "notes": {"noSigns": {...}, "holidays": {...}, "passed": {...}, "dndNeeded": {...}, "fromWhatYouSaid": {...}}
+  "notes": {"noSigns": {...}, "holidays": {...}, "passed": {...}, "dndUnregistered": {...}, "fromWhatYouSaid": {...}}
 }
 ```
 
@@ -143,7 +143,7 @@ checkMessage({ text, number?, numberKind?: "ten_digit", header?, channel?: "call
 checkSender({ number? | header? | numberKind?, channel?, claims?, alert? }, rules)   // exactly one of number, header or numberKind
   -> { ok: true,
        kind: "promo_140"|"bfsi_1600"|"service_1601"|"ten_digit"|"international"|"short_code"|"other_number"|"header",
-       meaning: {en, hi}, header?: {operatorCode, areaCode, sender, suffix, suffixMeaning}   // operator and area letters shown raw, never named (K-018), signs: [...], source,   // operator and area as raw letters
+       meaning: {en, hi}, header?: {prefix, sender, suffix, suffixMeaning}, signs: [...], source,   // prefix = the "XY" letters, shown without a label or meaning (K-018)
        lookup?, cannotTellOwner: {en, hi} }
    | { ok: false, reason, field }
 
@@ -153,7 +153,7 @@ getReportSteps({ situation, incidentDate?, bankMessageDate?, today }, rules)
        rbi?: { rule, zeroLiabilityBy, limitedLiabilityBy?, oneTimeRelief?, appliesTo, notCovered?, countedFrom, source },
                 // zeroLiabilityBy, limitedLiabilityBy and oneTimeRelief.reportBy: {date, weekday, daysLeft, passed}
                 // plus scope (unauthorised transactions only) and, for rbi_2017, limitedCaps by account type
-                // spam_commercial steps and the ucc_1909 draft carry notes.dndNeeded
+                // spam_commercial steps and the ucc_1909 draft carry notes.dndUnregistered (only the sourced half: unregistered senders need no DND preference)
        notes: [...] }
    | { ok: false, reason, field }
 
@@ -170,7 +170,7 @@ draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, 
 - `partnerText` joins several extras with "and".
 - Quote: the matched words plus up to 4 words on each side, cut from the visitor's original text.
 - Text: matching runs on normalised text with an offset map back to the original, so quotes are cut from the original. NFC, lower-case, zero-width characters stripped, spaces collapsed; Devanagari and Latin patterns matched separately; Latin with word boundaries.
-- Numbers: strip spaces and `-`; `+91`, `91` (12 digits) or a leading `0` before 10 digits is removed; then, in order: a pack short code or fixed number (1909, 1930, 1963, 1800110420) → `short_code`; `140…` → `promo_140`; `1600…` / `1601…` → service series; `+` and not `+91` → `international`; 10 digits not starting with 0 or 1 → `ten_digit`; anything else → `other_number` (any other length or form).
+- Numbers, in order: strip spaces and `-`; a leading `+` or `00` with a country code other than 91 → `international`; a pack short code or fixed number (1909, 1930, 1963, 1800110420) → `short_code`; bare `140…` → `promo_140`; bare `1600…` / `1601…` → service series; bare `1800…` → `other_number`; 10 digits written with `0`, `+91` or `91` in front (an STD landline such as `011…` included) → `ten_digit`; bare 10 digits not starting with 0 or 1 → `ten_digit`; anything else → `other_number` (K-019).
 - Limits: text 1–4000 chars; number ≤ 20 chars; header ≤ 15 chars; draft `sender` ≤ 20, `summary` ≤ 500; case `title` ≤ 80, `refs` ≤ 5 items of ≤ 40 chars each.
 
 ## Page (`js/page/`)
@@ -197,7 +197,7 @@ The Rule pack is loaded once: the page and `site-actions.js` `fetch` `rules/in.j
 |---|---|---|---|
 | `get_desk_state` | read | `getState` | today's date, case list without refs, what the site cannot do |
 | `get_case` | read | `getCase` | one Case with refs; only when the visitor asks about that case |
-| `check_message` | read | `checkRead` | args: text (≤ 4000), number?, numberKind?, header?, channel?; does not touch the page |
+| `check_message` | read | `checkRead` | args: text (≤ 4000), number?, numberKind?, header?, channel?; the argument descriptions tell the model to set `channel: "call"` for calls and `numberKind` when the visitor describes the number without giving it; does not touch the page |
 | `show_check_on_page` | write | `page.check` | same args as `check_message`; only when the visitor asks to see it on the page |
 | `get_report_steps` | read | `steps` | args: situation enum, incidentDate?, bankMessageDate? (YYYY-MM-DD) |
 | `draft_complaint` | read | `draft` | args: kind enum, sender?, date?, summary? |

@@ -5,7 +5,7 @@ One task per run, one commit per task, box checked in that commit, test output i
 - [x] 0. Facts for the Rule pack
   - Files: `docs/research/official-facts.md` (new section "Rule pack map"), `docs/DECISIONS.md` (K-rows).
   - For each Sign family of Req 1.4 (including the task/part-time sub-clause of `job_offer`, dropped if no source names it), find an official source (PIB, I4C/cybercrime.gov.in, RBI, DoT/Sanchar Saathi, TRAI) that names it; record source URL and the words it uses. Drop or merge a family with none (K-row). The `job_offer` family must stay (Chakshu category); lottery and loan stay separate.
-  - Find sources for: the 10-digit mobile rule (6–9 start) and the international class (exit condition: if either has none, list it in STATUS → Needs owner), short codes used (1909, 1930, 1963, 14422), and a landline class if one exists.
+  - Find sources for (done; see K-016): the 10-digit mobile rule (6–9 start) and the international class (exit condition: if either has none, list it in STATUS → Needs owner), short codes used (1909, 1930, 1963, 14422), and a landline class if one exists.
   - Find whether each calendar window (1909 7 days, Chakshu 30 days, RBI 2027 5 days) states how its days are counted; record it, or record "not stated, day 1 = incident date" (K-011).
   - Record the RBI 2017 cap table (account types per cap, and "lower of transaction value or cap") from the RBI 2017 page.
   - Confirm from the TRAI/PIB source the DND condition for 1909 complaints (registered vs unregistered senders) and record it.
@@ -25,7 +25,7 @@ One task per run, one commit per task, box checked in that commit, test output i
 - [ ] 2. Text handling and sender check
   - Files: `site/js/core/text.js`, `site/js/core/sender.js`, `tests/core/text.test.mjs`, `tests/core/sender.test.mjs`.
   - As in design: normalise, matching, quote (±4 words), `checkSender()` with the 7 number classes plus header (exactly one of number, header or `numberKind` per call).
-  - Tests: each number class, with +91, 91 (12 digits), 0-prefix, spaces and dashes; a landline in 10-digit form gives `ten_digit`; 1909, 1930, 1963 and 1800110420 as short codes; another 1800 number gives `other_number`; over-limit and empty input refused with `field`; header with each suffix, a header without a suffix (parsed, "no suffix shown", no Sign), malformed header; both number and header in one call refused; `numberKind: "ten_digit"` alone gives `kind: "ten_digit"` with no number; 1600 Sign fires for `call` + bank claim + `ten_digit` and not for `sms`, `whatsapp`, a 1600 number, or no claim; -P Sign fires for an alert word + -P and not for a bank name alone, nor for -S/-T/-G; `cannotTellOwner` in every result; number at 20 chars accepted, 21 refused; header at 15 accepted, 16 refused; header result gives operator and area as raw letters.
+  - Tests: each number class, with +91, 91 (12 digits), 0-prefix, spaces and dashes; a Delhi landline written `011-2345-6789`, `+91 11 2345 6789` and `91 1123456789` gives `ten_digit`, and bare `1123456789` gives `other_number`; `0092…` and `+92…` give `international`; 1909, 1930, 1963 and 1800110420 as short codes; another 1800 number gives `other_number`; over-limit and empty input refused with `field`; header with each suffix, a header without a suffix (parsed, "no suffix shown", no Sign), malformed header; both number and header in one call refused; `numberKind: "ten_digit"` alone gives `kind: "ten_digit"` with no number; 1600 Sign fires for `call` + bank claim + `ten_digit` and not for `sms`, `whatsapp`, a 1600 number, or no claim; -P Sign fires for an alert word + -P and not for a bank name alone, nor for -S/-T/-G; `cannotTellOwner` in every result; number at 20 chars accepted, 21 refused; header at 15 accepted, 16 refused; header result gives the `prefix` letters with no label or meaning.
   - Covers: Req 2.1–2.6.
 
 - [ ] 3. Message checker
@@ -42,7 +42,7 @@ One task per run, one commit per task, box checked in that commit, test output i
 
 - [ ] 5. Complaint drafts
   - Files: `site/js/core/drafts.js`, `tests/core/drafts.test.mjs`.
-  - Tests: exact 1909 text for a mobile and a header sender, date as dd/mm/yy; invalid and future `date` refused with `field: "date"`; the 1909 draft carries the DND note; Chakshu text holds only given details; refusal for each missing field and each over-limit field, value at the limit accepted; no Banned word; text never says it was sent.
+  - Tests: exact 1909 text for a 10-digit number and a header sender, date as dd/mm/yy; invalid and future `date` refused with `field: "date"`; the 1909 draft carries the DND note; Chakshu text holds only given details; refusal for each missing field and each over-limit field, value at the limit accepted; no Banned word; text never says it was sent.
   - Covers: Req 4.1, 4.2, 4.4.
 
 - [ ] 6. Page state and case store
