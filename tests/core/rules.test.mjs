@@ -1,0 +1,151 @@
+// @ts-check
+// Checks the Rule pack (site/rules/in.json) against docs/research/official-facts.md.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { bannedMatchers, collectStrings, findBanned } from "../helpers/banned.mjs";
+
+const pack = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
+const facts = await readFile(new URL("../../docs/research/official-facts.md", import.meta.url), "utf8");
+
+const DEVANAGARI = /[\u0900-\u097F]/u;
+const LATIN = /[a-z]/u;
+
+/** Keys whose strings are matching data or ids, not Site text. */
+const NOT_SITE_TEXT = new Set(["bannedWords", "patterns", "claims", "alertWords", "source", "id", "url", "value", "alt", "sign", "count", "sendTo"]);
+
+/**
+ * Every value of a "source" key anywhere in the pack, with its path.
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {{path: string, id: string}[]}
+ */
+function sourceRefs(value, path = "") {
+  if (Array.isArray(value)) return value.flatMap((v, i) => sourceRefs(v, `${path}[${i}]`));
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([k, v]) =>
+      k === "source" && typeof v === "string" ? [{ path, id: v }] : sourceRefs(v, path ? `${path}.${k}` : k),
+    );
+  }
+  return [];
+}
+
+/**
+ * The Sign family ids marked "Kept" in the facts file's family table.
+ * @returns {string[]}
+ */
+function keptFamilyIds() {
+  return [...facts.matchAll(/^\| `([a-z_]+)` \| [^|]+ \| Kept/gmu)].map((m) => m[1]);
+}
+
+test("pack has version, checked date and time zone", () => {
+  assert.match(pack.version, /^\d+\.\d+\.\d+$/u);
+  assert.match(pack.checked, /^\d{4}-\d{2}-\d{2}$/u);
+  assert.equal(pack.timeZone, "Asia/Kolkata");
+  assert.equal(pack.country, "IN");
+});
+
+test("every source has an https URL that is in official-facts.md", () => {
+  for (const [id, s] of Object.entries(pack.sources)) {
+    assert.match(s.url, /^https:\/\//u, id);
+    assert.ok(facts.includes(s.url), `${id}: ${s.url} is not in official-facts.md`);
+    assert.ok(facts.includes(`\`${id}\``), `${id} is not named in the Rule pack map`);
+    assert.ok(s.title.length > 0, id);
+  }
+});
+
+test("every source reference resolves", () => {
+  const refs = sourceRefs(pack);
+  assert.ok(refs.length > 30);
+  for (const { path, id } of refs) assert.ok(id in pack.sources, `${path}: unknown source ${id}`);
+});
+
+test("every situation names existing channels, and each channel has a value", () => {
+  const ids = new Set(pack.channels.map((/** @type {{id: string}} */ c) => c.id));
+  for (const [situation, list] of Object.entries(pack.situations)) {
+    assert.ok(list.length > 0, situation);
+    for (const id of list) assert.ok(ids.has(id), `${situation}: ${id}`);
+  }
+  assert.deepEqual(Object.keys(pack.situations).sort(), ["attempted_fraud", "intl_call_plus91", "money_lost", "spam_commercial", "unknown_connection"]);
+  assert.deepEqual(pack.situations.money_lost, ["cyber_1930", "ncrp_portal", "bank_helpline"]);
+  for (const c of pack.channels) {
+    assert.ok(c.kind === "phone" ? /^\d+$/u.test(c.value) : /^https:\/\//u.test(c.value), c.id);
+  }
+});
+
+test("reporting windows match the facts", () => {
+  const byId = Object.fromEntries(pack.channels.map((/** @type {{id: string}} */ c) => [c.id, c]));
+  assert.equal(byId.chakshu.windowDays, 30);
+  assert.equal(byId.ucc_1909.windowDays, 7);
+  const [r2017, r2027] = pack.rbiLiability;
+  assert.deepEqual([r2017.zeroWithin, r2017.limitedWithin, r2017.transactionsTo], [3, 7, "2026-12-31"]);
+  assert.deepEqual(r2017.limitedCaps.map((/** @type {{cap: number}} */ c) => c.cap), [5000, 10000, 25000]);
+  assert.deepEqual([r2027.zeroWithin, r2027.transactionsFrom], [5, "2027-01-01"]);
+  assert.deepEqual(
+    [r2027.oneTimeRelief.maxGrossLoss, r2027.oneTimeRelief.percent, r2027.oneTimeRelief.cap, r2027.oneTimeRelief.within, r2027.oneTimeRelief.transactionsTo],
+    [50000, 85, 25000, 5, "2027-12-31"],
+  );
+});
+
+test("the pack ships exactly the Sign families kept in the facts file", () => {
+  const kept = keptFamilyIds();
+  assert.equal(kept.length, 12);
+  assert.deepEqual(pack.signs.map((/** @type {{id: string}} */ s) => s.id).sort(), [...kept].sort());
+});
+
+test("each Sign has patterns in en, hi and Hinglish and explanations in en and hi", () => {
+  for (const sign of pack.signs) {
+    assert.ok(["high", "medium"].includes(sign.severity), sign.id);
+    for (const lang of ["en", "hi", "hinglish"]) assert.ok(sign.patterns[lang].length > 0, `${sign.id} ${lang}`);
+    for (const p of [...sign.patterns.en, ...sign.patterns.hinglish]) {
+      assert.ok(LATIN.test(p) && !DEVANAGARI.test(p) && p === p.toLowerCase(), `${sign.id}: ${p}`);
+    }
+    for (const p of sign.patterns.hi) assert.ok(DEVANAGARI.test(p), `${sign.id}: ${p}`);
+    assert.ok(sign.explain.en.length > 0 && DEVANAGARI.test(sign.explain.hi), sign.id);
+  }
+  for (const s of pack.senderSigns) assert.equal(s.severity, "medium", s.id);
+});
+
+test("the partner trigger and its extras name existing Signs", () => {
+  const ids = new Set(pack.signs.map((/** @type {{id: string}} */ s) => s.id));
+  const nijama = pack.partner.nijama;
+  assert.equal(nijama.sign, "job_offer");
+  for (const id of Object.keys(nijama.extra)) assert.ok(ids.has(id), id);
+  assert.ok(nijama.template.en.includes("{extra}"));
+});
+
+test("every en/hi text pair has both languages", () => {
+  const pairs = collectStrings(pack, NOT_SITE_TEXT).filter((s) => /\.(en|hi)$/u.test(s.path));
+  assert.ok(pairs.length > 50);
+  for (const { path, text } of pairs) {
+    assert.ok(text.trim().length > 0, path);
+    if (path.endsWith(".hi")) assert.ok(DEVANAGARI.test(text), path);
+    const twin = path.endsWith(".en") ? path.replace(/\.en$/u, ".hi") : path.replace(/\.hi$/u, ".en");
+    if (path.startsWith("partner.")) continue;
+    assert.ok(pairs.some((p) => p.path === twin), `${path} has no ${twin}`);
+  }
+});
+
+test("no Site text in the pack contains a Banned word", () => {
+  const matchers = bannedMatchers(pack.bannedWords);
+  const texts = collectStrings(pack, NOT_SITE_TEXT);
+  for (const { path, text } of texts) assert.deepEqual(findBanned(text, matchers), [], `${path}: ${text}`);
+});
+
+test("Banned-word matching is whole-word in Latin and Devanagari", () => {
+  const matchers = bannedMatchers(pack.bannedWords);
+  assert.deepEqual(findBanned("This is safe.", matchers), ["safe"]);
+  assert.deepEqual(findBanned("A safeguard for you", matchers), []);
+  assert.deepEqual(findBanned("Ye message safe hai", matchers), ["safe", "safe hai"]);
+  assert.deepEqual(findBanned("यह संदेश सुरक्षित है।", matchers), ["सुरक्षित"]);
+  assert.deepEqual(findBanned("असुरक्षित", matchers), []);
+  assert.deepEqual(findBanned("ये असली है", matchers), ["असली है"]);
+});
+
+test("draft formats and reasons are present", () => {
+  assert.equal(pack.drafts.ucc_1909.format, "The UCC, {sender}, {date}");
+  assert.equal(pack.drafts.ucc_1909.dateFormat, "dd/mm/yy");
+  for (const key of ["text_empty", "text_too_long", "number_invalid", "header_invalid", "date_invalid", "date_future", "case_unknown", "cases_changed"]) {
+    assert.ok(pack.reasons[key]?.en && pack.reasons[key]?.hi, key);
+  }
+});

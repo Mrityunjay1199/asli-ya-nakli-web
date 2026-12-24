@@ -15,7 +15,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Check: every row in the map has an `https://` official URL fetched this session (list of URLs and HTTP status in the commit body).
   - Covers: Req 1.4, 2.1, facts rule in AGENTS.md.
 
-- [ ] 1. Project scaffold and Rule pack
+- [x] 1. Project scaffold and Rule pack
   - Files: `package.json` (`"test": "node --test \"tests/**/*.test.mjs\""`, no dependencies), `site/rules/in.json`, `tests/core/rules.test.mjs`.
   - Pack content as in design, only from the Task 0 map; en and hi text for every result string.
   - Tests: every `source` id resolves to an entry with an `https://` URL that appears in `official-facts.md`; every situation channel exists; each kept family has patterns in en, hi and Hinglish and explanations in en and hi; `version`, `checked` and `timeZone` present; no Site text in the pack contains a Banned word as a whole word (all three languages; "safeguard" does not match; the `bannedWords` field is skipped).

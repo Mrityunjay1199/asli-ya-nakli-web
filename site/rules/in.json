@@ -1,0 +1,1038 @@
+{
+  "version": "0.1.0",
+  "country": "IN",
+  "checked": "2026-12-26",
+  "timeZone": "Asia/Kolkata",
+  "sources": {
+    "pib_chakshu_categories_2026": {
+      "title": "DoT: Chakshu fraud categories (Rajya Sabha reply)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2223779",
+      "date": "2026-02-05"
+    },
+    "chakshu": {
+      "title": "Sanchar Saathi: Chakshu, report suspected fraud communication",
+      "url": "https://sancharsaathi.gov.in/sfc/",
+      "date": "2026-12-26"
+    },
+    "pib_digital_arrest_2024": {
+      "title": "MHA: alert on blackmail and digital arrest by impersonators",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+      "date": "2024-05-14"
+    },
+    "pib_spoofed_calls_2024": {
+      "title": "DoT: international spoofed calls showing Indian numbers",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2067113",
+      "date": "2024-10-22"
+    },
+    "pib_dot_disconnection_2024": {
+      "title": "DoT: advisory on fake calls threatening disconnection",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020557",
+      "date": "2024-05-14"
+    },
+    "pib_trai_disconnection_2025": {
+      "title": "TRAI: does not call about mobile number disconnection",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2119782",
+      "date": "2025-04-07"
+    },
+    "pib_task_jobs_2023": {
+      "title": "MHA: websites for investment and task-based part-time job frauds blocked",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1982936",
+      "date": "2023-12-06"
+    },
+    "rbi_safe_digital_2020": {
+      "title": "RBI: advice for digital transactions",
+      "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=49986",
+      "date": "2020-06-22"
+    },
+    "pib_1600_rbi_2025": {
+      "title": "TRAI: deadlines for the 1600 series (RBI, SEBI, PFRDA entities)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2191647",
+      "date": "2025-11-19"
+    },
+    "pib_1600_irdai_2025": {
+      "title": "TRAI: 1600 series for insurers",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2205350",
+      "date": "2025-12-17"
+    },
+    "pib_1601_2026": {
+      "title": "TRAI: 1601 series for other sectors, Phase II",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342597",
+      "date": "2026-11-27"
+    },
+    "pib_tcccpr_2025": {
+      "title": "TRAI: amendments to the commercial communication rules",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2102413",
+      "date": "2025-02-12"
+    },
+    "trai_ucc_faq": {
+      "title": "TRAI: FAQ on unsolicited commercial communication",
+      "url": "https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc",
+      "date": "2026-12-26"
+    },
+    "trai_header_lookup": {
+      "title": "TRAI: SMS header lookup",
+      "url": "https://smsheader.trai.gov.in/",
+      "date": "2026-12-26"
+    },
+    "intl_call_report": {
+      "title": "Sanchar Saathi: report an international call showing an Indian number",
+      "url": "https://sancharsaathi.gov.in/InternationalCall/ReportIntCall.jsp",
+      "date": "2026-12-26"
+    },
+    "tafcop": {
+      "title": "Sanchar Saathi: mobile connections in your name",
+      "url": "https://tafcop.sancharsaathi.gov.in/telecomUser/",
+      "date": "2026-12-26"
+    },
+    "bank_helplines": {
+      "title": "Sanchar Saathi: official numbers of banks and financial institutions",
+      "url": "https://sancharsaathi.gov.in/FinancialInstitutions/fiHome.jsp",
+      "date": "2026-12-26"
+    },
+    "ncrp": {
+      "title": "National Cyber Crime Reporting Portal",
+      "url": "https://cybercrime.gov.in/",
+      "date": "2026-12-26"
+    },
+    "pib_money_lost_2026": {
+      "title": "PIB: report financial cyber fraud at once on 1930",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2301973",
+      "date": "2026-08-21"
+    },
+    "rbi_2017": {
+      "title": "RBI: limiting liability of customers in unauthorised electronic banking transactions (2017)",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11040",
+      "date": "2017-07-06"
+    },
+    "rbi_2026_167": {
+      "title": "RBI: customer protection in fraudulent electronic banking transactions (from 1 Jan 2027)",
+      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13543",
+      "date": "2026-06-24"
+    },
+    "trai_numbering_cp_2024": {
+      "title": "TRAI: consultation paper on the national numbering plan",
+      "url": "https://www.trai.gov.in/sites/default/files/2024-09/CP_06062024_0.pdf",
+      "date": "2024-06-06"
+    }
+  },
+  "bannedWords": {
+    "en": [
+      "safe",
+      "genuine",
+      "legit",
+      "trusted"
+    ],
+    "hi": [
+      "सुरक्षित",
+      "असली है"
+    ],
+    "hinglish": [
+      "safe hai",
+      "asli hai"
+    ]
+  },
+  "sender": {
+    "series": [
+      {
+        "id": "promo_140",
+        "prefix": "140",
+        "meaning": {
+          "en": "A 140 number is used for promotional calls.",
+          "hi": "140 वाले नंबर प्रचार (प्रमोशनल) कॉल के लिए होते हैं।"
+        },
+        "source": "pib_tcccpr_2025"
+      },
+      {
+        "id": "bfsi_1600",
+        "prefix": "1600",
+        "meaning": {
+          "en": "A 1600 number is for service and transaction calls from banks, insurers, funds and other financial bodies, and government.",
+          "hi": "1600 वाले नंबर बैंक, बीमा, फ़ंड जैसी वित्तीय संस्थाओं और सरकार की सर्विस व ट्रांज़ैक्शन कॉल के लिए हैं।"
+        },
+        "source": "pib_1600_rbi_2025"
+      },
+      {
+        "id": "service_1601",
+        "prefix": "1601",
+        "meaning": {
+          "en": "A 1601 number is for service and transaction calls from other sectors, not for promotions.",
+          "hi": "1601 वाले नंबर दूसरे क्षेत्रों की सर्विस व ट्रांज़ैक्शन कॉल के लिए हैं, प्रचार के लिए नहीं।"
+        },
+        "source": "pib_1601_2026"
+      }
+    ],
+    "tenDigit": {
+      "digits": 10,
+      "meaning": {
+        "en": "An ordinary 10-digit number (mobile or landline).",
+        "hi": "एक आम 10 अंकों का नंबर (मोबाइल या लैंडलाइन)।"
+      },
+      "source": "pib_1600_rbi_2025"
+    },
+    "international": {
+      "meaning": {
+        "en": "A number with a country code other than +91: the call comes from abroad.",
+        "hi": "+91 के अलावा किसी और देश के कोड वाला नंबर: कॉल विदेश से है।"
+      },
+      "source": "pib_dot_disconnection_2024"
+    },
+    "otherNumber": {
+      "meaning": {
+        "en": "This site has no rule for this kind of number.",
+        "hi": "इस तरह के नंबर के लिए इस साइट के पास कोई नियम नहीं है।"
+      },
+      "source": "trai_numbering_cp_2024"
+    },
+    "shortCodes": [
+      {
+        "value": "1909",
+        "meaning": {
+          "en": "1909 is TRAI's number for spam complaints and DND.",
+          "hi": "1909 स्पैम शिकायत और DND के लिए TRAI का नंबर है।"
+        },
+        "source": "trai_ucc_faq"
+      },
+      {
+        "value": "1930",
+        "meaning": {
+          "en": "1930 is the National Cyber Crime Helpline.",
+          "hi": "1930 राष्ट्रीय साइबर क्राइम हेल्पलाइन है।"
+        },
+        "source": "pib_digital_arrest_2024"
+      },
+      {
+        "value": "1963",
+        "meaning": {
+          "en": "1963 is DoT's number to report an international call showing an Indian number.",
+          "hi": "1963 विदेश से आई, भारतीय नंबर दिखाने वाली कॉल की शिकायत के लिए DoT का नंबर है।"
+        },
+        "source": "intl_call_report"
+      },
+      {
+        "value": "1800110420",
+        "meaning": {
+          "en": "1800110420 is DoT's number to report an international call showing an Indian number.",
+          "hi": "1800110420 विदेश से आई, भारतीय नंबर दिखाने वाली कॉल की शिकायत के लिए DoT का नंबर है।"
+        },
+        "source": "intl_call_report"
+      }
+    ],
+    "headerSuffixes": {
+      "P": {
+        "en": "-P: promotional message.",
+        "hi": "-P: प्रचार (प्रमोशनल) संदेश।"
+      },
+      "S": {
+        "en": "-S: service message.",
+        "hi": "-S: सर्विस संदेश।"
+      },
+      "T": {
+        "en": "-T: transactional message.",
+        "hi": "-T: ट्रांज़ैक्शन संदेश।"
+      },
+      "G": {
+        "en": "-G: government message.",
+        "hi": "-G: सरकारी संदेश।"
+      },
+      "none": {
+        "en": "No -P, -S, -T or -G letter is shown at the end of this header.",
+        "hi": "इस हेडर के आख़िर में -P, -S, -T या -G नहीं दिखता।"
+      },
+      "source": "pib_tcccpr_2025"
+    },
+    "headerLookup": {
+      "url": "https://smsheader.trai.gov.in/",
+      "source": "trai_header_lookup"
+    },
+    "cannotTellOwner": {
+      "en": "This site cannot tell who owns a number or header.",
+      "hi": "यह साइट नहीं बता सकती कि कोई नंबर या हेडर किसका है।"
+    }
+  },
+  "signs": [
+    {
+      "id": "impersonation",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "digital arrest",
+          "cbi",
+          "enforcement directorate",
+          "narcotics",
+          "customs officer",
+          "customs department",
+          "police station",
+          "arrest warrant",
+          "money laundering",
+          "trai officer",
+          "dot officer",
+          "rbi officer",
+          "case against you",
+          "video call statement"
+        ],
+        "hi": [
+          "डिजिटल अरेस्ट",
+          "सीबीआई",
+          "पुलिस",
+          "गिरफ्तार",
+          "गिरफ़्तार",
+          "ईडी",
+          "नारकोटिक्स",
+          "कस्टम",
+          "मनी लॉन्ड्रिंग"
+        ],
+        "hinglish": [
+          "digital arrest",
+          "giraftar",
+          "giraftari",
+          "arrest kar",
+          "police case",
+          "case darj",
+          "cbi se",
+          "ed se",
+          "custom wale"
+        ]
+      },
+      "explain": {
+        "en": "Criminals pose as police, CBI, ED, customs, TRAI, DoT or RBI, threaten a case or a \"digital arrest\" and ask for money. There is no such thing as a digital arrest; report it on 1930 or cybercrime.gov.in.",
+        "hi": "ठग पुलिस, CBI, ED, कस्टम, TRAI, DoT या RBI बनकर केस या \"डिजिटल अरेस्ट\" की धमकी देते हैं और पैसे माँगते हैं। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती; 1930 या cybercrime.gov.in पर शिकायत करें।"
+      },
+      "source": "pib_digital_arrest_2024"
+    },
+    {
+      "id": "kyc_block",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "kyc",
+          "account will be blocked",
+          "account blocked",
+          "account suspended",
+          "account will be suspended",
+          "update your pan",
+          "card blocked"
+        ],
+        "hi": [
+          "केवाईसी",
+          "खाता बंद",
+          "खाता ब्लॉक",
+          "अकाउंट ब्लॉक",
+          "अकाउंट बंद"
+        ],
+        "hinglish": [
+          "kyc update",
+          "kyc pending",
+          "account band",
+          "account block ho",
+          "khata band"
+        ]
+      },
+      "explain": {
+        "en": "Fraudsters use \"complete your KYC\" or \"your account will be blocked\" to make people act fast. Check only through your bank's official app, website or number.",
+        "hi": "ठग \"KYC पूरा करें\" या \"खाता बंद हो जाएगा\" कहकर जल्दबाज़ी करवाते हैं। सिर्फ़ अपने बैंक के आधिकारिक ऐप, वेबसाइट या नंबर से जाँचें।"
+      },
+      "source": "rbi_safe_digital_2020"
+    },
+    {
+      "id": "disconnection",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "electricity will be disconnected",
+          "power will be cut",
+          "electricity will be cut",
+          "gas connection will be",
+          "sim will be blocked",
+          "sim will be deactivated",
+          "number will be disconnected",
+          "mobile number will be blocked",
+          "within 2 hours",
+          "within two hours"
+        ],
+        "hi": [
+          "बिजली कट जाएगी",
+          "बिजली काट दी जाएगी",
+          "कनेक्शन काट",
+          "सिम बंद हो जाएगा",
+          "सिम ब्लॉक",
+          "नंबर बंद हो जाएगा"
+        ],
+        "hinglish": [
+          "bijli kat jayegi",
+          "bijli cut ho jayegi",
+          "light kat jayegi",
+          "sim band ho jayega",
+          "sim block ho",
+          "number band ho jayega"
+        ]
+      },
+      "explain": {
+        "en": "Calls or messages threatening to cut your electricity, gas, SIM or mobile number are a known fraud. TRAI and DoT do not make such calls; your operator or supplier does any real disconnection.",
+        "hi": "बिजली, गैस, सिम या मोबाइल नंबर काटने की धमकी वाली कॉल या संदेश एक जानी-पहचानी ठगी है। TRAI और DoT ऐसी कॉल नहीं करते; असली कनेक्शन कटौती आपकी कंपनी ही करती है।"
+      },
+      "source": "pib_dot_disconnection_2024"
+    },
+    {
+      "id": "parcel",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "parcel contains",
+          "parcel seized",
+          "parcel has been seized",
+          "drugs found",
+          "illegal items",
+          "fake passports",
+          "contraband",
+          "fedex parcel"
+        ],
+        "hi": [
+          "पार्सल में ड्रग्स",
+          "पार्सल ज़ब्त",
+          "नशीले पदार्थ",
+          "पार्सल में नकली पासपोर्ट"
+        ],
+        "hinglish": [
+          "parcel mein drugs",
+          "courier mein drugs",
+          "parcel pakda gaya",
+          "drugs mile"
+        ]
+      },
+      "explain": {
+        "en": "A call saying a parcel in your name holds drugs, fake passports or other illegal items is a known step in \"digital arrest\" fraud.",
+        "hi": "आपके नाम के पार्सल में ड्रग्स, नकली पासपोर्ट या कोई गैरकानूनी चीज़ होने की कॉल \"डिजिटल अरेस्ट\" ठगी का जाना-पहचाना तरीका है।"
+      },
+      "source": "pib_digital_arrest_2024"
+    },
+    {
+      "id": "request_credentials",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "share the otp",
+          "share your otp",
+          "share otp",
+          "tell me the otp",
+          "send the otp",
+          "send me the otp",
+          "read out the otp",
+          "enter your upi pin",
+          "share your pin",
+          "share your upi pin",
+          "cvv number",
+          "share your cvv",
+          "share your password",
+          "card number and cvv"
+        ],
+        "hi": [
+          "ओटीपी बताएं",
+          "ओटीपी बताइए",
+          "ओटीपी शेयर",
+          "ओटीपी भेजें",
+          "पिन बताएं",
+          "पासवर्ड बताएं",
+          "सीवीवी बताएं"
+        ],
+        "hinglish": [
+          "otp bata",
+          "otp bhej",
+          "otp share",
+          "pin bata",
+          "password bata"
+        ]
+      },
+      "explain": {
+        "en": "Banks and payment companies never ask for your password, PIN, OTP or CVV. Do not share them with anyone.",
+        "hi": "बैंक और पेमेंट कंपनियाँ कभी आपका पासवर्ड, PIN, OTP या CVV नहीं माँगतीं। इन्हें किसी को न बताएँ।"
+      },
+      "source": "rbi_safe_digital_2020"
+    },
+    {
+      "id": "investment",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "stock tips",
+          "trading group",
+          "guaranteed returns",
+          "guaranteed profit",
+          "double your money",
+          "ipo allotment",
+          "crypto trading"
+        ],
+        "hi": [
+          "शेयर टिप्स",
+          "ट्रेडिंग ग्रुप",
+          "पैसा दोगुना",
+          "गारंटी रिटर्न"
+        ],
+        "hinglish": [
+          "paisa double",
+          "trading group",
+          "share tips",
+          "guaranteed return"
+        ]
+      },
+      "explain": {
+        "en": "Investment, stock market and trading offers through calls, SMS or WhatsApp groups are a common fraud category.",
+        "hi": "कॉल, SMS या WhatsApp ग्रुप से आने वाले निवेश, शेयर बाज़ार और ट्रेडिंग ऑफ़र ठगी की एक आम श्रेणी हैं।"
+      },
+      "source": "pib_chakshu_categories_2026"
+    },
+    {
+      "id": "job_offer",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "part time job",
+          "part-time job",
+          "work from home",
+          "earn per day",
+          "like videos",
+          "rate hotels",
+          "prepaid task",
+          "registration fee",
+          "job offer"
+        ],
+        "hi": [
+          "पार्ट टाइम जॉब",
+          "घर बैठे कमाई",
+          "नौकरी",
+          "रजिस्ट्रेशन फीस"
+        ],
+        "hinglish": [
+          "ghar baithe",
+          "part time kaam",
+          "task complete",
+          "naukri",
+          "kamai"
+        ]
+      },
+      "explain": {
+        "en": "Online job offers, including task-based part-time jobs, are a common fraud category. Real jobs do not ask you to pay to start.",
+        "hi": "ऑनलाइन नौकरी के ऑफ़र, जिनमें टास्क वाली पार्ट-टाइम जॉब भी है, ठगी की एक आम श्रेणी हैं। असली नौकरी शुरू करने के लिए पैसे नहीं माँगती।"
+      },
+      "source": "pib_task_jobs_2023"
+    },
+    {
+      "id": "lottery_gift",
+      "severity": "medium",
+      "patterns": {
+        "en": [
+          "lottery",
+          "you have won",
+          "prize",
+          "gift",
+          "lucky draw",
+          "reward points"
+        ],
+        "hi": [
+          "लॉटरी",
+          "इनाम",
+          "उपहार",
+          "गिफ्ट"
+        ],
+        "hinglish": [
+          "lottery lagi",
+          "inaam",
+          "gift mila",
+          "jeet gaye"
+        ]
+      },
+      "explain": {
+        "en": "Lottery, gift and prize offers are a common fraud category.",
+        "hi": "लॉटरी, गिफ़्ट और इनाम के ऑफ़र ठगी की एक आम श्रेणी हैं।"
+      },
+      "source": "pib_chakshu_categories_2026"
+    },
+    {
+      "id": "loan_offer",
+      "severity": "medium",
+      "patterns": {
+        "en": [
+          "instant loan",
+          "pre-approved loan",
+          "loan approved",
+          "loan without documents"
+        ],
+        "hi": [
+          "लोन",
+          "कर्ज़",
+          "ऋण"
+        ],
+        "hinglish": [
+          "loan milega",
+          "turant loan",
+          "loan approve"
+        ]
+      },
+      "explain": {
+        "en": "Loan offers through calls, SMS or WhatsApp are a common fraud category.",
+        "hi": "कॉल, SMS या WhatsApp से आने वाले लोन ऑफ़र ठगी की एक आम श्रेणी हैं।"
+      },
+      "source": "pib_chakshu_categories_2026"
+    },
+    {
+      "id": "sextortion",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "nude",
+          "obscene video",
+          "private video",
+          "viral your video",
+          "recorded you"
+        ],
+        "hi": [
+          "अश्लील",
+          "वीडियो वायरल",
+          "न्यूड"
+        ],
+        "hinglish": [
+          "video viral",
+          "nanga video",
+          "gande video"
+        ]
+      },
+      "explain": {
+        "en": "Threats to share a private or obscene video unless you pay are sextortion, a known fraud. Do not pay; report it.",
+        "hi": "निजी या अश्लील वीडियो फैलाने की धमकी देकर पैसे माँगना सेक्सटॉर्शन है, एक जानी-पहचानी ठगी। पैसे न दें; शिकायत करें।"
+      },
+      "source": "pib_chakshu_categories_2026"
+    },
+    {
+      "id": "relative_emergency",
+      "severity": "high",
+      "patterns": {
+        "en": [
+          "your son",
+          "your daughter",
+          "your husband",
+          "in custody",
+          "accident",
+          "urgent money",
+          "send money urgently",
+          "new number"
+        ],
+        "hi": [
+          "आपका बेटा",
+          "आपकी बेटी",
+          "हिरासत",
+          "एक्सीडेंट",
+          "तुरंत पैसे"
+        ],
+        "hinglish": [
+          "aapka beta",
+          "aapki beti",
+          "accident ho gaya",
+          "turant paise",
+          "jaldi paise bhejo"
+        ]
+      },
+      "explain": {
+        "en": "Fraudsters pose as a relative or friend, or say one is in custody or hurt, and ask for money at once. Call that person on the number you already know.",
+        "hi": "ठग रिश्तेदार या दोस्त बनकर, या किसी अपने के हिरासत में होने या चोट लगने की बात कहकर तुरंत पैसे माँगते हैं। उस व्यक्ति को उसी नंबर पर फ़ोन करें जो आपके पास पहले से है।"
+      },
+      "source": "pib_digital_arrest_2024"
+    },
+    {
+      "id": "suspicious_link",
+      "severity": "medium",
+      "patterns": {
+        "en": [
+          "http://",
+          "https://",
+          "www.",
+          "bit.ly",
+          "click the link",
+          "click here",
+          ".apk"
+        ],
+        "hi": [
+          "लिंक पर क्लिक"
+        ],
+        "hinglish": [
+          "link pe click",
+          "link par click",
+          "link kholo",
+          "apk download"
+        ]
+      },
+      "explain": {
+        "en": "Malicious links and websites are a common fraud category. Do not open links or install apps sent by unknown senders.",
+        "hi": "नुकसानदेह लिंक और वेबसाइट ठगी की एक आम श्रेणी हैं। अनजान लोगों के भेजे लिंक न खोलें और ऐप इंस्टॉल न करें।"
+      },
+      "source": "pib_chakshu_categories_2026"
+    }
+  ],
+  "senderSigns": [
+    {
+      "id": "bfsi_not_1600",
+      "severity": "medium",
+      "explain": {
+        "en": "Banks, insurers, funds and other financial bodies must make service and transaction calls from 1600 numbers. This call says it is one of them but comes from an ordinary 10-digit number.",
+        "hi": "बैंक, बीमा, फ़ंड और दूसरी वित्तीय संस्थाओं को सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से करनी होती है। यह कॉल ख़ुद को इनमें से एक बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
+      },
+      "source": "pib_1600_rbi_2025"
+    },
+    {
+      "id": "alert_on_promo_header",
+      "severity": "medium",
+      "explain": {
+        "en": "This message reads like an account or service alert, but its header ends in -P, which marks promotional messages.",
+        "hi": "यह संदेश खाते या सर्विस के अलर्ट जैसा लगता है, पर इसका हेडर -P पर ख़त्म होता है, जो प्रचार संदेशों का निशान है।"
+      },
+      "source": "pib_tcccpr_2025"
+    }
+  ],
+  "claims": {
+    "bfsi": [
+      "bank",
+      "sbi",
+      "hdfc",
+      "icici",
+      "axis",
+      "insurance",
+      "mutual fund",
+      "credit card",
+      "बैंक",
+      "बीमा",
+      "इंश्योरेंस"
+    ],
+    "government": [
+      "government",
+      "sarkari",
+      "सरकार",
+      "सरकारी"
+    ]
+  },
+  "alertWords": [
+    "kyc",
+    "otp",
+    "pin",
+    "blocked",
+    "suspended",
+    "disconnected",
+    "deactivated",
+    "केवाईसी",
+    "ओटीपी",
+    "ब्लॉक",
+    "बंद"
+  ],
+  "partner": {
+    "nijama": {
+      "sign": "job_offer",
+      "template": {
+        "en": "A message offering a job or paid tasks{extra}. Is this a known job-scam pattern?"
+      },
+      "extra": {
+        "request_credentials": " that also asks for an OTP or PIN",
+        "suspicious_link": " that also has a link"
+      },
+      "join": " and"
+    }
+  },
+  "channels": [
+    {
+      "id": "cyber_1930",
+      "kind": "phone",
+      "value": "1930",
+      "label": {
+        "en": "Call 1930, the National Cyber Crime Helpline, at once.",
+        "hi": "तुरंत 1930, राष्ट्रीय साइबर क्राइम हेल्पलाइन, पर फ़ोन करें।"
+      },
+      "source": "pib_money_lost_2026"
+    },
+    {
+      "id": "ncrp_portal",
+      "kind": "url",
+      "value": "https://cybercrime.gov.in/",
+      "label": {
+        "en": "Report it on the National Cyber Crime Reporting Portal.",
+        "hi": "राष्ट्रीय साइबर क्राइम रिपोर्टिंग पोर्टल पर शिकायत करें।"
+      },
+      "source": "ncrp"
+    },
+    {
+      "id": "bank_helpline",
+      "kind": "url",
+      "value": "https://sancharsaathi.gov.in/FinancialInstitutions/fiHome.jsp",
+      "label": {
+        "en": "Call your bank's official helpline. Find its official number here.",
+        "hi": "अपने बैंक की आधिकारिक हेल्पलाइन पर फ़ोन करें। उसका आधिकारिक नंबर यहाँ देखें।"
+      },
+      "source": "bank_helplines"
+    },
+    {
+      "id": "chakshu",
+      "kind": "url",
+      "value": "https://sancharsaathi.gov.in/sfc/",
+      "windowDays": 30,
+      "label": {
+        "en": "Report the call, SMS or WhatsApp message on Chakshu (Sanchar Saathi). DoT uses the reports to find misuse; it does not act on each one.",
+        "hi": "कॉल, SMS या WhatsApp संदेश की शिकायत चक्षु (संचार साथी) पर करें। DoT इन शिकायतों से गड़बड़ी पकड़ता है; हर एक पर अलग से कार्रवाई नहीं करता।"
+      },
+      "source": "chakshu"
+    },
+    {
+      "id": "ucc_1909",
+      "kind": "phone",
+      "value": "1909",
+      "windowDays": 7,
+      "label": {
+        "en": "Complain about the spam call or SMS to 1909 (call or SMS) or in your operator's app.",
+        "hi": "स्पैम कॉल या SMS की शिकायत 1909 पर (कॉल या SMS) या अपनी कंपनी के ऐप में करें।"
+      },
+      "source": "pib_tcccpr_2025"
+    },
+    {
+      "id": "intl_call_report",
+      "kind": "url",
+      "value": "https://sancharsaathi.gov.in/InternationalCall/ReportIntCall.jsp",
+      "alt": [
+        "1963",
+        "1800110420"
+      ],
+      "label": {
+        "en": "Report the international call that showed an Indian number, or call 1963 or 1800110420.",
+        "hi": "भारतीय नंबर दिखाने वाली विदेशी कॉल की शिकायत करें, या 1963 या 1800110420 पर फ़ोन करें।"
+      },
+      "source": "intl_call_report"
+    },
+    {
+      "id": "tafcop",
+      "kind": "url",
+      "value": "https://tafcop.sancharsaathi.gov.in/telecomUser/",
+      "label": {
+        "en": "Check the mobile connections in your name and report any that are not yours.",
+        "hi": "अपने नाम पर चल रहे मोबाइल कनेक्शन देखें और जो आपके नहीं हैं उनकी शिकायत करें।"
+      },
+      "source": "tafcop"
+    }
+  ],
+  "situations": {
+    "money_lost": [
+      "cyber_1930",
+      "ncrp_portal",
+      "bank_helpline"
+    ],
+    "attempted_fraud": [
+      "chakshu"
+    ],
+    "spam_commercial": [
+      "ucc_1909"
+    ],
+    "intl_call_plus91": [
+      "intl_call_report"
+    ],
+    "unknown_connection": [
+      "tafcop"
+    ]
+  },
+  "rbiLiability": [
+    {
+      "id": "rbi_2017",
+      "transactionsTo": "2026-12-31",
+      "count": "working_days_after_bank_message",
+      "zeroWithin": 3,
+      "limitedWithin": 7,
+      "limitedCaps": [
+        {
+          "cap": 5000,
+          "accounts": {
+            "en": "Basic savings (BSBD) accounts",
+            "hi": "बेसिक सेविंग्स (BSBD) खाते"
+          }
+        },
+        {
+          "cap": 10000,
+          "accounts": {
+            "en": "Other savings accounts; prepaid instruments and gift cards; MSME current, cash credit and overdraft accounts; individuals' current, cash credit and overdraft accounts with average balance or limit up to ₹25 lakh; credit cards with limit up to ₹5 lakh",
+            "hi": "दूसरे सेविंग्स खाते; प्रीपेड इंस्ट्रूमेंट और गिफ़्ट कार्ड; MSME के करंट, कैश क्रेडिट और ओवरड्राफ़्ट खाते; ₹25 लाख तक औसत बैलेंस या लिमिट वाले व्यक्तियों के करंट, कैश क्रेडिट और ओवरड्राफ़्ट खाते; ₹5 लाख तक लिमिट वाले क्रेडिट कार्ड"
+          }
+        },
+        {
+          "cap": 25000,
+          "accounts": {
+            "en": "All other current, cash credit and overdraft accounts; credit cards with limit above ₹5 lakh",
+            "hi": "बाक़ी सभी करंट, कैश क्रेडिट और ओवरड्राफ़्ट खाते; ₹5 लाख से ज़्यादा लिमिट वाले क्रेडिट कार्ड"
+          }
+        }
+      ],
+      "limitedRule": {
+        "en": "Reported in 4 to 7 working days: you pay the transaction amount or the cap for your account type, whichever is lower. Later than 7 working days: your bank's policy decides.",
+        "hi": "4 से 7 कामकाजी दिनों में बताया: लेन-देन की रकम या आपके खाते की सीमा, जो कम हो, वह आपको भरनी होगी। 7 कामकाजी दिनों के बाद: आपके बैंक की नीति तय करती है।"
+      },
+      "appliesTo": {
+        "en": "Scheduled commercial banks (including regional rural banks), small finance banks and payments banks.",
+        "hi": "शेड्यूल्ड कमर्शियल बैंक (क्षेत्रीय ग्रामीण बैंक सहित), स्मॉल फ़ाइनेंस बैंक और पेमेंट्स बैंक।"
+      },
+      "notCovered": {
+        "en": "For other banks, such as co-operative banks, this site has not checked the rule: ask your bank.",
+        "hi": "दूसरे बैंकों, जैसे सहकारी बैंकों, का नियम इस साइट ने नहीं जाँचा है: अपने बैंक से पूछें।"
+      },
+      "scope": {
+        "en": "This rule is for unauthorised electronic transactions. Zero liability needs a breach elsewhere in the system, without your negligence; the bank decides whether your case qualifies.",
+        "hi": "यह नियम बिना आपकी मंज़ूरी के हुए इलेक्ट्रॉनिक लेन-देन के लिए है। ज़ीरो लायबिलिटी तभी है जब गड़बड़ी सिस्टम में कहीं और हो और आपकी लापरवाही न हो; आपका मामला इसमें आता है या नहीं, यह बैंक तय करता है।"
+      },
+      "source": "rbi_2017"
+    },
+    {
+      "id": "rbi_2027",
+      "transactionsFrom": "2027-01-01",
+      "count": "calendar_days_after_transaction",
+      "zeroWithin": 5,
+      "afterRule": {
+        "en": "Reported after 5 calendar days: your bank's policy decides.",
+        "hi": "5 दिन के बाद बताया: आपके बैंक की नीति तय करती है।"
+      },
+      "appliesTo": {
+        "en": "Commercial banks, other than small finance banks, payments banks, regional rural banks and local area banks.",
+        "hi": "कमर्शियल बैंक; स्मॉल फ़ाइनेंस बैंक, पेमेंट्स बैंक, क्षेत्रीय ग्रामीण बैंक और लोकल एरिया बैंक को छोड़कर।"
+      },
+      "notCovered": {
+        "en": "For small finance banks, payments banks, regional rural banks, local area banks and other banks, this site has not checked the rule: ask your bank.",
+        "hi": "स्मॉल फ़ाइनेंस बैंक, पेमेंट्स बैंक, क्षेत्रीय ग्रामीण बैंक, लोकल एरिया बैंक और दूसरे बैंकों का नियम इस साइट ने नहीं जाँचा है: अपने बैंक से पूछें।"
+      },
+      "scope": {
+        "en": "This rule is for fraudulent electronic transactions. Zero liability needs a breach elsewhere in the system (a third party), reported to the bank in time; the bank decides whether your case qualifies.",
+        "hi": "यह नियम धोखाधड़ी वाले इलेक्ट्रॉनिक लेन-देन के लिए है। ज़ीरो लायबिलिटी तब है जब गड़बड़ी सिस्टम में कहीं और (किसी तीसरे पक्ष से) हो और बैंक को समय पर बताया गया हो; आपका मामला इसमें आता है या नहीं, यह बैंक तय करता है।"
+      },
+      "oneTimeRelief": {
+        "maxGrossLoss": 50000,
+        "percent": 85,
+        "cap": 25000,
+        "within": 5,
+        "transactionsTo": "2027-12-31",
+        "conditions": {
+          "en": "If the loss came from your own negligence: an individual or sole proprietor with a gross loss up to ₹50,000 can get 85% of the net loss or ₹25,000, whichever is less, once in a lifetime, if the bank finds the loss bona fide and you reported it on 1930 or cybercrime.gov.in and to the bank within 5 calendar days. The bank responds within 45 days (60 for cross-border).",
+          "hi": "अगर नुकसान आपकी अपनी लापरवाही से हुआ: ₹50,000 तक के कुल नुकसान पर कोई व्यक्ति या एकल मालिक, जीवन में एक बार, शुद्ध नुकसान का 85% या ₹25,000, जो कम हो, पा सकता है, अगर बैंक नुकसान को सच्चा माने और आपने 5 दिन के अंदर 1930 या cybercrime.gov.in पर और बैंक को बताया हो। बैंक 45 दिन में (विदेशी लेन-देन पर 60 दिन) जवाब देता है।"
+        }
+      },
+      "source": "rbi_2026_167"
+    }
+  ],
+  "drafts": {
+    "ucc_1909": {
+      "format": "The UCC, {sender}, {date}",
+      "dateFormat": "dd/mm/yy",
+      "sendTo": "1909",
+      "source": "trai_ucc_faq",
+      "note": {
+        "en": "Send this as an SMS to 1909 from your own phone. This site does not send it.",
+        "hi": "इसे अपने फ़ोन से 1909 पर SMS करें। यह साइट इसे नहीं भेजती।"
+      }
+    },
+    "chakshu": {
+      "format": "Suspected fraud communication received on {date}{fromSender}. {summary}",
+      "fromSender": " from {sender}",
+      "sendTo": "https://sancharsaathi.gov.in/sfc/",
+      "source": "chakshu",
+      "note": {
+        "en": "Paste this into the Chakshu form on Sanchar Saathi. This site does not send it.",
+        "hi": "इसे संचार साथी पर चक्षु फ़ॉर्म में चिपकाएँ। यह साइट इसे नहीं भेजती।"
+      }
+    }
+  },
+  "reasons": {
+    "text_empty": {
+      "en": "Paste the message text first.",
+      "hi": "पहले संदेश का टेक्स्ट चिपकाएँ।"
+    },
+    "text_too_long": {
+      "en": "The message is longer than 4000 characters. Paste a shorter part.",
+      "hi": "संदेश 4000 अक्षरों से लंबा है। छोटा हिस्सा चिपकाएँ।"
+    },
+    "number_invalid": {
+      "en": "This does not look like a phone number.",
+      "hi": "यह फ़ोन नंबर जैसा नहीं लगता।"
+    },
+    "number_too_long": {
+      "en": "The number is longer than 20 characters.",
+      "hi": "नंबर 20 अक्षरों से लंबा है।"
+    },
+    "header_invalid": {
+      "en": "This does not look like an SMS header such as XY-ABCDEF-S.",
+      "hi": "यह XY-ABCDEF-S जैसा SMS हेडर नहीं लगता।"
+    },
+    "header_too_long": {
+      "en": "The header is longer than 15 characters.",
+      "hi": "हेडर 15 अक्षरों से लंबा है।"
+    },
+    "sender_one_only": {
+      "en": "Give either a number or a header, not both.",
+      "hi": "नंबर या हेडर में से एक ही दें।"
+    },
+    "situation_unknown": {
+      "en": "Pick one of the listed situations.",
+      "hi": "दी गई स्थितियों में से एक चुनें।"
+    },
+    "date_invalid": {
+      "en": "Enter the date as YYYY-MM-DD.",
+      "hi": "तारीख़ YYYY-MM-DD के रूप में लिखें।"
+    },
+    "date_future": {
+      "en": "The date cannot be after today.",
+      "hi": "तारीख़ आज के बाद की नहीं हो सकती।"
+    },
+    "bank_date_before_incident": {
+      "en": "The bank's message date cannot be before the transaction date.",
+      "hi": "बैंक के संदेश की तारीख़ लेन-देन की तारीख़ से पहले की नहीं हो सकती।"
+    },
+    "bank_date_needs_incident": {
+      "en": "Give the transaction date too.",
+      "hi": "लेन-देन की तारीख़ भी दें।"
+    },
+    "field_missing": {
+      "en": "This field is needed.",
+      "hi": "यह जानकारी ज़रूरी है।"
+    },
+    "field_too_long": {
+      "en": "This field is too long.",
+      "hi": "यह जानकारी बहुत लंबी है।"
+    },
+    "too_many_refs": {
+      "en": "A case can hold at most 5 reference numbers.",
+      "hi": "एक केस में ज़्यादा से ज़्यादा 5 रेफ़रेंस नंबर हो सकते हैं।"
+    },
+    "case_unknown": {
+      "en": "No saved case has this id.",
+      "hi": "इस id का कोई सेव किया हुआ केस नहीं है।"
+    },
+    "cases_changed": {
+      "en": "Your saved cases changed. Look at them again before deleting.",
+      "hi": "आपके सेव किए केस बदल गए हैं। हटाने से पहले उन्हें फिर से देखें।"
+    }
+  },
+  "notes": {
+    "noSigns": {
+      "en": "No scam signs found. This does not prove who sent the message.",
+      "hi": "ठगी के कोई निशान नहीं मिले। इससे यह साबित नहीं होता कि संदेश किसने भेजा।"
+    },
+    "holidays": {
+      "en": "Bank holidays are not known to this site. Report earlier.",
+      "hi": "बैंक की छुट्टियाँ इस साइट को पता नहीं हैं। पहले ही बता दें।"
+    },
+    "passed": {
+      "en": "This deadline has passed. Report anyway.",
+      "hi": "यह समय-सीमा निकल चुकी है। फिर भी शिकायत करें।"
+    },
+    "dndUnregistered": {
+      "en": "Complaints about unregistered senders do not need a DND preference first.",
+      "hi": "बिना रजिस्ट्रेशन वाले भेजने वालों की शिकायत के लिए पहले DND सेट करना ज़रूरी नहीं है।"
+    },
+    "fromWhatYouSaid": {
+      "en": "Based on what you told us about the number.",
+      "hi": "नंबर के बारे में आपकी बताई बात के आधार पर।"
+    },
+    "bankDateMissing": {
+      "en": "You did not give the date of the bank's message, so the transaction date is used.",
+      "hi": "आपने बैंक के संदेश की तारीख़ नहीं दी, इसलिए लेन-देन की तारीख़ ली गई है।"
+    },
+    "workingDays": {
+      "en": "Working days are counted Monday to Saturday.",
+      "hi": "कामकाजी दिन सोमवार से शनिवार गिने गए हैं।"
+    }
+  }
+}
