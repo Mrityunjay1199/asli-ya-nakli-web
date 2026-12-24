@@ -16,4 +16,4 @@
 - Keys: `~/Personal/hackathons/secrets/.env` (`OPENROUTER_API_KEY`), outside the repo.
 
 ## Working tree
-All committed and pushed after the Task 0 commits.
+All committed and pushed.
