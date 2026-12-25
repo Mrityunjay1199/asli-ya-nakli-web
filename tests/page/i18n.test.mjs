@@ -145,7 +145,7 @@ test("the logo is an inline aria-hidden SVG with no text, link or external sourc
 test("examples sit above the message box; the result panel can take focus; the keyless sentence is in the assistant section (peer-ready R1)", () => {
   const check = html.slice(html.indexOf('id="check-section"'), html.indexOf('id="check-result"') + 80);
   assert.ok(check.indexOf('id="examples"') < check.indexOf('id="check-text"'));
-  assert.match(html, /<div id="examples" class="examples" role="group" aria-labelledby="examples-heading">/u);
+  assert.match(html, /<div id="examples" class="examples" role="group" aria-labelledby="examples-heading" tabindex="-1">/u);
   assert.match(html, /<div id="examples-list" class="examples-list"><\/div>/u, "the buttons come from examples.js, not the markup");
   assert.match(html, /id="check-result" class="panel" tabindex="-1"/u);
   const assistant = html.slice(html.indexOf('id="assistant"'));
@@ -172,13 +172,15 @@ test("first impression (india-depth R1.1, R1.3): the tagline is replaced, not du
   assert.ok(header.includes('data-i18n="tagline"'), "tagline in the header");
   assert.doesNotMatch(html, /against official Indian rules, and see where to report it/u, "the old tagline is gone");
   assert.match(STRINGS.tagline.en, /verdict/u);
-  assert.match(STRINGS.tagline.en, /reason/u);
+  assert.match(STRINGS.tagline.en, /why/u);
+  assert.match(STRINGS.tagline.en, /suspicious call/u);
   assert.match(STRINGS.tagline.en, /where to report/u);
   assert.match(STRINGS.tagline.en, /by when/u);
   assert.match(STRINGS.tagline.hi, /नतीजा/u);
   assert.match(STRINGS.tagline.hi, /वजह/u);
   assert.match(STRINGS.tagline.hi, /कहाँ/u);
-  assert.match(STRINGS.tagline.hi, /तारीख तक/u);
+  assert.match(STRINGS.tagline.hi, /कब तक/u);
+  assert.match(STRINGS.tagline.hi, /संदिग्ध कॉल/u);
   const intro = /<section id="intro"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
   assert.ok(intro, "intro section");
   assert.ok(html.indexOf('<section id="intro"') < html.indexOf('<section id="check-section"'));

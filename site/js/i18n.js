@@ -8,7 +8,7 @@
 export const STRINGS = {
   page_title: { en: "Asli ya Nakli? Check a suspicious call or message", hi: "असली या नकली? संदिग्ध कॉल या संदेश जाँचें" },
   site_name: { en: "Asli ya Nakli?", hi: "असली या नकली?" },
-  tagline: { en: "Get a verdict with its reason, where to report, and by when.", hi: "जानिए नतीजा और उसकी वजह, शिकायत कहाँ करनी है, और किस तारीख तक।" },
+  tagline: { en: "Check a suspicious call or SMS: verdict, why, where to report, by when.", hi: "संदिग्ध कॉल या संदेश जाँचें: नतीजा, वजह, शिकायत कहाँ और कब तक।" },
   intro_new: { en: "New here?", hi: "पहली बार आए हैं?" },
   intro_link: { en: "Start with an example", hi: "किसी उदाहरण से शुरू करें" },
   lang_toggle: { en: "हिंदी", hi: "English" },

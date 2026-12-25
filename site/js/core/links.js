@@ -85,8 +85,8 @@ export function findLinks(n) {
     const o0 = n.map[start];
     const last = n.map[end - 1];
     const original = n.original.slice(o0, last + String.fromCodePoint(/** @type {number} */ (n.original.codePointAt(last))).length);
-    // A browser drops zero-width characters URL parsing would refuse, so read it without them too.
-    const hostname = hostOf(original) ?? hostOf(original.replace(/[\u200B-\u200D\u2060\uFEFF]/gu, ""));
+    // URL parsing refuses a joiner here; read the host again without zero-width characters.
+    const hostname = hostOf(original) ?? hostOf(original.replace(new RegExp(ZERO_WIDTH_BREAK.source, "gu"), ""));
     // With a zero-width break inside, the part before it is a second reading of the host.
     const cut = original.search(ZERO_WIDTH_BREAK);
     const hosts = [...new Set([hostname, cut > 0 ? hostOf(original.slice(0, cut)) : null].filter((h) => h !== null))];
