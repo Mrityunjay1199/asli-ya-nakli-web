@@ -158,7 +158,9 @@ getReportSteps({ situation, incidentDate?, bankMessageDate?, today }, rules)
                 // zeroLiabilityBy, limitedLiabilityBy and oneTimeRelief.reportBy: {date, weekday, daysLeft, passed}
                 // plus scope (unauthorised transactions only) and, for rbi_2017, limitedCaps by account type
                 // spam_commercial steps and the ucc_1909 draft carry notes.dndUnregistered (only the sourced half: unregistered senders need no DND preference)
-       notes: [...] }
+                // K-043: each step also has sources: [...] and notes: [{id, en, hi}] (passed, dndUnregistered); weekday is the English name;
+                // deadline.rule is "calendar_days_incident_day_1"; rbi also carries limitedRule (2017) or afterRule (2027)
+       notes: [...] }   // [{id, en, hi}]: bankDateMissing, workingDays, holidays (rbi_2017); passed when an RBI date has passed
    | { ok: false, reason, field }
 
 draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, rules)   // date YYYY-MM-DD, valid and not after today
