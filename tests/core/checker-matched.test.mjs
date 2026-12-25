@@ -48,6 +48,11 @@ const LINKS = [
   ["\u0301x.apk now", "x.apk"],
   ["https://x.in\u200Bnext", "https://x.in"],
   ["sbi.update.apk", "sbi.update.apk"],
+  ["download app.apk\u200Bnow", "app.apk\u200Bnow"],
+  ["open bit.ly\uFEFF/x", "bit.ly"],
+  ["http://x.in\u2060next", "http://x.in"],
+  ["visit www.\uFEFFevil.in today", "www.\uFEFFevil.in"],
+  ["http://x.in.\u0301 now", "http://x.in"],
 ];
 
 /**
@@ -141,6 +146,9 @@ test("a link match is preferred over an earlier phrase match, and the quote is c
   const s = check("Click the link to update: http://bit.ly/abc").signs.find((/** @type {any} */ x) => x.id === "suspicious_link");
   assert.equal(s.quote, "the link to update: http://bit.ly/abc");
   assert.equal(s.matchedAt, "the link to update: ".length);
+  const sbi = check("Your SBI KYC is pending. Click http://sbi-kyc.example to update and share OTP").signs.find((/** @type {any} */ x) => x.id === "suspicious_link");
+  assert.equal(sbi.quote, "KYC is pending. Click http://sbi-kyc.example to update and");
+  assert.equal(sbi.matched, "http://sbi-kyc.example");
 });
 test("without a link pattern the link Sign keeps Req 2.3, and widening never changes the quote", () => {
   const here = check("Click here!Your account").signs.find((/** @type {any} */ x) => x.id === "suspicious_link");

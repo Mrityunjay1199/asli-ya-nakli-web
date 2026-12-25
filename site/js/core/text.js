@@ -231,7 +231,9 @@ export function quoteWithMatch(n, normStart, normEnd, around = 4, wholeToken = f
   let s = m0;
   const last = map[normEnd - 1];
   // Same end as before, so quotes do not change; with around >= 1 the word loop runs past m1.
-  let e = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;
+  // A link grows from lastEnd, not m1: m1 may lie past a dropped zero-width break character.
+  const lastEnd = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;
+  let e = lastEnd;
   const isSpace = (/** @type {string} */ c) => /\s/u.test(c);
   for (let k = 0; k < around; ) {
     let p = s;
@@ -253,7 +255,7 @@ export function quoteWithMatch(n, normStart, normEnd, around = 4, wholeToken = f
   }
   const raw = original.slice(s, e);
   const lead = raw.length - raw.trimStart().length;
-  const { t0, t1 } = wholeToken ? widenLink(original, m0, m1) : { t0: m0, t1: m1 };
+  const { t0, t1 } = wholeToken ? widenLink(original, m0, lastEnd) : { t0: m0, t1: m1 };
   return { quote: raw.trim(), matched: original.slice(t0, Math.min(t1, e)).replace(/[\s\u200B\u2060\uFEFF]+$/u, ""), matchedAt: t0 - s - lead };
 }
 
