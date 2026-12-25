@@ -141,3 +141,13 @@ test("the logo is an inline aria-hidden SVG with no text, link or external sourc
   assert.doesNotMatch(svg, /<(title|desc|text|use|image)\b|\shref=|\ssrc=/u);
   assert.equal(svg.replace(/<[^>]+>/gu, "").trim(), "");
 });
+test("examples sit above the message box; the result panel can take focus; the keyless sentence is in the assistant section (peer-ready R1)", () => {
+  const check = html.slice(html.indexOf('id="check-section"'), html.indexOf('id="check-result"') + 80);
+  assert.ok(check.indexOf('id="examples"') < check.indexOf('id="check-text"'));
+  assert.match(html, /<div id="examples" class="examples" role="group" aria-labelledby="examples-heading">/u);
+  assert.match(html, /<div id="examples-list" class="examples-list"><\/div>/u, "the buttons come from examples.js, not the markup");
+  assert.match(html, /id="check-result" class="panel" tabindex="-1"/u);
+  const assistant = html.slice(html.indexOf('id="assistant"'));
+  assert.ok(assistant.includes('data-i18n="assistant_keyless"'));
+  assert.match(STRINGS.assistant_keyless.hi, /[\u0900-\u097F]/u);
+});

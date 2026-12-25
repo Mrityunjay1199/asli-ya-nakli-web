@@ -29,6 +29,10 @@
 
     <section id="check-section" class="card" aria-labelledby="check-heading">
       <h2 id="check-heading" data-i18n="check_heading">Check a message</h2>
+      <div id="examples" class="examples" role="group" aria-labelledby="examples-heading">
+        <h3 id="examples-heading" data-i18n="examples_heading">Try an example</h3>
+        <div id="examples-list" class="examples-list"></div>
+      </div>
       <form id="check-form" novalidate>
         <label for="check-text" data-i18n="text_label">Message text, or what the caller said</label>
         <textarea id="check-text" rows="5" maxlength="4000" required></textarea>
@@ -53,7 +57,7 @@
         <p id="check-error" class="error" role="alert" hidden></p>
       </form>
       <p id="privacy" class="privacy note" data-i18n="privacy">Checks on this page run in your browser. If you chat with the assistant, your messages and the page data it reads (your case list, a case's details when you ask about it, your last check) go to the AI provider you chose, on your own key.</p>
-      <div id="check-result" class="panel" aria-live="polite" hidden></div>
+      <div id="check-result" class="panel" tabindex="-1" aria-live="polite" hidden></div>
     </section>
 
     <section id="steps-section" class="card" aria-labelledby="steps-heading">
@@ -128,6 +132,7 @@
     <section id="assistant" class="card assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading" data-i18n="assistant_heading">Ask the assistant</h2>
       <p id="assistant-sentence" data-i18n="assistant_sentence">Tell it what happened in English, Hindi or Hinglish. It uses this page's own checks, steps and drafts, and can save or delete a case for you.</p>
+      <p id="assistant-keyless" data-i18n="assistant_keyless">The checks above work without a key.</p>
       <p id="assistant-note" class="assistant-note" data-i18n="assistant_note">Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat's buttons, settings and status messages are in English.</p>
       <p id="assistant-status" role="status" data-i18n="assistant_connecting">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app" lang="en">

@@ -12,7 +12,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: the 5 examples of R1.3 exist, are invented (R1.4), each verdict and sign ids pinned by a test against the real Rule pack (R1.5), labels exist in both languages, no copy says safe.
   - Requirements: R1.3, R1.4, R1.5.
 
-- [ ] 2. Examples on the page
+- [x] 2. Examples on the page
   - Files: `site/index.html` (examples container, `tabindex="-1"` on `#check-result`), `site/js/page/main.js`, `site/css/site.css`, `site/js/i18n.js` (`assistant_keyless`), `tests/page/main.test.mjs`, `tests/page/i18n.test.mjs`.
   - Done when: a click fills, checks and puts focus on the result (R1.2); the sentence of R1.6 shows in both languages; the page works with the assistant absent (R1.7); `scripts/browser-check.mjs` and `scripts/console-check.mjs` pass on desktop and at 390 px width; screenshots are in the hand-over for the owner.
   - Requirements: R1.1, R1.2, R1.6, R1.7.

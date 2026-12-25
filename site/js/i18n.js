@@ -111,6 +111,7 @@ export const STRINGS = {
     hi: "असिस्टेंट जुड़ रहा है… अगर यह संदेश बना रहे, तो असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।",
   },
   assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपके AI प्रोवाइडर की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
+  assistant_keyless: { en: "The checks above work without a key.", hi: "ऊपर की जाँच बिना key के भी काम करती है।" },
   assistant_connected: { en: "Assistant connected to this page.", hi: "असिस्टेंट इस पेज से जुड़ गया है।" },
   assistant_failed: { en: "The assistant could not load. You can still use the page directly.", hi: "असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।" },
   assistant_greeting: {

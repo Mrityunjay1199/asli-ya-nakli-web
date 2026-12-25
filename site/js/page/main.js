@@ -4,6 +4,7 @@
 import { STRINGS, t } from "../i18n.js";
 import { App } from "./app.js";
 import { renderCases } from "./render-cases.js";
+import { renderExamples } from "./render-examples.js";
 import { el, renderCheck, renderDraft, renderSteps } from "./render.js";
 
 /** @typedef {import("../i18n.js").Lang} Lang */
@@ -76,6 +77,7 @@ export class PageUi {
     this.showCases(this.page.getState());
     for (const [form, reason] of Object.entries(this.errors)) if (reason) this.byId(`${form}-error`).textContent = this.rules.reasons[reason][this.lang];
     this.byId("draft-copy-status").textContent = this.copyStatus ? t(this.copyStatus, this.lang) : "";
+    renderExamples(this.doc, this.byId("examples-list"), this.lang, (e) => this.onExample(e));
   }
 
   /** @param {string} id the error element, "<form>-error" */
@@ -121,6 +123,20 @@ export class PageUi {
       numberKind: this.byId("check-number-kind").checked ? "ten_digit" : undefined,
     });
     if (!r.ok) this.showError("check", r);
+  }
+  /**
+   * Fill the check form with an example, run the check and put focus on the result (R1.2).
+   * @param {import("./examples.js").Example} e
+   */
+  onExample(e) {
+    this.byId("check-text").value = e.text;
+    this.byId("check-channel").value = e.channel ?? "";
+    this.byId("check-number").value = "";
+    this.byId("check-header").value = e.header ?? "";
+    this.byId("check-number-kind").checked = e.numberKind === "ten_digit";
+    if (e.channel || e.header || e.numberKind) this.byId("check-more").open = true;
+    this.onCheck();
+    this.byId("check-result").focus();
   }
 
   onSteps() {

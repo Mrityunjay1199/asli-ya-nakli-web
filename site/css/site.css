@@ -126,6 +126,12 @@ button.danger { color: var(--danger-fg); background: var(--danger); border-color
 .error { color: var(--danger); font-weight: 600; }
 
 /* Result panels */
+/* One-click examples (peer-ready R1.1): one row that scrolls sideways when it does not
+   fit, so the Check button stays on the first screen at 360x640 (ui-redesign Req 1.5). */
+.examples { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.examples h3 { flex: 0 0 auto; font-size: 1rem; margin: 0; }
+.examples-list { display: flex; gap: 8px; overflow-x: auto; padding: 2px; min-width: 0; }
+.examples-list button.example { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 8px 12px; font-weight: 600; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
 .verdict { display: flex; align-items: flex-start; gap: 12px; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
 .verdict h3 { margin: 0; font-size: 1.35rem; }

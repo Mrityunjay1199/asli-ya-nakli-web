@@ -3,9 +3,9 @@
 // at 360 CSS px, fills every form, then reports horizontal scroll, body font size and
 // controls smaller than 44x44 px, in English and Hindi. Uses the Chrome DevTools
 // Protocol over Node's built-in WebSocket; no npm dependency.
-// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1000|1200|1280]
+// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|390|1000|1200|1280]
 //          [--screenshot <prefix>] (writes <prefix>-<width>.png) [--block-runtime]
-// One run checks 360x640, 1000x800 and 1280x800: first screen (Check button visible, cards), then the
+// One run checks 360x640, 390x844, 1000x800, 1200x800 and 1280x800: first screen (Check button visible, cards), then the
 // page filled in, with More details closed and open, in English and Hindi.
 // --block-runtime blocks every request under runtime/, to check the page without the assistant.
 // With the runtime, it also checks that the assistant's first chat message follows the toggle (Req 5.2),
@@ -16,7 +16,7 @@ import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1000|1200|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
+  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|390|1000|1200|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
@@ -75,6 +75,17 @@ const FIRST = `(() => {
   };
 })()`;
 
+// peer-ready R1.2: each example button fills the form, checks and puts focus on the result.
+const EXAMPLES_RUN = `(async () => {
+  const out = [];
+  for (const b of document.querySelectorAll("#examples-list button")) {
+    b.click();
+    await new Promise((r) => setTimeout(r, 50));
+    const res = document.getElementById("check-result");
+    out.push({ label: b.textContent, shown: !res.hidden && res.querySelector(".verdict") !== null, focused: document.activeElement === res });
+  }
+  return out;
+})()`;
 const FILL = `(async () => {
   const set = (id, v) => { const el = document.getElementById(id); el.value = v; };
   const submit = (id) => document.getElementById(id).requestSubmit();
@@ -101,6 +112,7 @@ const FILL = `(async () => {
 const widthArg = args.includes("--width") ? Number(args[args.indexOf("--width") + 1]) : null;
 const SIZES = [
   { width: 360, height: 640, mobile: true },
+  { width: 390, height: 844, mobile: true },
   { width: 1000, height: 800, mobile: false },
   { width: 1200, height: 800, mobile: false },
   { width: 1280, height: 800, mobile: false },
@@ -146,6 +158,10 @@ try {
       if (!f.checkButtonVisible || f.scrollY !== 0 || !f.detailsClosed || f.bodyBg !== "rgb(243, 244, 246)" || !f.cards || !layoutOk) failed = true;
     }
     await run(`document.getElementById("lang-toggle").click()`);
+    const ex = await run(EXAMPLES_RUN);
+    console.log(`examples at ${size.width}px:`, JSON.stringify(ex));
+    if (ex.length !== 5 || ex.some((x) => !x.shown || !x.focused)) failed = true;
+    await run(`document.getElementById("check-more").open = false`);
     const usable = await run(FILL);
     console.log(`page usable at ${size.width}px:`, JSON.stringify(usable));
     if (!usable.resultShown || !usable.stepsShown || !usable.draftShown || !usable.casesShown || usable.loadError) failed = true;
