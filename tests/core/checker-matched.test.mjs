@@ -53,6 +53,7 @@ const LINKS = [
   ["http://x.in\u2060next", "http://x.in"],
   ["visit www.\uFEFFevil.in today", "www.\uFEFFevil.in"],
   ["http://x.in.\u0301 now", "http://x.in"],
+  ["get x.apk\u093C now", "x.apk\u093C"],
 ];
 
 /**
