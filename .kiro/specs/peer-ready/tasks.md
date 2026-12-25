@@ -50,7 +50,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R5.1 to R5.5 hold; both measurements are in `docs/research/live-check.md`; if a case action takes more than twice as long, the split is dropped: the commit then holds only `scripts/live-check.mjs`, `docs/research/live-check.md` and `docs/STATUS.md` (the `.hocon`, `harness.mjs`, tests and README changes of this task are discarded) and the numbers go to Needs owner; `build.sh --check` shows no more instruction characters than before Task 4b.
   - Requirements: R5.
 
-- [ ] 8. README section, submission text and wording list
+- [x] 8. README section, submission text and wording list
   - Files: `README.md`, `docs/submission.md`, `docs/STATUS.md`, `tests/site/readme.test.mjs`.
   - Done when: R3.1 (new section) and R3.2 are written; a README test fails without the new section; every new or changed string (examples, the key sentence, the `save_case` dialog, anything in the network instructions the visitor reads) is on the wording list (R3.3); nothing is submitted.
   - Requirements: R3.1 to R3.3.

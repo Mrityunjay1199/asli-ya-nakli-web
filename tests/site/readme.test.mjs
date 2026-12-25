@@ -69,3 +69,28 @@ test("the README's two agents match the network, and its timing points to the me
   const live = await readFile(root("docs/research/live-check.md"), "utf8");
   assert.ok(live.includes("## Case actions: one agent vs two (peer-ready Task 7)"));
 });
+test("the README section for calling sites has the network URL, the shared reads, the check_partner lines and the runtime note (peer-ready R3.1)", async () => {
+  const heading = "\n## Call this site from your agent site\n";
+  assert.ok(readme.includes(heading), "section heading");
+  const section = readme.slice(readme.indexOf(heading) + heading.length).split("\n## ")[0];
+  const { manifest } = await load();
+  const site = "https://mrityunjay1199.github.io/asli-ya-nakli-web/";
+  const network = `${site}${manifest.networks[0].name}`;
+  assert.ok(section.includes(`- Network URL: ${network} (`), "network URL");
+  const bridge = await readFile(root("site/bridge/bridge-actions.js"), "utf8");
+  const shared = [...bridge.matchAll(/name: "([a-z_]+)"/gu)].map((m) => m[1]);
+  assert.deepEqual(shared, ["check_message", "get_report_steps", "draft_complaint"]);
+  for (const name of shared) assert.ok(section.includes(`\`${name}\` (`), name);
+  assert.ok(section.includes("They return only public rule text applied to what the caller sends, and never touch saved cases."));
+  for (const line of [
+    `allowed_peers in agent-manifest.json: "${new URL(site).origin}"`,
+    `tools of the calling agent: "${network}"`,
+    `link_labels in the .hocon: "${network}": "Asli ya Nakli? Assistant" (suggested; write your own)`,
+  ]) assert.ok(section.includes(`\n${line}\n`), line);
+  assert.match(section, /as `check_partner\.mjs` printed them on \d{4}-\d{2}-\d{2} /u, "snippet date");
+  const sources = await readFile(root("docs/SOURCES.md"), "utf8");
+  const commit = /\| `site\/runtime\/` \(whole folder\) \| [^|]+\| `([0-9a-f]+)` \|/u.exec(sources)?.[1];
+  assert.ok(commit, "runtime commit in docs/SOURCES.md");
+  assert.ok(section.includes(`Your site needs the current challenge runtime in its \`runtime/\`: the copy in this repo's \`site/runtime/\`, from \`cognizant-ai-labs/agentic-web\` commit \`${commit}\` (\`docs/SOURCES.md\`), or newer.`), "runtime note");
+  assert.ok(readme.includes("How to call them: [Call this site from your agent site](#call-this-site-from-your-agent-site)."), "limits line links the section");
+});

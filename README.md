@@ -95,6 +95,17 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 - The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The assistant is told to send exactly that and never names, emails, phone numbers or codes, but **the runtime does not filter partner requests**: the visitor checks the text on the card.
 - Nijama's network runs in this browser on the visitor's key; a call costs more than the card's token estimate. Its answer is general job-scam guidance about that sentence, not a verdict on the visitor's message.
 
+## Call this site from your agent site
+- Network URL: https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli (network file `asli_ya_nakli.network.json` in the same folder).
+- Three shared reads, open to every site (`site/bridge/bridge-actions.js`): `check_message` (verdict, signs, sender check and source links), `get_report_steps` (official steps and deadlines) and `draft_complaint` (1909 or Chakshu text). They return only public rule text applied to what the caller sends, and never touch saved cases. Saving or deleting a case stays on this page.
+- Add these lines to your site, as `check_partner.mjs` printed them on 2026-12-25 (`node check_partner.mjs https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli`, from the challenge repo's `skills/agentify-website/scripts/`):
+```
+allowed_peers in agent-manifest.json: "https://mrityunjay1199.github.io"
+tools of the calling agent: "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli"
+link_labels in the .hocon: "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli": "Asli ya Nakli? Assistant" (suggested; write your own)
+Tool name the model sees: asli_ya_nakli_web_asli_ya_nakli
+```
+- Your site needs the current challenge runtime in its `runtime/`: the copy in this repo's `site/runtime/`, from `cognizant-ai-labs/agentic-web` commit `183e406` (`docs/SOURCES.md`), or newer. This network uses toolbox agents, and an older runtime stops with "Duplicate website tool".
 ## Privacy
 
 The Checker runs in the browser. Nothing is stored on a server. When the visitor chats with the assistant, their messages and the page data the assistant reads (the case list, a case's details when asked, the last check) go to the LLM provider they chose, on their own key. Case reference numbers stay out of what the assistant reads by default.
@@ -103,7 +114,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 
 - Static hosting only, with the challenge's patched copy of nsdeploy's runtime.
 - The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
-- Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends, and never touch saved cases; saving or deleting a case stays on this page.
+- Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends, and never touch saved cases; saving or deleting a case stays on this page. How to call them: [Call this site from your agent site](#call-this-site-from-your-agent-site).
 - Each partner call runs on the visitor's key after the visitor agrees, at most 4 per message and 1 per partner.
 - A partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded.
 - The consent card shows only the first 140 characters of a request; the partner gets all of it.
