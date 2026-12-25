@@ -18,6 +18,10 @@ Entries shared by all three repos (web, helpline, radar) carry the same id in ea
 | D-005 | **Zero investment:** only free credits and free tiers (Twilio promo code, Nebius Builder Program credits, OpenRouter free tier, free hosting) | Owner's budget | 2026-12-25 | Accepted |
 | D-006 | **Spec-driven work** with a decision log and independent reviews; one lean `AGENTS.md` per repo that any agent can follow; work continues on the PC or the laptop with GitHub as the hand-off | Owner wants clean structure that any agent can pick up | 2026-12-25 | Accepted |
 | D-007 | Twilio entry is **Track 1: The Voice AI Agent** (chosen on the promo-code form) | A hotline that does real work | 2026-12-25 | Accepted |
+| D-008 | Keep `relative_emergency` at **high** severity (K-026 accepted) | Missing a fake emergency costs more than a false alarm on a real family request | 2026-12-25 | Accepted |
+| D-009 | Hindi wording in the Rule pack (`site/rules/in.json` as of commit d290e8b) **approved**. Hindi and English text written later (page, network, dialogs) still goes on the review list | Owner approval of current published Hindi text | 2026-12-25 | Accepted |
+| D-010 | **No Otari key.** The default model stays the template's Otari `alibaba/qwen3.8-flash` (K-004) for judges; our live check runs on OpenRouter only, and the README says the default model was not live-tested by us | Zero investment (D-005); the judges' check uses the manifest's router | 2026-12-25 | Accepted |
+| D-011 | Host on **GitHub Pages** (Actions workflow publishing `site/`). Supersedes the hosting choice left open in K-005 and K-009; the repo goes public at the hosting task (Task 12), which is when D-004's "until submission" ends | Owner choice; free; other listed challenge sites run on github.io | 2026-12-25 | Accepted |
 
 ## Kiro decisions (review pending)
 

@@ -77,16 +77,16 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Owner: the link text (en and hi), the `link_labels` label and the how-to-work line added to the wording review list.
   - Covers: Req 6.5.
 
-- [ ] 11. Live model check **(owner: an Otari key for the default model, or accept that the judges' model is untested; keys stay in `secrets/.env`)**
+- [ ] 11. Live model check (D-010: OpenRouter only, no Otari key; keys stay in `secrets/.env`)
   - Files: `docs/research/live-check.md` (results only, no key, no personal data).
-  - Run `check_site.mjs http://localhost:8080/ --local-site` with `CONFORMANCE_OTARI_API_KEY` exported from `~/Personal/hackathons/secrets/.env` inside the command, never printed (the check uses the key of the manifest's router, Otari; an OpenRouter key does not move it). Then run each sample query in a browser: if no agent-driven browser is available, give the owner one query at a time to type, with the localhost key-cookie warning from the skill.
+  - Run `check_site.mjs http://localhost:8080/ --local-site --scripted-only` (no Otari key, D-010). Then run each sample query in a browser on an OpenRouter free model, chosen in ⚙ AI model settings with the key from `~/Personal/hackathons/secrets/.env` (never printed or committed). If no agent-driven browser is available, give the owner one query at a time to type, with the localhost key-cookie warning from the skill.
   - Also run one job-offer message (not a sample query): the consent card names Nijama and its request text equals `check_message`'s `partnerText`; decline gives an answer without the partner; one `save_case` request and one `delete_case` request reaching its dialog; the reply never presents a partner "no signs" answer as a verdict on the visitor's message; a second consent card for TNJobs Pay, if shown, is noted.
-  - Models: Otari `alibaba/qwen3.8-flash` and one OpenRouter free model chosen in settings. Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
+  - Models: two OpenRouter free models chosen in settings. Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
   - Covers: Req 6.5 (live), 6.7.
 
-- [ ] 12. Hosting and public conformance **(owner: Cloudflare account or making the repo public, per D-004/K-005; approve the wording list, Req 8.4)**
-  - Files: `site/_headers` (Cloudflare) or `.github/workflows/pages.yml` + `site/.nojekyll` (GitHub Pages), `README.md` (setup, test, hosting, network URL, the skill's limits list, the partner-text limit, the Rule pack as a reusable component).
-  - Checks: curl shows `Access-Control-Allow-Origin: *` on every public file and both `.well-known` files; sandbox-worker CSP header present (or the limit stated, GitHub Pages); `node CR/conformance/check_site.mjs <url>` ends `Result: PASS`; secret scan of `site/` clean; no third-party script tags; each README claim has a test, listed in the commit body; README lists the skill's limits, including that `save_case` and `show_check_on_page` (writes) run without a dialog.
+- [ ] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step; approve the remaining wording list, Req 8.4)**
+  - Files: `.github/workflows/pages.yml` + `site/.nojekyll` (GitHub Pages, D-011), `README.md` (setup, test, hosting, network URL, the skill's limits list, the partner-text limit, the Rule pack as a reusable component).
+  - Checks: curl shows `Access-Control-Allow-Origin: *` on every public file and both `.well-known` files; README states the sandbox-worker CSP limit (GitHub Pages cannot set headers); `node CR/conformance/check_site.mjs <url>` ends `Result: PASS`; secret scan of `site/` clean; no third-party script tags; each README claim has a test, listed in the commit body; README lists the skill's limits, including that `save_case` and `show_check_on_page` (writes) run without a dialog.
   - Covers: Req 7.1–7.5, 8.4, 9.1, 9.3.
 
 - [ ] 13. Listing and submission **(owner: make the repo public (D-004), PR wording, Devpost text, video narration, final Devpost rule check)**

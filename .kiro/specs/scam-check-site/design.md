@@ -244,9 +244,9 @@ The runtime does not filter what goes to a partner. `partnerText` is built only 
 
 ## Hosting
 
-Recommended: **Cloudflare Pages** (free, HTTPS, root at `site/`, `_headers` for `Access-Control-Allow-Origin: *` on the public files and the sandbox-worker CSP from `bundle_and_hosting.md`, works with a private repo). Needs a Cloudflare account: owner decision.
+Chosen: **GitHub Pages** (D-011).
 
-Fallback: **GitHub Pages** with an Actions workflow publishing `site/`, a `.nojekyll` file, and the repo public (D-004 says private until submission). It cannot send the worker CSP, which the README then lists as a limit. A project page lives under `/asli-ya-nakli-web/`, so the `.well-known` files are not at the domain root and do nothing for discovery (`bundle_and_hosting.md`), and the subpath partner limits from the skill apply.
+**GitHub Pages** with an Actions workflow publishing `site/`, a `.nojekyll` file, and the repo public (D-004 says private until submission). It cannot send the worker CSP, which the README then lists as a limit. A project page lives under `/asli-ya-nakli-web/`, so the `.well-known` files are not at the domain root and do nothing for discovery (`bundle_and_hosting.md`), and the subpath partner limits from the skill apply.
 
 No page-wide CSP: a fixed `connect-src` would block the providers visitors may pick in settings and the partner's own peers.
 

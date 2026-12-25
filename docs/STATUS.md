@@ -5,11 +5,11 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- (not blocking) K-026: `relative_emergency` (high) also fires on real family requests such as "Papa please send money urgently, hostel fees ki last date kal hai", giving "do not respond". Keep it high, or make it medium? Recommendation: keep high, because missing a fake emergency costs more than a false alarm on a real request.
-- Coming later, per tasks.md: wording approval list (before Task 12), Otari key or accept untested default model (Task 11), Cloudflare account or public repo (Task 12), repo public + Devpost items (Task 13).
-
+- Coming later: confirm making the repo public at Task 12 (D-011); approve wording written after D-009 (page, network, dialogs) before Task 12; Devpost items and video at Task 13.
+## Owner decisions this session
+- D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
 ## Wording review list (owner approves before hosting, Req 8.4)
-- Rule pack text, English and Hindi: `site/rules/in.json` (sign explanations, sender meanings, channel labels, RBI texts, drafts notes, reasons, notes). Draft wording by Kiro; Hindi needs a native check.
+- Rule pack text (`site/rules/in.json`): approved by the owner (D-009). New page, network and dialog text is added here as it is written.
 
 ## Machines
 - Laptop: `~/Personal/asli-ya-nakli-web`. PC: WSL `~/Personal/asli-ya-nakli-web` (to set up when the PC is back online).
