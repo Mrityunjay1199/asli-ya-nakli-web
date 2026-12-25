@@ -128,14 +128,14 @@ button.danger { color: var(--danger-fg); background: var(--danger); border-color
 /* Result panels */
 /* One-click examples (peer-ready R1.1): one row that scrolls sideways when it does not
    fit, so the Check button stays on the first screen at 360x640 (ui-redesign Req 1.5). */
-.examples { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.examples { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0 0 8px; }
 .examples h3 { flex: 0 0 auto; font-size: 1rem; margin: 0; }
 /* padding plus negative margin keeps the 3 px focus ring inside the scroll box */
 .examples-list { display: flex; gap: 8px; overflow-x: auto; padding: 6px; margin: -6px; min-width: 0; }
-/* On a phone the heading takes its own line, so the first button shows whole and the
-   next one shows in part, as a sign that the row scrolls. Wider screens wrap the row. */
+/* The heading sits above the buttons. On a phone the row scrolls sideways: the first
+   button shows whole and the next one in part, as a sign that it scrolls. Wider screens wrap. */
 @media (max-width: 480px) {
-  .examples { flex-direction: column; align-items: stretch; gap: 2px; }
+  .examples { gap: 2px; }
   .examples-list { scroll-padding-inline: 6px; }
   .examples-list button.example { white-space: normal; max-width: 80%; text-align: left; }
 }
