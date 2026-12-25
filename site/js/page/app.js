@@ -7,6 +7,7 @@ import { addDays, dateInfo, weekday } from "../core/dates.js";
 import { draftComplaint } from "../core/drafts.js";
 import { getReportSteps } from "../core/steps.js";
 import { caseFields, refuse } from "./case-fields.js";
+import { caseSummary } from "./case-summary.js";
 import { CaseStore, StorageUnavailable } from "./cases.js";
 
 
@@ -168,6 +169,14 @@ export class Page {
     return { ok: true, case: this.caseView(c, this.todayIso(), true) };
   }
 
+  /**
+   * One case as plain text with its refs (case-summary.js). Page-only: not a site action (R4.2).
+   * @param {unknown} input {id}
+   * @param {import("../i18n.js").Lang} lang
+   */
+  caseSummary(input, lang) {
+    return caseSummary(this, input, lang);
+  }
   /**
    * Run the Checker without touching the page.
    * @param {unknown} input {text, number, numberKind, header, channel}

@@ -2,9 +2,11 @@
 // The site actions (tasks.md → Task 9; skill "Test every action"): registration, the read
 // tool through runAgent, reads that change nothing, refusals with pack English text.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { STRINGS } from "../../site/js/i18n.js";
 import { dispatchToolCall, runAgent } from "../../site/runtime/runner.js";
-import { App, CALL_BUDGET, approve, arrangeCase, clearFocus, context, focusedIds, load, pageSnapshot, registry, rules, run, TODAY, tool } from "./harness.mjs";
+import { App, CALL_BUDGET, approve, arrangeCase, clearFocus, context, focusedIds, load, pageSnapshot, registry, rules, run, scope, TODAY, tool } from "./harness.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 
 test("every agentTools name is a registered local-only action with no TODO; writes and irreversible actions say to run only when asked", async () => {
@@ -103,6 +105,38 @@ test("no read but get_case returns a case's reference numbers", async () => {
   for (const r of reads) for (const ref of ["NCRP-31501270099", "PRIVATE-REF-7"]) assert.ok(!JSON.stringify(r).includes(ref), ref);
 });
 
+test("the case summary is page-only: no action or shared read returns it or calls it, and getState has no refs (india-depth R4.2)", async () => {
+  const reg = await registry();
+  const refs = ["NCRP-SUMMARY-55", "PRIVATE-SUM-8"];
+  const saved = arrangeCase({ refs });
+  const names = reg.catalog(scope()).map((/** @type {any} */ e) => e.name);
+  assert.ok(!names.some((/** @type {string} */ n) => /summary/iu.test(n)), names.join(" "));
+  const real = App.page.caseSummary;
+  let calls = 0;
+  App.page.caseSummary = (/** @type {any[]} */ ...args) => (calls++, real.apply(App.page, args));
+  try {
+    const state = await run(reg, "get_desk_state");
+    const reads = [
+      state,
+      await run(reg, "get_case", { id: saved.id }),
+      await run(reg, "check_message", { text: "hello" }),
+      await run(reg, "get_report_steps", { situation: "money_lost", incidentDate: TODAY }),
+      await run(reg, "draft_complaint", { kind: "chakshu", summary: "x", date: TODAY }),
+    ];
+    const heading = STRINGS.summary_refs.en;
+    for (const r of reads) assert.ok(!JSON.stringify(r).includes(heading), "no read returns a summary");
+    for (const ref of refs) assert.ok(!JSON.stringify(state).includes(ref), ref);
+    for (const ref of refs) assert.ok(!JSON.stringify(App.page.getState()).includes(ref), ref);
+    assert.equal(calls, 0, "no action calls caseSummary");
+  } finally {
+    App.page.caseSummary = real;
+  }
+  const r = /** @type {any} */ (App.page.caseSummary({ id: saved.id }, "en"));
+  for (const ref of refs) assert.ok(r.text.includes(ref), "the page's own summary has the refs");
+  const bridge = await readFile(new URL("../../site/bridge/bridge-actions.js", import.meta.url), "utf8");
+  const actions = await readFile(new URL("../../site/site-actions.js", import.meta.url), "utf8");
+  for (const src of [bridge, actions]) assert.ok(!/caseSummary|case-summary|summary\.js/u.test(src));
+});
 test("each action's refusal carries the pack's English text, its code and field, and changes nothing", async () => {
   const reg = await registry();
   const c = arrangeCase();

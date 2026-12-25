@@ -17,6 +17,13 @@ const submit = (doc, id) => doc.getElementById(id).dispatch("submit", {});
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 /**
+ * The first button with this text in the case list.
+ * @param {any} doc
+ * @param {string} text
+ * @returns {any}
+ */
+const caseButton = (doc, text) => all(doc.getElementById("case-list"), "button").find((b) => b.textContent === text);
+/**
  * The open dialog in the page body, if any.
  * @param {any} doc
  * @returns {any}
@@ -112,6 +119,49 @@ test("a failed copy says so", async () => {
   assert.equal(doc.getElementById("draft-copy-status").textContent, STRINGS.copy_failed.en);
 });
 
+test("Copy summary puts the case summary with its refs on the clipboard and says so; the text box stays hidden (india-depth R4.1, R4.3)", async () => {
+  const { doc, page, copied } = setup();
+  page.saveCase({ title: "UPI fraud", date: "2027-01-05", situation: "money_lost", refs: ["NCRP-31"] });
+  const box = all(doc.getElementById("case-list"), "textarea")[0];
+  assert.equal(box.hidden, true);
+  assert.equal(box.value, "", "the hidden box holds no summary");
+  caseButton(doc, STRINGS.summary_button.en).dispatch("click");
+  await tick();
+  assert.equal(copied.length, 1);
+  assert.equal(copied[0], /** @type {any} */ (page.caseSummary({ id: "case-1" }, "en")).text);
+  assert.ok(copied[0].includes("- NCRP-31") && copied[0].includes("days left as of Saturday, 09/01/2027"));
+  const status = all(doc.getElementById("case-list"), "p").find((p) => p.getAttribute("role") === "status");
+  assert.equal(status.textContent, STRINGS.summary_copied.en);
+  assert.equal(box.hidden, true);
+  doc.getElementById("lang-toggle").dispatch("click");
+  const statusHi = all(doc.getElementById("case-list"), "p").find((p) => p.getAttribute("role") === "status");
+  assert.equal(statusHi.textContent, STRINGS.summary_copied.hi, "the status follows the language switch");
+  caseButton(doc, STRINGS.summary_button.hi).dispatch("click");
+  await tick();
+  assert.ok(copied[1].includes("रेफ़रेंस नंबर:"), "the summary is in the page language");
+});
+test("a blocked clipboard reveals a read-only text box with the summary selected (india-depth R4.3)", async () => {
+  for (const clipboard of [{ writeText: async () => Promise.reject(new Error("denied")) }, undefined]) {
+    const { doc, page, ui } = setup();
+    ui.clipboard = clipboard;
+    page.saveCase({ title: "UPI fraud", date: "2027-01-05", situation: "money_lost", refs: ["NCRP-31"] });
+    caseButton(doc, STRINGS.summary_button.en).dispatch("click");
+    await tick();
+    const box = all(doc.getElementById("case-list"), "textarea")[0];
+    assert.equal(box.hidden, false);
+    assert.equal(box.readOnly, true);
+    assert.equal(box.getAttribute("aria-label"), STRINGS.summary_box_label.en);
+    assert.equal(box.value, /** @type {any} */ (page.caseSummary({ id: "case-1" }, "en")).text);
+    assert.equal(box.focused, true);
+    assert.equal(box.selected, true);
+    const status = all(doc.getElementById("case-list"), "p").find((p) => p.getAttribute("role") === "status");
+    assert.equal(status.textContent, STRINGS.summary_copy_failed.en);
+    doc.getElementById("lang-toggle").dispatch("click");
+    const again = all(doc.getElementById("case-list"), "textarea")[0];
+    assert.equal(again.hidden, false, "the box stays open after a language switch");
+    assert.ok(again.value.includes("रेफ़रेंस नंबर:"), "with the summary in the new language");
+  }
+});
 test("delete asks first; declining changes nothing; confirming deletes", async () => {
   const { doc, page, storage } = setup();
   doc.getElementById("case-title").value = "Fake KYC call";
@@ -123,7 +173,7 @@ test("delete asks first; declining changes nothing; confirming deletes", async (
   assert.equal(doc.getElementById("case-title").value, "", "the page's own form is cleared after a save");
   assert.equal(doc.getElementById("delete-all").hidden, false);
   const before = JSON.stringify([...storage.items]);
-  const del = () => all(doc.getElementById("case-list"), "button")[0].dispatch("click");
+  const del = () => caseButton(doc, STRINGS.delete_button.en).dispatch("click");
   del();
   const dialog = openDialog(doc);
   assert.ok(dialog, "a dialog opens before anything is deleted");
@@ -210,7 +260,7 @@ test("draft and case refusals show the reason and focus the field; a refused dra
 test("focus goes to the cases heading after a delete", async () => {
   const { doc, page } = setup();
   page.saveCase({ title: "a", date: "2027-01-08", situation: "attempted_fraud" });
-  all(doc.getElementById("case-list"), "button")[0].dispatch("click");
+  caseButton(doc, STRINGS.delete_button.en).dispatch("click");
   const dialog = openDialog(doc);
   assert.ok(dialog.getAttribute("aria-describedby"));
   all(dialog, "button").find((b) => b.textContent === STRINGS.confirm_delete.en).dispatch("click");

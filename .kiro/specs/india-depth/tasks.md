@@ -34,7 +34,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Also: `main.js` stays at or under 300 lines.
   - Requirements: R1.1, R1.3.
 
-- [ ] 6. Case summary
+- [x] 6. Case summary
   - Files: `site/js/core/summary.js`, `site/js/page/case-summary.js`, `site/js/page/app.js` (one delegating line), `site/js/page/render-cases.js`, `site/js/page/main.js`, `site/js/i18n.js`, `tests/site/stub_element.mjs` (`select()` stub), `tests/core/summary.test.mjs`, `tests/page/cases.test.mjs`, `tests/page/main.test.mjs`, `tests/site/actions.test.mjs`.
   - Done when: R4.1 to R4.3 hold; the summary has the "as of" date; the blocked-clipboard path shows a selected text box (test); refs are in the summary and in no `getState`, new action or shared read (tests); `app.js` (302 lines now) is split in this commit by moving a coherent part into its own module, and `main.js` stays at or under 300 lines.
   - Requirements: R4.

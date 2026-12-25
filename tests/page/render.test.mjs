@@ -6,6 +6,7 @@ import test from "node:test";
 import { checkMessage } from "../../site/js/core/checker.js";
 import { draftComplaint } from "../../site/js/core/drafts.js";
 import { getReportSteps } from "../../site/js/core/steps.js";
+import { SummaryCopy } from "../../site/js/page/case-summary.js";
 import { renderCases } from "../../site/js/page/render-cases.js";
 import { quoteNode, renderCheck, renderDraft, renderSteps } from "../../site/js/page/render.js";
 import { StubDocument } from "../site/stub_document.mjs";
@@ -118,13 +119,16 @@ test("the case list shows titles, dates and deadlines, and no refs", () => {
   };
   /** @type {string[]} */
   const asked = [];
-  const out = panel((tg) => renderCases(doc, tg, state, "en", rules, (id) => asked.push(id)));
+  const summary = new SummaryCopy(/** @type {any} */ ({}), () => undefined);
+  const out = panel((tg) => renderCases(doc, tg, state, "en", rules, (id) => asked.push(id), summary));
   const text = textOf(out);
   assert.ok(text.includes("Fake KYC call") && text.includes("Friday, 08/01/2027") && text.includes("1909 complaint: Thursday, 14/01/2027 (4 days left)"));
   assert.ok(all(out, "a").some((a) => a.attributes.href === rules.sources.pib_tcccpr_2025.url), "each case deadline links its source");
-  all(out, "button")[0].dispatch("click");
+  assert.deepEqual(all(out, "button").map((b) => b.textContent), [STRINGS.summary_button.en, STRINGS.delete_button.en]);
+  assert.equal(all(out, "textarea")[0].hidden, true, "the summary box stays hidden until a copy fails");
+  all(out, "button")[1].dispatch("click");
   assert.deepEqual(asked, ["case-1"]);
-  assert.equal(textOf(panel((tg) => renderCases(doc, tg, { casesVersion: 0, cases: [] }, "hi", rules, () => {}))), "कोई केस सेव नहीं है।");
+  assert.equal(textOf(panel((tg) => renderCases(doc, tg, { casesVersion: 0, cases: [] }, "hi", rules, () => {}, summary))), "कोई केस सेव नहीं है।");
 });
 
 test("the verdict banner shows the verdict words, an aria-hidden icon and a class per verdict", () => {

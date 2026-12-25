@@ -173,6 +173,8 @@ mark { background: var(--mark); color: var(--fg); padding: 0 2px; border-radius:
 .source { font-size: 1rem; }
 .sender { border-top: 1px solid var(--line); padding-top: 8px; }
 .step, .case { margin-bottom: 16px; }
+.case-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.summary-status:empty { margin: 0; }
 .deadline { font-weight: 600; }
 .passed { color: var(--danger); }
 .step-value a { display: inline-block; min-height: 44px; min-width: 44px; padding: 8px 0; font-weight: 600; }

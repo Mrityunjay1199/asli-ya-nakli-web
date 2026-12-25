@@ -276,6 +276,12 @@ export class StubElement {
   focus() {
     this.focused = true;
   }
+  /**
+   * Accept select calls from page code, such as selecting a text box's text.
+   */
+  select() {
+    this.selected = true;
+  }
 
   /**
    * Accept reset calls from page code by putting recorded form fields back on their

@@ -3,6 +3,7 @@
 // to App.page and renders App.page results. It does not need the assistant runtime.
 import { STRINGS, t } from "../i18n.js";
 import { App } from "./app.js";
+import { SummaryCopy } from "./case-summary.js";
 import { renderHow } from "./how.js";
 import { renderCases } from "./render-cases.js";
 import { renderExamples } from "./render-examples.js";
@@ -39,6 +40,7 @@ export class PageUi {
     /** @type {string | null} i18n key of the copy status line */
     this.copyStatus = null;
     this.dialogs = 0;
+    this.summary = new SummaryCopy(page, () => this.clipboard);
   }
 
   /** @param {string} id */
@@ -112,7 +114,7 @@ export class PageUi {
 
   /** @param {any} state */
   showCases(state) {
-    renderCases(this.doc, this.byId("case-list"), state, this.lang, this.rules, (id, title) => this.deleteOne(id, title));
+    renderCases(this.doc, this.byId("case-list"), state, this.lang, this.rules, (id, title) => this.deleteOne(id, title), this.summary);
     this.byId("delete-all").hidden = state.cases.length === 0;
   }
 

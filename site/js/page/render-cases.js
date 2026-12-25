@@ -2,20 +2,19 @@
 // Renders the saved-cases list with textContent and text nodes only.
 import { dateText, t } from "../i18n.js";
 import { daysText, el, sourcesLine } from "./render.js";
-
 /** @typedef {import("../i18n.js").Lang} Lang */
-
 /**
  * Render the case list from App.page state. Refs are not in the state, so the list
- * shows titles, dates and deadlines; each case gets a Delete button.
+ * shows titles, dates and deadlines; each case gets a Copy summary and a Delete button.
  * @param {import("./render.js").Doc} doc
  * @param {any} target
  * @param {any} state App.page.getState()
  * @param {Lang} lang
  * @param {any} rules
  * @param {(id: string, title: string) => void} onDelete
+ * @param {import("./case-summary.js").SummaryCopy} summary
  */
-export function renderCases(doc, target, state, lang, rules, onDelete) {
+export function renderCases(doc, target, state, lang, rules, onDelete, summary) {
   if (!state.cases.length) {
     target.replaceChildren(el(doc, "p", t("no_cases", lang), { class: "note" }));
     return;
@@ -31,11 +30,13 @@ export function renderCases(doc, target, state, lang, rules, onDelete) {
       dl.append(item);
     }
     if (c.deadlines.length) li.append(dl);
+    const [copy, status, box] = summary.controls(doc, c.id, lang);
     const del = el(doc, "button", t("delete_button", lang), { type: "button", class: "secondary" });
     del.addEventListener("click", () => onDelete(c.id, c.title));
-    li.append(del);
+    const buttons = el(doc, "div", undefined, { class: "case-buttons" });
+    buttons.append(copy, del);
+    li.append(buttons, status, box);
     list.append(li);
   }
   target.replaceChildren(list);
 }
-
