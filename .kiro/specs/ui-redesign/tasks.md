@@ -2,7 +2,7 @@
 
 One task per run, one commit per task, box checked in that commit, test output in the commit body, fresh-agent review after each task (AGENTS.md → Work cycle).
 
-- [ ] 1. Matched words in the Checker
+- [x] 1. Matched words in the Checker
   - Files: `site/js/core/text.js`, `site/js/core/checker.js`, `tests/core/text.test.mjs`, `tests/core/checker.test.mjs`.
   - Tests: as in design → Matched words; sender Signs `null`/`null`; existing tests unchanged and passing.
   - Covers: Req 2.3.

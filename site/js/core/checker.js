@@ -3,10 +3,10 @@
 // Pure: no DOM, no network, no clock.
 import { findAll } from "./match.js";
 import { checkSender } from "./sender.js";
-import { normalise, quote } from "./text.js";
+import { normalise, quoteWithMatch } from "./text.js";
 
 /** @typedef {{en: string, hi: string}} Text */
-/** @typedef {{id: string, severity: string, quote: string | null, explain: Text, sources: string[], note?: Text}} Sign */
+/** @typedef {{id: string, severity: string, quote: string | null, matched: string | null, matchedAt: number | null, explain: Text, sources: string[], note?: Text}} Sign */
 /**
  * @typedef {object} CheckResult
  * @property {true} ok
@@ -97,7 +97,8 @@ export function checkMessage(input, rules) {
     });
     if (!found.length) continue;
     const first = found.reduce((a, b) => (b.start < a.start ? b : a));
-    signs.push({ id: s.id, severity: s.severity, quote: quote(n, first.start, first.end), explain: s.explain, sources: s.sources });
+    const q = quoteWithMatch(n, first.start, first.end);
+    signs.push({ id: s.id, severity: s.severity, quote: q.quote, matched: q.matched, matchedAt: q.matchedAt, explain: s.explain, sources: s.sources });
   }
 
   const claims = findClaims(n, rules);
@@ -119,7 +120,7 @@ export function checkMessage(input, rules) {
     senders.push(r);
     for (const s of r.signs) {
       /** @type {Sign} */
-      const sign = { id: s.id, severity: s.severity, quote: ask.given, explain: s.explain, sources: s.sources };
+      const sign = { id: s.id, severity: s.severity, quote: ask.given, matched: null, matchedAt: null, explain: s.explain, sources: s.sources };
       if (ask.given === null) sign.note = rules.notes.fromWhatYouSaid;
       signs.push(sign);
     }

@@ -147,19 +147,27 @@ export function clauses(norm, continuers) {
 }
 
 /**
- * Cut a quote from the original text: the matched span plus up to `around` words
- * on each side.
+ * Cut a quote from the original text: the matched span plus up to `around` words on
+ * each side, with the matched words themselves and their offset in the quote. The
+ * matched words end where the next normalised character starts (or at the end of the
+ * text), so a combining mark that normalisation dropped, such as a nukta, stays inside;
+ * trailing spaces and zero-width characters are left out.
  * @param {Normalised} n
  * @param {number} normStart
  * @param {number} normEnd exclusive
  * @param {number} [around]
- * @returns {string}
+ * @returns {{quote: string, matched: string, matchedAt: number}}
  */
-export function quote(n, normStart, normEnd, around = 4) {
+export function quoteWithMatch(n, normStart, normEnd, around = 4) {
   const { original, map } = n;
-  if (!Number.isInteger(normStart) || !Number.isInteger(normEnd) || normStart < 0 || normStart >= normEnd || normEnd > map.length) return "";
-  let s = map[normStart];
+  if (!Number.isInteger(normStart) || !Number.isInteger(normEnd) || normStart < 0 || normStart >= normEnd || normEnd > map.length) {
+    return { quote: "", matched: "", matchedAt: 0 };
+  }
+  const m0 = map[normStart];
+  const m1 = normEnd < map.length ? map[normEnd] : original.length;
+  let s = m0;
   const last = map[normEnd - 1];
+  // Same end as before (quotes do not change); the word loop below always runs past m1.
   let e = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;
   const isSpace = (/** @type {string} */ c) => /\s/u.test(c);
   for (let k = 0; k < around; ) {
@@ -180,5 +188,20 @@ export function quote(n, normStart, normEnd, around = 4) {
     e = p;
     if ([...original.slice(tokStart, p)].some(isWordChar)) k++;
   }
-  return original.slice(s, e).trim();
+  const raw = original.slice(s, e);
+  const lead = raw.length - raw.trimStart().length;
+  return { quote: raw.trim(), matched: original.slice(m0, m1).replace(/[\s\u200B-\u200D\u2060\uFEFF]+$/u, ""), matchedAt: m0 - s - lead };
+}
+
+/**
+ * Cut a quote from the original text: the matched span plus up to `around` words
+ * on each side.
+ * @param {Normalised} n
+ * @param {number} normStart
+ * @param {number} normEnd exclusive
+ * @param {number} [around]
+ * @returns {string}
+ */
+export function quote(n, normStart, normEnd, around = 4) {
+  return quoteWithMatch(n, normStart, normEnd, around).quote;
 }
