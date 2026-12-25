@@ -76,7 +76,7 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 ### The Rule pack as a reusable component
 
-`site/rules/in.json` and `site/js/core/` are a self-contained scam checker that other countries can copy: replace the pack (sender number series, header rules, sign patterns in each language, the bank-link rule's bank words and domain, reporting channels and windows, liability rules, every source with its URL) and keep the code. The core has no browser-only code, so the same files run in Node (the sibling repos copy them) and in the browser. Every rule, number and link in the pack names a source id; a test checks that each source's URL is in `docs/research/official-facts.md` and is named in its Rule pack map, and checks the windows and RBI values against it.
+`site/rules/in.json` and `site/js/core/` are a self-contained scam checker that other countries can copy: replace the pack (sender number series, header rules, sign patterns in each language, the bank-link rule's bank words and domain, reporting channels and windows, liability rules, every source with its URL) and keep the code. The core has no browser-only code, so the same files run in Node (the sibling projects, still being built, are meant to copy them) and in the browser. Every rule, number and link in the pack names a source id; a test checks that each source's URL is in `docs/research/official-facts.md` and is named in its Rule pack map, and checks the windows and RBI values against it.
 
 ## Assistant actions
 

@@ -191,3 +191,85 @@ test("the submission text's bank-link sentence matches the facts file (india-dep
   assert.ok(facts.includes("not later than October 31, 2025"));
   assert.ok(facts.includes("all primary (urban) co-operative banks, all state co-operative banks and district central co-operative banks"));
 });
+test("CONTRIBUTING, SECURITY and the wrong-rule issue template exist with their key lines, and their claims hold", async () => {
+  const contributing = await readFile(root("CONTRIBUTING.md"), "utf8");
+  for (const line of ["npm test", "scripts/build.sh --check", "scripts/serve.sh", "node scripts/browser-check.mjs",
+    "`docs/research/official-facts.md`", "`site/rules/in.json` with a `source` id", "Never call a message safe or genuine.",
+    "Sibling projects are meant to copy", "No runtime npm dependencies.", "`// @ts-check`", "Do not edit `site/runtime/` or generated files",
+    "\"Report a wrong or outdated rule\""]) assert.ok(contributing.includes(line), line);
+  const pkg = JSON.parse(await readFile(root("package.json"), "utf8"));
+  assert.equal(pkg.dependencies, undefined, "no runtime npm dependencies");
+  const security = await readFile(root("SECURITY.md"), "utf8");
+  for (const line of ["**Report a vulnerability**", "**Security** tab", "check_message`, `get_report_steps` and `draft_complaint`",
+    "There is no server.", "localStorage", "sent only to the model router", "Never paste real OTPs, PINs"]) assert.ok(security.includes(line), line);
+  assert.doesNotMatch(security, /@[a-z0-9-]+\.[a-z]/iu, "no email address");
+  const template = await readFile(root(".github/ISSUE_TEMPLATE/wrong-rule.md"), "utf8");
+  assert.match(template, /^---\nname: "Report a wrong or outdated rule"\nabout: "[^"\n]+"\ntitle: "\[Rule\] "\nlabels: \["rule"\]\n---\n/u);
+  for (const line of ["page language", "### What is wrong", "### Official source (required)", "TRAI, DoT, RBI, MHA/I4C",
+    "### Date checked", "Do not include personal data", "phone numbers of real people", "OTPs"]) assert.ok(template.includes(line), line);
+});
+// Task 13 preparation: the submission text, listing row and video script match the code.
+const submission = await readFile(root("docs/submission.md"), "utf8");
+test("the listing row has the file's five cells, the network file and the three shared reads", async () => {
+  const site = "https://mrityunjay1199.github.io/asli-ya-nakli-web/";
+  const rows = submission.split("\n").filter((l) => l.startsWith(`|${site}|`));
+  assert.equal(rows.length, 1, "one row");
+  const cells = rows[0].split("|");
+  assert.equal(cells.length, 7, "five cells between pipes");
+  assert.equal(cells[2], "Asli ya Nakli?");
+  const { manifest } = await load();
+  assert.equal(cells[5].trim(), `[Link](${site}${manifest.networks[0].name}.network.json)`);
+  const bridge = await readFile(root("site/bridge/bridge-actions.js"), "utf8");
+  const shared = [...bridge.matchAll(/name: "([a-z_]+)"/gu)].map((m) => m[1]);
+  assert.ok(cells[3].includes(`${shared.slice(0, -1).join(", ")} and ${shared.at(-1)}, which never touch saved cases.`));
+  assert.ok(submission.includes(`It shares exactly three reads, open to every site: ${shared.map((n) => `\`${n}\``).join(", ").replace(/, (?=[^,]*$)/u, " and ")}.`));
+});
+test("the Devpost text's counts, labels and names are the page's (Task 13)", async () => {
+  const { CANNOT_DO } = await import("../../site/js/page/app.js");
+  const { STRINGS } = await import("../../site/js/i18n.js");
+  const { EXAMPLES } = await import("../../site/js/page/examples.js");
+  const total = rules.signs.length + rules.linkSigns.length + rules.senderSigns.length;
+  assert.ok(submission.includes(`all ${total} rules the site uses (${rules.signs.length} message signs, the bank-link sign and ${rules.senderSigns.length} sender rules)`));
+  assert.equal(CANNOT_DO.length, 4);
+  assert.ok(submission.includes("and the four things the site cannot do"));
+  assert.equal(EXAMPLES.length, 5);
+  assert.ok(submission.includes("click one of five one-click examples"));
+  const verdicts = ["do_not_respond", "be_careful", "no_signs_found"].map((v) => STRINGS[/** @type {keyof typeof STRINGS} */ (`verdict_${v}`)].en);
+  assert.ok(submission.includes(`The verdict is "${verdicts[0]}", "${verdicts[1]}" or "${verdicts[2]}".`));
+  const caveat = "This does not prove who sent the message.";
+  assert.ok(JSON.stringify(rules).includes(caveat), "the pack's no-signs text");
+  assert.ok(submission.includes(`"${verdicts[2]}" comes with "${caveat}"`));
+  const { config } = await load();
+  const agents = config.tools.map((/** @type {{name: string}} */ a) => a.name);
+  for (const name of ["asli_guide", "cases_agent"]) assert.ok(agents.includes(name) && submission.includes(`\`${name}\``), name);
+});
+test("the video script uses the page's own labels and fits under 2 minutes at 150 words a minute (Task 13)", async () => {
+  const { STRINGS } = await import("../../site/js/i18n.js");
+  const straight = (/** @type {string} */ s) => s.replace(/[\u201C\u201D]/gu, '"');
+  const script = submission.slice(submission.indexOf("## Video script"), submission.indexOf("## Screenshots"));
+  const en = (/** @type {string} */ k) => straight(STRINGS[/** @type {keyof typeof STRINGS} */ (k)].en);
+  for (const k of ["example_digital_arrest", "example_kyc_sms", "verdict_do_not_respond", "steps_heading", "situation_money_lost", "steps_button", "how_heading", "how_limits_heading", "assistant_connected", "assistant_keyless", "save_button", "confirm_delete_title", "confirm_keep", "lang_toggle", "intro_new"]) {
+    assert.ok(script.includes(en(k)), k);
+  }
+  assert.ok(script.includes(`"${linkRule.label.en}"`), "bank-link Sign label");
+  assert.ok(script.includes(`"${AssistantMount.DIALOGS.save_case.title}"`) && script.includes(`**${AssistantMount.DIALOGS.save_case.confirm}**`), "save dialog");
+  const rows = [...script.matchAll(/^\| (\d\d):(\d\d)–(\d\d):(\d\d) \| [^|]+ \| ([^|]+) \| ([^|]+) \|$/gmu)];
+  assert.equal(rows.length, 8);
+  const words = (/** @type {string} */ t) => t.split(/\s+/u).filter((x) => /\w/u.test(x)).length;
+  let at = 0;
+  const totals = [0, 0];
+  for (const r of rows) {
+    const [start, end] = [Number(r[1]) * 60 + Number(r[2]), Number(r[3]) * 60 + Number(r[4])];
+    assert.equal(start, at, `shot at ${r[1]}:${r[2]} follows the last`);
+    at = end;
+    const takes = r[5].includes("No key:") ? r[5].replace("With a key:", "").split("No key:") : [r[5], r[5]];
+    takes.forEach((take, i) => {
+      assert.ok(words(take) <= ((end - start) * 150) / 60, `${r[1]}:${r[2]} take ${i}: ${words(take)} words`);
+      totals[i] += words(take);
+    });
+  }
+  assert.ok(at <= 115, `ends at ${at} s`);
+  assert.ok(script.includes(`Length: 1:55 in total; ${totals[0]} words when the "With a key" line is spoken (${totals[1]} with the "No key" line), about ${Math.round((totals[0] * 60) / 150)} seconds of speech`));
+  const shots = rows.map((r) => r[6]).join(" ");
+  for (const n of ["01-first-screen", "02-verdict", "03-bank-link-sign", "04-report-steps", "05-save-case-dialog", "06-assistant", "07-how-we-decide", "08-hindi-first-screen", "09-hindi-verdict"]) assert.ok(shots.includes(n), `screenshot ${n}`);
+});
