@@ -185,11 +185,14 @@ test("the link rule: one bank-link Sign, bank words only, sources resolve, claim
   assert.equal(l.domain, "bank.in");
   assert.deepEqual(l.sources, ["rbi_bank_in_2025"]);
   for (const id of l.sources) assert.ok(pack.sources[id], id);
+  assert.deepEqual(l.claimWords, ["bank", "banks", "banking", "hdfcbank", "icicibank", "axisbank", "sbibank", "बैंक", "बैंकों", "बैंको", "बैंकिंग"]);
   for (const w of l.claimWords) assert.ok(pack.claims.bfsi.includes(w), `${w} is a bfsi claim word`);
+  assert.deepEqual(pack.claims.bfsi, ["bank", "banks", "banking", "hdfcbank", "icicibank", "axisbank", "sbibank", "sbi", "hdfc", "icici", "axis", "insurance", "mutual fund", "mutual funds", "credit card", "credit cards", "बैंक", "बैंकों", "बैंको", "बैंकिंग", "बीमा", "इंश्योरेंस"], "claims.bfsi is not changed");
   for (const w of ["sbi", "hdfc", "icici", "axis", "insurance", "mutual fund", "credit card", "बीमा"]) assert.ok(!l.claimWords.includes(w), w);
   assert.deepEqual(Object.keys(pack.claims), ["bfsi", "government"], "claims is not changed by the link rule");
   assert.match(l.explain.en, /31 October 2025/u);
   assert.match(l.explain.en, /does not show the link is fake/u);
   assert.doesNotMatch(l.explain.en, /have (not )?moved|has (not )?moved/u);
   assert.match(l.explain.hi, /31 अक्टूबर 2025/u);
+  assert.doesNotMatch(l.explain.hi, /असली|सुरक्षित/u);
 });
