@@ -2,7 +2,7 @@
 
 Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box checked in it, tests run, then a fresh-agent review (AGENTS.md).
 
-- [ ] 0. Record the decision
+- [x] 0. Record the decision
   - Files: `docs/DECISIONS.md`, `docs/STATUS.md`.
   - Done when: after `git pull`, D-021 (owner chat 25 Dec 2026: examples; shared reads open to every site; save_case asks first; a second agent owns the case actions; discoverability; decision D answered yes; Owed declined by Kiro with the reason of this spec, owner may reverse; a page CSP meta tag considered and not added) and K-rows for these choices are added: bridge shares three reads and supersedes K-014; reads run `Page` methods with throwing storage; examples are invented and pinned; `save_case` is marked `irreversible` so the runtime asks; the split into two agents is measured and reversible; Owed not added; CSP not added. STATUS names this spec as active and lists the owner items below.
   - Requirements: all (record).
