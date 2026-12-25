@@ -1,11 +1,11 @@
 # Status
 
-**Active spec:** `ui-redesign` (Tasks 1–2 done and reviewed; Task 3 final gate in progress). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** finish `ui-redesign` Task 3: run a fresh full review of the spec range (`git diff 289ce9f^..HEAD`; the review sub-agent hit a usage limit), fix HIGH/MEDIUM, check the box, push. Already done on 049aa9d: npm test 206/206, tsc, build --check, contrast 37 ok, browser-check 360/1000/1280 + --block-runtime PASS, console-check PASS, public deploy, headers-check 69/69, public check_site --scripted-only PASS, public browser-check PASS. Then show the owner the new look; then `scam-check-site` Task 13 (owner, D-016). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** none. `ui-redesign` done (Tasks 1–3, each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
+**Next step:** owner looks at the new look and answers the open questions (Needs owner); then `scam-check-site` Task 13 (owner, D-016). Checks on dc1d9dc: npm test 206/206, tsc, build --check, contrast 0 FAIL, browser-check 360/1000/1200/1280 + --block-runtime PASS, console-check PASS, local conformance PASS; public: headers-check 69/69, browser-check PASS, check_site --scripted-only PASS. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- UI redesign (owner said the UI looks childish, 25 Dec): options offered: 1) sober "official service" redesign (big paste box, verdict banner, sign cards, tabs, assistant side panel; same rules, text and accessibility) (recommended); 2) redesign like a site the owner names; 3) remove Nijama. A redesign is a new spec; start only on the owner's go.
+- New look (ui-redesign, live): approve it or name changes. Open product choice (K-066): highlight the whole link (`http://sbi-kyc.example`) in the link Sign instead of only the matched part `http://sbi` (needs a small spec change in `js/core`).
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 

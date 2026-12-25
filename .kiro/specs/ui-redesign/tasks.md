@@ -12,6 +12,6 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Tests and checks: as in design → Testing; `npm test`; contrast PASS; browser-check PASS at 360 and 1280 px (details closed and open) and with `--block-runtime`; `check_site.mjs` local PASS; screenshots to the owner; new strings on the wording list.
   - Covers: Req 1.1–1.5, 2.1, 2.2, 2.4, 3.1–3.4, 4.2.
 
-- [ ] 3. Final gate and publish
+- [x] 3. Final gate and publish
   - Checks: `npm test`, type check, `scripts/build.sh --check`, `check_site.mjs` local and public `Result: PASS` after the deploy, `scripts/headers-check.mjs` PASS, console-check PASS, fresh full review of the spec's commit range with HIGH and MEDIUM fixed; STATUS updated.
   - Covers: Req 4.1, 4.2.
