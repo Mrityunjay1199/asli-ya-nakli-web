@@ -24,11 +24,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://nijama.tnjobs.site"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

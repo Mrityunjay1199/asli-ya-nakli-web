@@ -63,9 +63,11 @@ function dayOf(iso) {
 
 export class Page {
   /**
-   * @param {{now?: () => number, storage?: () => StorageLike, view?: View}} [options]
+   * @param {{now?: () => number, storage?: () => StorageLike, view?: View, doc?: () => any}} [options]
+   *   doc: the page document, read for its static links (default globalThis.document)
    */
   constructor(options = {}) {
+    this.doc = options.doc ?? (() => /** @type {any} */ (globalThis).document);
     this.now = options.now ?? Date.now;
     this.store = new CaseStore(options.storage ?? (() => /** @type {StorageLike} */ (globalThis.localStorage)));
     this.view = options.view ?? NO_VIEW;
@@ -138,6 +140,19 @@ export class Page {
     return withRefs ? { ...out, refs: c.refs } : out;
   }
 
+  /**
+   * The href of a static link on the page, or null (no page, or no such link).
+   * @param {string} id
+   * @returns {string | null}
+   */
+  link(id) {
+    try {
+      return this.doc()?.getElementById(id)?.getAttribute("href") ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   /** @returns {any} plain JSON copy of the page state; case refs left out (K-008) */
   getState() {
     const rules = this.pack();
@@ -150,7 +165,7 @@ export class Page {
       cases: this.store.list().map((c) => this.caseView(c, today, false)),
       casesVersion: this.store.version(),
       cannotDo: [...CANNOT_DO],
-      links: { nijama: null },
+      links: { nijama: this.link("nijama-link") },
     };
   }
 

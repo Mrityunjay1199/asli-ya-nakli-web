@@ -5,10 +5,8 @@
 // Protocol over Node's built-in WebSocket; no npm dependency.
 // Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--screenshot out.png] [--block-runtime]
 // --block-runtime blocks every request under runtime/, to check the page without the assistant.
-import { spawn } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { writeFile } from "node:fs/promises";
+import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
@@ -19,61 +17,7 @@ const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
 const chrome = args.includes("--chrome") ? args[args.indexOf("--chrome") + 1] : "google-chrome";
 const shot = args.includes("--screenshot") ? args[args.indexOf("--screenshot") + 1] : null;
 const blockRuntime = args.includes("--block-runtime");
-const port = 9333;
-const profile = await mkdtemp(path.join(tmpdir(), "asli-chrome-"));
-const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
-
-/** @param {number} ms */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** @returns {Promise<string>} */
-async function pageSocket() {
-  for (let i = 0; i < 50; i++) {
-    try {
-      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      const page = list.find((/** @type {any} */ t) => t.type === "page");
-      if (page) return page.webSocketDebuggerUrl;
-    } catch {
-      // Chrome is still starting.
-    }
-    await sleep(200);
-  }
-  throw new Error("Chrome did not start");
-}
-
-const ws = new WebSocket(await pageSocket());
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-let nextId = 1;
-/** @type {Map<number, (v: any) => void>} */
-const waiting = new Map();
-/** @type {((m: any) => void)[]} */
-const listeners = [];
-ws.addEventListener("message", (e) => {
-  const msg = JSON.parse(String(e.data));
-  if (msg.id && waiting.has(msg.id)) {
-    /** @type {(v: any) => void} */ (waiting.get(msg.id))(msg);
-    waiting.delete(msg.id);
-  } else for (const l of listeners) l(msg);
-});
-/**
- * @param {string} method
- * @param {object} [params]
- * @returns {Promise<any>}
- */
-function send(method, params = {}) {
-  const id = nextId++;
-  ws.send(JSON.stringify({ id, method, params }));
-  return new Promise((r) => waiting.set(id, r));
-}
-/**
- * @param {string} expression
- * @returns {Promise<any>}
- */
-async function run(expression) {
-  const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
-  return r.result.result.value;
-}
+const { send, run, navigate, close } = await openChrome({ chrome });
 
 const MEASURE = `(() => {
   const vw = document.documentElement.clientWidth;
@@ -123,15 +67,12 @@ const FILL = `(async () => {
 
 let failed = false;
 try {
-  await send("Page.enable");
   if (blockRuntime) {
     await send("Network.enable");
     await send("Network.setBlockedURLs", { urls: ["*/runtime/*"] });
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
-  const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r(null)));
-  await send("Page.navigate", { url });
-  await loaded;
+  await navigate(url);
   await sleep(1500);
   const usable = await run(FILL);
   console.log("page usable without the assistant:", JSON.stringify(usable));
@@ -148,10 +89,7 @@ try {
     await writeFile(shot, Buffer.from(r.result.data, "base64"));
   }
 } finally {
-  ws.close();
-  proc.kill();
-  await sleep(300);
-  await rm(profile, { recursive: true, force: true });
+  await close();
 }
 console.log(failed ? "Result: FAIL" : "Result: PASS");
 process.exit(failed ? 1 : 0);

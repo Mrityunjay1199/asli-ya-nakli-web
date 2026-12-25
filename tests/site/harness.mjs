@@ -39,6 +39,9 @@ for (const m of html.matchAll(/<[a-z0-9]+\s([^>]*)>/gu)) {
   i18nNodes.push(node);
 }
 doc.provide("[data-i18n]", i18nNodes);
+// The stand-in reads only ids from the HTML; give the static partner link its href.
+const nijamaHref = /id="nijama-link" href="([^"]+)"/u.exec(html)?.[1];
+doc.getElementById("nijama-link").setAttribute("href", /** @type {string} */ (nijamaHref));
 globalThis.document = /** @type {any} */ (doc);
 /** @type {any} */ (globalThis).Option = StubOption;
 

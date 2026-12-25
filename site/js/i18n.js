@@ -106,6 +106,8 @@ export const STRINGS = {
   assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपकी AI कंपनी की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
   assistant_connected: { en: "Assistant connected to this page.", hi: "असिस्टेंट इस पेज से जुड़ गया है।" },
   assistant_failed: { en: "The assistant could not load. You can still use the page directly.", hi: "असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।" },
+  related_label: { en: "Related checker for job offers in Tamil Nadu:", hi: "तमिलनाडु की नौकरी के ऑफ़र के लिए दूसरी जाँच साइट:" },
+  nijama_link: { en: "Nijama job-offer checker", hi: "Nijama नौकरी-ऑफ़र जाँच" },
   load_failed: { en: "The rules could not load. Reload the page.", hi: "नियम लोड नहीं हो सके। पेज फिर से खोलें।" },
   weekday_Sunday: { en: "Sunday", hi: "रविवार" },
   weekday_Monday: { en: "Monday", hi: "सोमवार" },

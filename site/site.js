@@ -17,7 +17,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Tell me about the call, SMS or WhatsApp message, in English, Hindi or Hinglish. I can check it against official rules, give the reporting steps with deadlines, write the complaint text, and save or delete a case.";
+  static GREETING = "Tell me about the call, SMS or WhatsApp message, in English, Hindi or Hinglish. I can check it against official rules, give the reporting steps with deadlines, write the complaint text, and save or delete a case. For a job offer, I can also ask the Nijama job-offer checker about known job-scam patterns, if you agree.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
