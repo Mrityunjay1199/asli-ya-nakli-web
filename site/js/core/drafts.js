@@ -52,8 +52,11 @@ export function draftComplaint(input, rules) {
     if (v === null || v === undefined) continue;
     if (typeof v !== "string") return refuse("value_invalid", field);
     if ([...v].length > LIMITS[field]) return refuse("field_too_long", field);
-    const value = field === "sender" ? v.trim().replace(/\s+/gu, " ") : v.trim();
-    if (field === "sender" && kind === "ucc_1909" && value.includes(",")) return refuse("value_invalid", field);
+    let value = field === "sender" ? v.trim().replace(/\s+/gu, " ") : v.trim();
+    if (field === "sender" && kind === "ucc_1909") {
+      if (/[,，،]/u.test(value)) return refuse("value_invalid", field);
+      if (/^[\d\s+\-()]+$/u.test(value)) value = value.replace(/\s/gu, "");
+    }
     if (value !== "") given[field] = value;
   }
   for (const field of REQUIRED[kind]) {

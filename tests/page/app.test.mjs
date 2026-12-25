@@ -67,10 +67,10 @@ test("lastCheck changes only through check(), which renders the result", () => {
   assert.deepEqual(s.page.getState().lastCheck, { verdict: r.ok && r.verdict, signIds: ["kyc_block"] });
   s.page.checkRead({ text: "hello" });
   assert.deepEqual(s.page.getState().lastCheck?.signIds, ["kyc_block"]);
+  const before = snapshot(s);
   const refused = s.page.check({ text: "" });
-  assert.equal(refused.ok, false);
-  assert.equal(s.renders.result, 2, "a refusal is shown in the result panel");
-  assert.deepEqual(s.page.getState().lastCheck?.signIds, ["kyc_block"], "a refusal keeps the last check");
+  assert.deepEqual(refused, { ok: false, reason: "text_empty", field: "text" });
+  assert.equal(snapshot(s), before, "a refusal keeps the shown result and the last check");
   s.page.saveCase(CASE);
   s.page.steps({ situation: "attempted_fraud" });
   assert.deepEqual(s.page.getState().lastCheck?.signIds, ["kyc_block"]);
@@ -100,7 +100,54 @@ test("getState: pack version and date, links.nijama null, cannotDo, no refs", ()
   assert.equal(st.cases.length, 1);
   assert.equal(st.cases[0].refs, undefined);
   for (const ref of CASE.refs) assert.ok(!JSON.stringify(st).includes(ref), ref);
-  assert.deepEqual(Object.keys(st.cases[0]).sort(), ["date", "deadlines", "id", "situation", "title"]);
+  assert.deepEqual(Object.keys(st.cases[0]).sort(), ["date", "dateLabel", "deadlines", "id", "situation", "title"]);
+});
+
+test("getState returns copies", () => {
+  const s = setup();
+  s.page.check({ text: "Your KYC has expired. Your account will be blocked today" });
+  s.page.saveCase(CASE);
+  const first = /** @type {any} */ (s.page.getState());
+  const before = JSON.stringify(first);
+  first.lastCheck.signIds.push("x");
+  first.cases[0].deadlines[0].date = "x";
+  first.cannotDo.push("x");
+  first.today.yesterday.iso = "x";
+  assert.equal(JSON.stringify(s.page.getState()), before);
+});
+
+test("blocked or full storage: reads give an empty list, writes are refused", () => {
+  const blocked = new Page({
+    now: () => NOON,
+    storage: () => {
+      throw new Error("SecurityError");
+    },
+  });
+  blocked.setRules(rules);
+  assert.deepEqual(blocked.getState().cases, []);
+  assert.deepEqual(blocked.saveCase(CASE), { ok: false, reason: "storage_unavailable", field: "cases" });
+  const full = new MemoryStorage();
+  const page = new Page({ now: () => NOON, storage: () => full });
+  page.setRules(rules);
+  page.saveCase(CASE);
+  full.setItem = () => {
+    throw new Error("QuotaExceededError");
+  };
+  assert.deepEqual(page.saveCase(CASE), { ok: false, reason: "storage_unavailable", field: "cases" });
+  assert.deepEqual(page.deleteCase({ id: "case-1", expectedVersion: 1 }), { ok: false, reason: "storage_unavailable", field: "cases" });
+  assert.deepEqual(page.deleteAllCases({ expectedVersion: 1 }), { ok: false, reason: "storage_unavailable", field: "cases" });
+  assert.equal(page.getState().cases.length, 1);
+  assert.ok(rules.reasons.storage_unavailable.en && rules.reasons.storage_unavailable.hi);
+});
+
+test("a malformed stored case is skipped, not fatal", () => {
+  const s = setup();
+  s.page.saveCase(CASE);
+  const data = JSON.parse(/** @type {string} */ (s.storage.getItem(CASES_KEY)));
+  data.cases.push({ id: "case-x" }, { ...data.cases[0], id: "case-y", deadlines: [{ id: "a", date: "bad", rule: "r", source: "s" }] });
+  s.storage.setItem(CASES_KEY, JSON.stringify(data));
+  assert.deepEqual(/** @type {any} */ (s.page.getState()).cases.map((/** @type {any} */ c) => c.id), ["case-1"]);
+  assert.deepEqual(s.page.getCase({ id: "case-x" }), { ok: false, reason: "case_unknown", field: "id" });
 });
 
 test("getCase returns the refs; an unknown id is refused", () => {
@@ -132,11 +179,19 @@ test("saveCase stores the deadline dates getReportSteps gives, with rule and sou
   }
 });
 
+test("money lost on 2026-12-30 stores the RBI 2017 dates worked out by hand", () => {
+  const s = setup();
+  s.page.saveCase({ title: "t", date: "2026-12-30", situation: "money_lost" });
+  const ds = /** @type {any} */ (s.page.getState()).cases[0].deadlines.map((/** @type {any} */ d) => `${d.id}:${d.date}:${d.rule}`);
+  assert.deepEqual(ds, ["rbi_zero_liability:2027-01-02:rbi_2017", "rbi_limited_liability:2027-01-07:rbi_2017"]);
+});
+
 test("a case saved on day D and read on D+2 shows daysLeft 2 lower", () => {
   const s = setup();
   s.page.saveCase({ title: "Spam SMS", date: "2027-01-08", situation: "spam_commercial" });
   const d0 = /** @type {any} */ (s.page.getState()).cases[0].deadlines[0];
-  assert.deepEqual(d0, { id: "ucc_1909", date: "2027-01-14", rule: "calendar_days_incident_day_1", source: "pib_tcccpr_2025", weekday: "Thursday", daysLeft: 5, passed: false });
+  assert.deepEqual(d0, { id: "ucc_1909", date: "2027-01-14", rule: "calendar_days_incident_day_1", source: "pib_tcccpr_2025", weekday: "Thursday", daysLeft: 5, passed: false, label: "Thu, Jan 14, 2027" });
+  assert.equal(/** @type {any} */ (s.page.getState()).cases[0].dateLabel, "Fri, Jan 8, 2027");
   s.clock.at += 2 * DAY;
   const d2 = /** @type {any} */ (s.page.getState()).cases[0].deadlines[0];
   assert.equal(d2.daysLeft, 3);
@@ -156,6 +211,7 @@ test("saveCase limits: title 80 and 5 refs of 40 accepted; 81, a 6th ref and a 4
   const cases = [
     [{ ...CASE, title: "t".repeat(81) }, "field_too_long", "title"],
     [{ ...CASE, refs: Array(6).fill("r") }, "too_many_refs", "refs"],
+    [{ ...CASE, title: ` ${"t".repeat(80)}` }, "field_too_long", "title"],
     [{ ...CASE, refs: ["r".repeat(41)] }, "field_too_long", "refs"],
     [{ ...CASE, title: "" }, "field_missing", "title"],
     [{ ...CASE, title: "   " }, "field_missing", "title"],
@@ -181,6 +237,8 @@ test("saveCase trims the title and refs and drops empty refs", () => {
   assert.equal(r.case.title, "Fake KYC call");
   assert.deepEqual(r.case.refs, ["A-1"]);
   assert.deepEqual(/** @type {any} */ (s.page.saveCase({ ...CASE, refs: undefined })).case.refs, []);
+  const six = /** @type {any} */ (s.page.saveCase({ ...CASE, refs: ["a", "", "b", "c", "d", "e"] }));
+  assert.deepEqual(six.case.refs, ["a", "b", "c", "d", "e"], "empty refs do not count toward the 5");
 });
 
 test("checkDeleteCase and deleteCase refuse an unknown id and a stale version, older or newer", () => {

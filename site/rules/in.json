@@ -1553,6 +1553,10 @@
     "cases_changed": {
       "en": "Your saved cases changed. Look at them again before deleting.",
       "hi": "आपके सेव किए केस बदल गए हैं। हटाने से पहले उन्हें फिर से देखें।"
+    },
+    "storage_unavailable": {
+      "en": "This browser cannot save cases right now: its storage is blocked or full.",
+      "hi": "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"
     }
   },
   "notes": {

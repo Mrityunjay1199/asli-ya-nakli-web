@@ -17,20 +17,42 @@ export const CASES_KEY = "asli-ya-nakli.cases.v1";
 /** @typedef {{version: number, nextId: number, cases: StoredCase[]}} StoreData */
 /** @typedef {{getItem(key: string): string | null, setItem(key: string, value: string): void}} StorageLike */
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/u;
+
 /**
- * Is this a well-formed stored record?
+ * Is this a well-formed stored record (cases checked one by one in `cleanCase`)?
  * @param {any} data
  * @returns {data is StoreData}
  */
 function valid(data) {
+  return data !== null && typeof data === "object" && Number.isInteger(data.version) && Number.isInteger(data.nextId) && Array.isArray(data.cases);
+}
+
+/**
+ * Is this a well-formed stored case? Malformed ones (edited by hand, or from a
+ * future version) are skipped so they cannot break every read.
+ * @param {any} c
+ * @returns {c is StoredCase}
+ */
+function cleanCase(c) {
+  const str = (/** @type {unknown} */ v) => typeof v === "string";
   return (
-    data !== null &&
-    typeof data === "object" &&
-    Number.isInteger(data.version) &&
-    Number.isInteger(data.nextId) &&
-    Array.isArray(data.cases)
+    c !== null &&
+    typeof c === "object" &&
+    str(c.id) &&
+    str(c.title) &&
+    str(c.situation) &&
+    str(c.date) &&
+    ISO.test(c.date) &&
+    Array.isArray(c.refs) &&
+    c.refs.every(str) &&
+    Array.isArray(c.deadlines) &&
+    c.deadlines.every((/** @type {any} */ d) => d && str(d.id) && str(d.date) && ISO.test(d.date) && str(d.rule) && str(d.source))
   );
 }
+
+/** Thrown by `write` when the storage refuses the data (blocked or full). */
+export class StorageUnavailable extends Error {}
 
 export class CaseStore {
   /**
@@ -46,22 +68,26 @@ export class CaseStore {
    * @returns {StoreData}
    */
   read() {
-    const raw = this.getStorage().getItem(CASES_KEY);
-    if (raw === null) return { version: 0, nextId: 1, cases: [] };
     try {
-      const data = JSON.parse(raw);
-      if (valid(data)) return data;
+      const raw = this.getStorage().getItem(CASES_KEY);
+      const data = raw === null ? null : JSON.parse(raw);
+      if (valid(data)) return { ...data, cases: data.cases.filter(cleanCase) };
     } catch {
-      // Unreadable data: start from an empty store.
+      // Blocked storage or unreadable data: read as an empty store.
     }
     return { version: 0, nextId: 1, cases: [] };
   }
 
   /**
    * @param {StoreData} data
+   * @throws {StorageUnavailable} when the storage is blocked or full
    */
   write(data) {
-    this.getStorage().setItem(CASES_KEY, JSON.stringify(data));
+    try {
+      this.getStorage().setItem(CASES_KEY, JSON.stringify(data));
+    } catch (e) {
+      throw new StorageUnavailable(String(e));
+    }
   }
 
   /** @returns {number} */

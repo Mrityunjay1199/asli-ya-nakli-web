@@ -6,7 +6,7 @@ import { checkMessage } from "../core/checker.js";
 import { addDays, dateInfo, weekday } from "../core/dates.js";
 import { draftComplaint } from "../core/drafts.js";
 import { getReportSteps } from "../core/steps.js";
-import { CaseStore } from "./cases.js";
+import { CaseStore, StorageUnavailable } from "./cases.js";
 
 export const TITLE_MAX = 80;
 export const REFS_MAX = 5;
@@ -102,9 +102,26 @@ export class Page {
    * @returns {string} YYYY-MM-DD
    */
   todayIso() {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: this.pack().timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: this.pack().timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(
       new Date(this.now()),
     );
+    const get = (/** @type {string} */ type) => /** @type {{value: string}} */ (parts.find((p) => p.type === type)).value;
+    return `${get("year")}-${get("month")}-${get("day")}`;
+  }
+
+  /**
+   * Run a store change; a blocked or full storage becomes a refusal.
+   * @template T
+   * @param {() => T} change
+   * @returns {T | Refusal}
+   */
+  storeChange(change) {
+    try {
+      return change();
+    } catch (e) {
+      if (e instanceof StorageUnavailable) return refuse("storage_unavailable", "cases");
+      throw e;
+    }
   }
 
   /**
@@ -115,8 +132,8 @@ export class Page {
    * @returns {object}
    */
   caseView(c, today, withRefs) {
-    const deadlines = c.deadlines.map((d) => ({ ...d, ...dateInfo(d.date, today) }));
-    const out = { id: c.id, title: c.title, date: c.date, situation: c.situation, deadlines };
+    const deadlines = c.deadlines.map((d) => ({ ...d, ...dateInfo(d.date, today), label: dayOf(d.date).label }));
+    const out = { id: c.id, title: c.title, date: c.date, dateLabel: dayOf(c.date).label, situation: c.situation, deadlines };
     return withRefs ? { ...out, refs: c.refs } : out;
   }
 
@@ -161,7 +178,8 @@ export class Page {
    */
   check(input) {
     const r = this.checkRead(input);
-    if (r.ok) this.lastCheck = { verdict: r.verdict, signIds: r.signs.map((s) => s.id) };
+    if (!r.ok) return r;
+    this.lastCheck = { verdict: r.verdict, signIds: r.signs.map((s) => s.id) };
     this.view.result(r);
     return r;
   }
@@ -195,15 +213,16 @@ export class Page {
     let list = [];
     if (refs !== undefined && refs !== null) {
       if (!Array.isArray(refs)) return refuse("value_invalid", "refs");
-      if (refs.length > REFS_MAX) return refuse("too_many_refs", "refs");
       for (const ref of refs) {
         if (typeof ref !== "string") return refuse("value_invalid", "refs");
         if ([...ref].length > REF_MAX) return refuse("field_too_long", "refs");
       }
       list = refs.map((r) => r.trim()).filter((r) => r !== "");
+      if (list.length > REFS_MAX) return refuse("too_many_refs", "refs");
     }
     if (date === undefined || date === null || date === "") return refuse("field_missing", "date");
-    const steps = /** @type {any} */ (getReportSteps({ situation, incidentDate: date, today: this.todayIso() }, this.pack()));
+    const today = this.todayIso();
+    const steps = /** @type {any} */ (getReportSteps({ situation, incidentDate: date, today }, this.pack()));
     if (!steps.ok) return steps.field === "incidentDate" ? refuse(steps.reason, "date") : steps;
     /** @type {StoredDeadline[]} */
     const deadlines = steps.steps
@@ -216,9 +235,12 @@ export class Page {
       add("rbi_limited_liability", rbi.limitedLiabilityBy);
       add("rbi_one_time_relief", rbi.oneTimeRelief?.reportBy);
     }
-    const { saved, version } = this.store.add({ title: title.trim(), date: /** @type {string} */ (date), situation: /** @type {string} */ (situation), refs: list, deadlines });
+    const added = this.storeChange(() =>
+      this.store.add({ title: title.trim(), date: /** @type {string} */ (date), situation: /** @type {string} */ (situation), refs: list, deadlines }),
+    );
+    if ("ok" in added) return added;
     this.view.cases(this.getState());
-    return { ok: true, case: this.caseView(saved, this.todayIso(), true), casesVersion: version };
+    return { ok: true, case: this.caseView(added.saved, today, true), casesVersion: added.version };
   }
 
   /**
@@ -240,7 +262,8 @@ export class Page {
   deleteCase(input) {
     const check = this.checkDeleteCase(input);
     if (!check.ok) return check;
-    const casesVersion = this.store.remove(/** @type {any} */ (check).case.id);
+    const casesVersion = this.storeChange(() => this.store.remove(/** @type {any} */ (check).case.id));
+    if (typeof casesVersion !== "number") return casesVersion;
     this.view.cases(this.getState());
     return { ok: true, deleted: /** @type {any} */ (check).case.id, casesVersion };
   }
@@ -252,7 +275,8 @@ export class Page {
   deleteAllCases(input) {
     const { expectedVersion } = pick(input, ["expectedVersion"]);
     if (expectedVersion !== this.store.version()) return refuse("cases_changed", "expectedVersion");
-    const casesVersion = this.store.clear();
+    const casesVersion = this.storeChange(() => this.store.clear());
+    if (typeof casesVersion !== "number") return casesVersion;
     this.view.cases(this.getState());
     return { ok: true, casesVersion };
   }
