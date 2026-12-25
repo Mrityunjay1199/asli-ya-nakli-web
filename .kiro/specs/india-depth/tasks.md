@@ -7,7 +7,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: after `git pull`, the next free D-entry (read `docs/DECISIONS.md` after `git pull`; D-025 was the latest when this spec was reviewed) records the owner's request of 25 Dec 2026 (items 1 to 4; ideas only, nothing copied; `fin.in`, shorteners and a demo companion site left out), and K-rows record: link rule in its own `linkSigns` array with bank-only words and `claims` untouched; one link rule backed by the RBI circular; Sign severity `medium`, never "fake", says nothing about whether banks moved; the `kyc_sms` pin change; `CANNOT_DO` stays the single limits source on the page and in `get_desk_state`; summary is page-only. STATUS names this spec as active.
   - Requirements: all (record).
 
-- [ ] 1. Facts and Rule pack
+- [x] 1. Facts and Rule pack
   - Files: `docs/research/official-facts.md`, `site/rules/in.json`, `tests/core/rules.test.mjs`, `tests/core/checker.test.mjs` (confirm the `["bfsi"]` pin still holds).
   - Done when: the verified facts of the design are in `official-facts.md` with their confidence; the pack has `sources.rbi_bank_in_2025`, `linkSigns` (text limited to R3.6; `claims` untouched), a `label` en + hi on every Sign, `version` and `checked` updated; the rules tests pass (R3.1, R2.2); every new Hindi text is on the wording list.
   - Requirements: R2.2, R3.1, R3.6.

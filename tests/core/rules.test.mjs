@@ -173,3 +173,23 @@ test("draft formats and reasons are present", () => {
     assert.ok(pack.reasons[key]?.en && pack.reasons[key]?.hi, key);
   }
 });
+test("every Sign, sender rule and link rule has a label in English and Hindi (india-depth R2.2)", () => {
+  for (const s of [...pack.signs, ...pack.senderSigns, ...pack.linkSigns]) {
+    assert.ok(s.label?.en?.length > 0 && DEVANAGARI.test(s.label.hi), s.id);
+  }
+});
+test("the link rule: one bank-link Sign, bank words only, sources resolve, claims untouched (india-depth R3.1, K-085)", () => {
+  assert.deepEqual(pack.linkSigns.map((/** @type {any} */ s) => s.id), ["bank_link_not_bank_in"]);
+  const [l] = pack.linkSigns;
+  assert.equal(l.severity, "medium");
+  assert.equal(l.domain, "bank.in");
+  assert.deepEqual(l.sources, ["rbi_bank_in_2025"]);
+  for (const id of l.sources) assert.ok(pack.sources[id], id);
+  for (const w of l.claimWords) assert.ok(pack.claims.bfsi.includes(w), `${w} is a bfsi claim word`);
+  for (const w of ["sbi", "hdfc", "icici", "axis", "insurance", "mutual fund", "credit card", "बीमा"]) assert.ok(!l.claimWords.includes(w), w);
+  assert.deepEqual(Object.keys(pack.claims), ["bfsi", "government"], "claims is not changed by the link rule");
+  assert.match(l.explain.en, /31 October 2025/u);
+  assert.match(l.explain.en, /does not show the link is fake/u);
+  assert.doesNotMatch(l.explain.en, /have (not )?moved|has (not )?moved/u);
+  assert.match(l.explain.hi, /31 अक्टूबर 2025/u);
+});

@@ -1,6 +1,6 @@
 # Status
 
-**Active spec:** `india-depth` (D-026): Task 0 done; next Task 1. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
+**Active spec:** `india-depth` (D-026): Tasks 0–1 done; next Task 2. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
 **Next step:** `india-depth` Tasks 0–8 (`.kiro/specs/india-depth/`), then Task 13 preparation (D-024, owner addendum: only after india-depth is published; screenshots and video script show the bank-link example and "How we decide"). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily. `asli_guide` 4843 / `cases_agent` 3098 instruction chars.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
@@ -15,6 +15,7 @@
 
 - D-019 UI redesign; D-020 new look approved, whole-link highlight, Hindi first message; D-021 peer-ready; D-022 "AI प्रोवाइडर"; D-023 one wording pass at the end; D-024 order and video after publish; D-025 target 8 Jan.
 ## Wording review list (owner reviews after hosting, D-014; changes are pushed; approval before submission, Req 8.4)
+- india-depth Rule pack text (Task 1, `site/rules/in.json` 0.2.0, changed after D-009): a `label` en + hi on every Sign and sender rule (14 labels, e.g. `kyc_block` "KYC update or account block" / "KYC अपडेट या खाता बंद होने की बात"); new source title `rbi_bank_in_2025` en "RBI: migration to the .bank.in domain (circular, 22 Apr 2025)" / hi "RBI: .bank.in डोमेन पर जाने का सर्कुलर (22 अप्रैल 2025)"; new Sign `bank_link_not_bank_in` label and explanation (en + hi, R3.6).
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:
   - `rbiLiability[rbi_2027].oneTimeRelief.conditions`: "45 calendar days" / "45 कैलेंडर दिनों में" (K-044).
   - New reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"

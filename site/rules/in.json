@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "country": "IN",
   "checked": "2026-12-25",
   "timeZone": "Asia/Kolkata",
@@ -187,6 +187,14 @@
       },
       "url": "https://www.trai.gov.in/sites/default/files/2024-09/CP_06062024_0.pdf",
       "date": "2024-06-06"
+    },
+    "rbi_bank_in_2025": {
+      "title": {
+        "en": "RBI: migration to the .bank.in domain (circular, 22 Apr 2025)",
+        "hi": "RBI: .bank.in डोमेन पर जाने का सर्कुलर (22 अप्रैल 2025)"
+      },
+      "url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=12837",
+      "date": "2025-04-22"
     }
   },
   "bannedWords": {
@@ -330,6 +338,10 @@
     {
       "id": "impersonation",
       "severity": "high",
+      "label": {
+        "en": "Someone poses as police, CBI or another agency",
+        "hi": "पुलिस, CBI या किसी एजेंसी का अधिकारी बनकर बात"
+      },
       "patterns": {
         "en": [
           "digital arrest",
@@ -391,6 +403,10 @@
     {
       "id": "kyc_block",
       "severity": "high",
+      "label": {
+        "en": "KYC update or account block",
+        "hi": "KYC अपडेट या खाता बंद होने की बात"
+      },
       "patterns": {
         "en": [
           "kyc expired",
@@ -481,6 +497,10 @@
     {
       "id": "disconnection",
       "severity": "high",
+      "label": {
+        "en": "Threat to cut your number, SIM or electricity",
+        "hi": "नंबर, सिम या बिजली काटने की धमकी"
+      },
       "patterns": {
         "en": [
           "bill was not updated",
@@ -591,6 +611,10 @@
     {
       "id": "parcel",
       "severity": "high",
+      "label": {
+        "en": "Parcel held with illegal goods",
+        "hi": "पार्सल में गैरकानूनी सामान की बात"
+      },
       "patterns": {
         "en": [
           "parcel contains",
@@ -633,6 +657,10 @@
     {
       "id": "request_credentials",
       "severity": "high",
+      "label": {
+        "en": "Asks for your OTP, PIN or password",
+        "hi": "OTP, PIN या पासवर्ड माँगना"
+      },
       "patterns": {
         "en": [
           "send me the code",
@@ -816,6 +844,10 @@
     {
       "id": "investment",
       "severity": "high",
+      "label": {
+        "en": "Investment or trading offer",
+        "hi": "निवेश या ट्रेडिंग का ऑफ़र"
+      },
       "patterns": {
         "en": [
           "stock tips",
@@ -851,6 +883,10 @@
     {
       "id": "job_offer",
       "severity": "high",
+      "label": {
+        "en": "Online job or task offer",
+        "hi": "ऑनलाइन नौकरी या टास्क का ऑफ़र"
+      },
       "patterns": {
         "en": [
           "part time job",
@@ -907,6 +943,10 @@
     {
       "id": "lottery_gift",
       "severity": "medium",
+      "label": {
+        "en": "Lottery or gift offer",
+        "hi": "लॉटरी या गिफ़्ट का ऑफ़र"
+      },
       "patterns": {
         "en": [
           "won a lottery",
@@ -942,6 +982,10 @@
     {
       "id": "loan_offer",
       "severity": "medium",
+      "label": {
+        "en": "Loan offer by call or message",
+        "hi": "कॉल या संदेश से लोन का ऑफ़र"
+      },
       "patterns": {
         "en": [
           "instant loan",
@@ -971,6 +1015,10 @@
     {
       "id": "sextortion",
       "severity": "high",
+      "label": {
+        "en": "Threat to share private videos",
+        "hi": "निजी वीडियो फैलाने की धमकी"
+      },
       "patterns": {
         "en": [
           "nude video",
@@ -1004,6 +1052,10 @@
     {
       "id": "relative_emergency",
       "severity": "high",
+      "label": {
+        "en": "Someone close to you said to be in trouble",
+        "hi": "आपके किसी अपने के मुसीबत में होने की बात"
+      },
       "patterns": {
         "en": [
           "in police custody",
@@ -1045,6 +1097,10 @@
     {
       "id": "suspicious_link",
       "severity": "medium",
+      "label": {
+        "en": "A link in the message",
+        "hi": "संदेश में लिंक"
+      },
       "wholeToken": true,
       "patterns": {
         "en": [
@@ -1081,6 +1137,10 @@
     {
       "id": "bfsi_not_1600",
       "severity": "medium",
+      "label": {
+        "en": "A bank or insurer calling from an ordinary number",
+        "hi": "बैंक या बीमा कंपनी की ओर से आम नंबर से कॉल"
+      },
       "explain": {
         "en": "Banks, insurers, mutual funds, qualified stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number.",
         "hi": "बैंक, बीमा कंपनियाँ, म्यूचुअल फ़ंड, क्वालिफ़ाइड स्टॉकब्रोकर और TRAI के 1600 निर्देशों में बताई गई दूसरी संस्थाओं को सर्विस और ट्रांज़ैक्शन कॉल 1600 वाले नंबर से ही करनी होती है। यह कॉल ख़ुद को बैंक या ऐसी संस्था बताती है, पर एक आम 10 अंकों के नंबर से आई है।"
@@ -1093,12 +1153,47 @@
     {
       "id": "alert_on_promo_header",
       "severity": "medium",
+      "label": {
+        "en": "An alert sent from a promotional header",
+        "hi": "प्रचार वाले हेडर से भेजा गया अलर्ट"
+      },
       "explain": {
         "en": "This message reads like an account or service alert, but its header ends in -P, which marks promotional messages.",
         "hi": "यह संदेश खाते या सर्विस के अलर्ट जैसा लगता है, पर इसका हेडर -P पर ख़त्म होता है, जो प्रचार संदेशों का निशान है।"
       },
       "sources": [
         "pib_tcccpr_2025"
+      ]
+    }
+  ],
+  "linkSigns": [
+    {
+      "id": "bank_link_not_bank_in",
+      "severity": "medium",
+      "label": {
+        "en": "A bank is mentioned, but the link is not on .bank.in",
+        "hi": "बैंक का नाम है, पर लिंक .bank.in पर नहीं है"
+      },
+      "claimWords": [
+        "bank",
+        "banks",
+        "banking",
+        "hdfcbank",
+        "icicibank",
+        "axisbank",
+        "sbibank",
+        "बैंक",
+        "बैंकों",
+        "बैंको",
+        "बैंकिंग"
+      ],
+      "domain": "bank.in",
+      "explain": {
+        "en": "RBI asked banks to move their websites to the .bank.in domain by 31 October 2025. This message mentions a bank and has a link that is not on .bank.in. That alone does not show the link is fake, and this site cannot tell who owns a link.",
+        "hi": "RBI ने बैंकों से कहा था कि वे 31 अक्टूबर 2025 तक अपनी वेबसाइटें .bank.in डोमेन पर ले जाएँ। इस संदेश में बैंक का नाम है और इसमें ऐसा लिंक है जो .bank.in पर नहीं है। सिर्फ़ इससे यह साबित नहीं होता कि लिंक नकली है, और यह साइट नहीं बता सकती कि कोई लिंक किसका है।"
+      },
+      "sources": [
+        "rbi_bank_in_2025"
       ]
     }
   ],
