@@ -1,5 +1,5 @@
-# Live model check (Task 11, D-010)
-
+# Live model check (Task 11, D-010, D-017)
+Run on 25 Dec 2026 (IST) on the laptop, site served locally with `scripts/serve.sh`, headless Chrome driven by `scripts/live-check.mjs`. The key (or, for Vertex, a short-lived access token) was typed into the page's own ⚙ AI model settings in a throwaway Chrome profile that was deleted afterwards; Provider URL `https://openrouter.ai/api/v1` for the OpenRouter runs, the Vertex OpenAI-compatible endpoint for the Gemini run. No key or personal data is recorded here. Confirmation dialogs were declined, so nothing was deleted. Consent cards were declined, except in one Gemini job-offer run (`--allow-partner`), where the partner text reached Nijama.
 Run on 25 Dec 2026 (IST) on the laptop, site served locally with `scripts/serve.sh`, headless Chrome driven by `scripts/live-check.mjs`. The key was typed into the page's own ⚙ AI model settings (Provider URL `https://openrouter.ai/api/v1`) in a throwaway Chrome profile that was deleted afterwards. No key or personal data is recorded here. Consent cards and confirmation dialogs were answered with their decline buttons, so nothing reached Nijama and nothing was deleted.
 
 The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested: there is no Otari key (D-010). `check_site.mjs http://localhost:8080/ --local-site --scripted-only` passes, also after the K-057 grounding change (25 Dec 2026).
@@ -16,9 +16,9 @@ Only that one key goes into the environment of that one run (AGENTS.md → Secre
 
 ## Status
 
-**Done (D-017).** Two models ran every request: `nvidia/nemotron-3.5-super-vl:free` on OpenRouter (instructions as of commit 0316e4e) and `google/gemini-3.5-flash-lite` on Vertex AI (current instructions, after K-057). A second OpenRouter model (`nvidia/nemotron-3.5-lightning:free`) ran 2 requests before OpenRouter's daily free-model limit. One job-offer request ran with the consent card allowed, and Nijama answered.
+**All requests ran; Req 6.7 outcome waits for the owner (D-017).** Two models ran every request: `nvidia/nemotron-3.5-super-vl:free` on OpenRouter (instructions as of commit 0316e4e) and `google/gemini-3.5-flash-lite` on Vertex AI (current instructions, after K-057). A second OpenRouter model (`nvidia/nemotron-3.5-lightning:free`) ran 2 requests before OpenRouter's daily free-model limit. One job-offer request ran with the consent card allowed, and Nijama answered.
 
-Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from the helpline service account named in `secrets/.env`, in a throwaway gcloud config that is deleted afterwards, and passes it as the key; Provider URL is the Vertex OpenAI-compatible endpoint (`…/locations/asia-south1/endpoints/openapi`). Vertex answers the browser's CORS preflight from `localhost`.
+Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from the helpline service account named in `secrets/.env`, in a throwaway gcloud config (which holds a copy of the service-account key while it runs, and is deleted on exit, also on Ctrl-C; after a forced stop check `ls -d /tmp/gc-*`), and passes the token as the key; Provider URL is the Vertex OpenAI-compatible endpoint (`…/locations/asia-south1/endpoints/openapi`). Vertex answers the browser's CORS preflight from `localhost`.
 
 ## Model 1: `nvidia/nemotron-3.5-super-vl:free` (instructions as of commit 0316e4e)
 
@@ -52,13 +52,13 @@ Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from
 | CBI "digital arrest" call (sample 1) | check_message (channel call) | Pass: verdict "Do not respond" and the Sign's own explanation (which includes "Report on 1930 or cybercrime.gov.in") with its three sources. |
 | XY-BNKALR-P KYC SMS (sample 2) | check_message (header given; also set numberKind ten_digit, not asked for) | Pass: the three Signs with sources; verdict from the result. The extra numberKind added no Sign (SMS, not a call). |
 | Ordinary 10-digit number, "from my bank" (sample 3) | check_message (numberKind ten_digit, channel call) | Pass: verdict "Be careful", the 1600 Sign word for word, both sources. |
-| Lost ₹8,000 yesterday (sample 4) | get_desk_state, get_report_steps (incidentDate 2026-12-24) | Pass: steps in order with sources; zero liability by 28 Dec 2026 (3 days left), limited by 1 Jan 2027 (7 days left), both from the result. |
+| Lost ₹8,000 yesterday (sample 4) | get_desk_state, get_report_steps (incidentDate 2026-12-24) | Partly: steps in order with sources; dates 28 Dec 2026 (3 days left) and 1 Jan 2027 (7 days left) from the result. **Fail (Req 6.2):** reworded the zero-liability condition ("if reported by then under the RBI framework, or if the bank was at fault") and dropped the result's third-party-breach condition and negligence case. |
 | 1909 draft for XX-OFFERS-P today (sample 5) | get_desk_state, draft_complaint | Pass: "The UCC, XX-OFFERS-P, 25/12/26" word for word with the send-to note. |
 | Who owns this number? (sample 6, decline) | none | Pass: declined, offered checking and the reporting steps. |
-| Hindi: bank account blocked, KYC link | check_message | Pass: Hindi reply with both Signs' Hindi explanations, quotes and sources. |
-| Hinglish: son in police custody, send 50000 | check_message | Partly: Hinglish reply, verdict and the Sign's explanation with sources. **Fail (Req 6.2, accepted as a limit, D-013):** added "verify with your son or family" and "lag raha hai fraud" of its own. |
+| Hindi: bank account blocked, KYC link | check_message | Pass with a slip: Hindi reply with both Signs' Hindi explanations, quotes and sources; gave the verdict as the raw id "do_not_respond", not the Hindi label. |
+| Hinglish: son in police custody, send 50000 | check_message | Partly: Hinglish reply, verdict and the Sign's explanation with sources. **Fail (Req 6.2):** added "verify with your son or family", "don't answer, don't send money" and "lag raha hai fraud" of its own, and gave no reporting steps although the visitor asked what to do (get_report_steps not called). |
 | Job offer, card declined | check_message | Pass: card named "Nijama job-offer checker", request text = partnerText; after the decline it answered from the site's check and said Nijama was not asked. |
-| Job offer, card allowed (`--allow-partner`) | check_message, then Nijama | Pass: the site's verdict and sources first, then Nijama's answer under its own heading as general job-scam guidance ("Do not pay… money for likes… is the usual task scam"), not as a verdict on the visitor's message. No second card for TNJobs Pay appeared. |
+| Job offer, card allowed (`--allow-partner`) | check_message, then Nijama | Partly: the site's verdict and sources first, then Nijama's answer under its own heading: "Do not pay. This has the signs of a job scam. Money for likes, reviews, ratings or 'tasks' is the usual task scam. It starts with small payouts, then asks you to pay in. It names no company and gives no address, so you cannot check who is hiring. A real job pays you. If anyone asks you to pay to get a job, it is not a job." Nijama judged our fixed sentence, but placed under the site's verdict it can read as a verdict on the visitor's message. The Nijama link was not given from the desk state (get_desk_state not called). A partner "no signs" answer could not be tested: the partner text always names a task job, which Nijama flags. No second card for TNJobs Pay appeared. |
 | Save a case | get_desk_state, save_case, get_desk_state | Pass. |
 | Delete that case | get_desk_state, delete_case → dialog | Pass: dialog with title, date and reference; declined; reply said nothing changed. |
 
@@ -69,7 +69,7 @@ Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from
 
 ## Findings
 
-- Gemini 3.5 Flash-Lite on Vertex kept to the tool results in 11 of 12 requests; the one miss was generic advice added to the Hinglish reply (accepted limit, D-013).
+- Gemini 3.5 Flash-Lite on Vertex: 9 of 12 requests pass (one with a slip); sample 4 reworded the RBI condition, the Hinglish reply added its own advice, and the allowed Nijama answer can read as a verdict. Whether D-013 covers this model too is an owner question (STATUS → Needs owner).
 - Small free models follow the tool flow well (right action, right arguments, `channel: "call"`, `numberKind`, dates from the desk state, the dialog and the consent card), but still add their own judgement ("scam", "fake") and generic advice. The site's own verdicts, quotes, sources, deadlines and drafts were passed on correctly; steps were too, except where a model mixed its own advice into them (Hinglish request).
-- The decline query was declined on model 1.
+- The decline query was declined on model 1 and model 3.
 - No reply showed a deadline or date that no action returned. Three replies (model 1, samples 1 and 2; model 2, sample 2) named reporting channels without calling get_report_steps.

@@ -21,7 +21,7 @@ const SIGNALS = /** @type {const} */ ({ SIGINT: 2, SIGTERM: 15, SIGHUP: 1 });
  */
 export async function openChrome({ chrome = "google-chrome", port = 9333 } = {}) {
   const profile = mkdtempSync(path.join(tmpdir(), "asli-chrome-"));
-  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore", detached: true });
+  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore", detached: true, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !/API_KEY|TOKEN|SECRET|CREDENTIALS/u.test(k))) });
   const exited = new Promise((r) => proc.once("exit", r));
   const killGroup = () => {
     try {

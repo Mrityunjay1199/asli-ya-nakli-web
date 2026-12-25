@@ -77,11 +77,11 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Owner: the link text (en and hi), the `link_labels` label and the how-to-work line added to the wording review list.
   - Covers: Req 6.5.
 
-- [x] 11. Live model check (D-010: OpenRouter only, no Otari key; keys stay in `secrets/.env`)
+- [ ] 11. Live model check (D-010: no Otari key; OpenRouter, and Vertex Gemini per D-017; keys stay in `secrets/.env`)
   - Files: `docs/research/live-check.md` (results only, no key, no personal data).
   - Run `check_site.mjs http://localhost:8080/ --local-site --scripted-only` (no Otari key, D-010). Then run each sample query in a browser on an OpenRouter free model, chosen in ⚙ AI model settings with the key from `~/Personal/hackathons/secrets/.env` (never printed or committed). If no agent-driven browser is available, give the owner one query at a time to type, with the localhost key-cookie warning from the skill.
   - Also run one job-offer message (not a sample query): the consent card names Nijama and its request text equals `check_message`'s `partnerText`; decline gives an answer without the partner; one `save_case` request and one `delete_case` request reaching its dialog; the reply never presents a partner "no signs" answer as a verdict on the visitor's message; a second consent card for TNJobs Pay, if shown, is noted.
-  - Models: two OpenRouter free models chosen in settings. Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
+  - Models: two models chosen in settings (OpenRouter free models, or Vertex Gemini as the second per D-017/K-062). Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
   - Covers: Req 6.5 (live), 6.7.
 
 - [x] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step, D-014)**

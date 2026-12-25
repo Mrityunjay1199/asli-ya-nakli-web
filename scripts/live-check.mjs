@@ -16,7 +16,11 @@ if (args.includes("--help") || !opt("--model")) {
   process.exit(args.includes("--help") ? 0 : 2);
 }
 const key = process.env.LLM_API_KEY || process.env.OPENROUTER_API_KEY;
-const router = opt("--router", "https://openrouter.ai/api/v1");
+const router = /** @type {string} */ (opt("--router", "https://openrouter.ai/api/v1"));
+if (!router.startsWith("https://")) {
+  console.error("--router must be an https URL.");
+  process.exit(2);
+}
 if (!key) {
   console.error("LLM_API_KEY (or OPENROUTER_API_KEY) is not set.");
   process.exit(2);

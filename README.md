@@ -106,7 +106,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 - GitHub Pages cannot set response headers, so `runtime/sandbox-worker.js` is served without the Content-Security-Policy the challenge skill recommends.
 - The LLM provider must allow CORS. The network file, including its instructions, is public.
 - The runtime's own chat and settings are in English; the assistant replies in English, Hindi or Hinglish.
-- The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models and on Gemini 3.5 Flash-Lite through Vertex AI (`docs/research/live-check.md`). Models pass on the site's verdicts, sources, deadlines and drafts, but sometimes add their own judgement ("scam", "fake") or generic advice (D-013).
+- The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models and on Gemini 3.5 Flash-Lite through Vertex AI (`docs/research/live-check.md`). Models pass on the site's verdicts, sources, dates and drafts, but sometimes add their own judgement ("scam", "fake"), reword a rule's conditions or add generic advice (D-013 for the free models).
 - Bank holidays are not known to the site; working days are counted Monday to Saturday, so a deadline is never shown later than the branch's own.
 
 ## Licence
