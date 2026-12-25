@@ -86,8 +86,12 @@ test("the privacy line (Req 8.5) is on the page in English and Hindi", () => {
   assert.match(STRINGS.privacy.en, /assistant/u);
   assert.match(STRINGS.privacy.en, /case list, a case's details when you ask about it, your last check/u);
   assert.match(STRINGS.privacy.en, /AI provider you chose/u);
-  assert.match(STRINGS.privacy.hi, /AI कंपनी/u);
+  assert.match(STRINGS.privacy.hi, /AI प्रोवाइडर/u);
   assert.match(STRINGS.privacy.hi, /पिछली जाँच/u);
+});
+test("Hindi says \"AI प्रोवाइडर\" for the provider everywhere, never \"AI कंपनी\" (D-022)", () => {
+  for (const key of ["privacy", "assistant_note", "assistant_needs_key", "assistant_setup"]) assert.match(STRINGS[key].hi, /AI प्रोवाइडर/u, key);
+  for (const [key, v] of Object.entries(STRINGS)) assert.doesNotMatch(v.hi, /AI कंपनी/u, key);
 });
 
 test("t() fills slots and refuses unknown keys; dateText gives weekday and dd/mm/yyyy", () => {

@@ -12,7 +12,7 @@ export const STRINGS = {
   lang_toggle: { en: "हिंदी", hi: "English" },
   privacy: {
     en: "Checks on this page run in your browser. If you chat with the assistant, your messages and the page data it reads (your case list, a case's details when you ask about it, your last check) go to the AI provider you chose, on your own key.",
-    hi: "इस पेज की जाँच आपके ब्राउज़र में ही होती है। अगर आप असिस्टेंट से बात करते हैं, तो आपके संदेश और पेज का वह डेटा जो असिस्टेंट पढ़ता है (आपके केस की सूची, पूछने पर किसी केस का ब्योरा, आपकी पिछली जाँच) आपकी चुनी हुई AI कंपनी को, आपकी अपनी key से, जाते हैं।",
+    hi: "इस पेज की जाँच आपके ब्राउज़र में ही होती है। अगर आप असिस्टेंट से बात करते हैं, तो आपके संदेश और पेज का वह डेटा जो असिस्टेंट पढ़ता है (आपके केस की सूची, पूछने पर किसी केस का ब्योरा, आपकी पिछली जाँच) आपके चुने हुए AI प्रोवाइडर को, आपकी अपनी key से, जाते हैं।",
   },
   check_heading: { en: "Check a message", hi: "संदेश जाँचें" },
   text_label: { en: "Message text, or what the caller said", hi: "संदेश का टेक्स्ट, या कॉल करने वाले ने क्या कहा" },
@@ -98,13 +98,13 @@ export const STRINGS = {
   },
   assistant_note: {
     en: "Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat's buttons, settings and status messages are in English.",
-    hi: "आपके संदेश और पेज का जो डेटा यह पढ़ता है, वह नीचे की सेटिंग में चुनी गई AI कंपनी को, आपकी अपनी key से, जाता है। कुछ भी हटाने से पहले यह आपसे पूछता है। चैट के बटन, सेटिंग और स्थिति संदेश अंग्रेज़ी में हैं।",
+    hi: "आपके संदेश और पेज का जो डेटा यह पढ़ता है, वह नीचे की सेटिंग में चुने गए AI प्रोवाइडर को, आपकी अपनी key से, जाता है। कुछ भी हटाने से पहले यह आपसे पूछता है। चैट के बटन, सेटिंग और स्थिति संदेश अंग्रेज़ी में हैं।",
   },
   assistant_connecting: {
     en: "Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.",
     hi: "असिस्टेंट जुड़ रहा है… अगर यह संदेश बना रहे, तो असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।",
   },
-  assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपकी AI कंपनी की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
+  assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपके AI प्रोवाइडर की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
   assistant_connected: { en: "Assistant connected to this page.", hi: "असिस्टेंट इस पेज से जुड़ गया है।" },
   assistant_failed: { en: "The assistant could not load. You can still use the page directly.", hi: "असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।" },
   assistant_greeting: {
