@@ -1,7 +1,7 @@
 // @ts-check
 // One-click examples for the check form (peer-ready R1). Pure data, no DOM.
 // Every example is invented: no phone number, no run of 10 digits, links end in ".example",
-// headers use the invented form of the sample queries (K-073). Labels live in i18n.js as
+// headers use the invented form of the sample queries, no real bank is named (K-073). Labels live in i18n.js as
 // `example_<id>`; the message text stays in its own language. tests/page/examples.test.mjs
 // pins each example's verdict and Signs against the Rule pack.
 /** @typedef {{id: string, text: string, channel?: "call" | "sms" | "whatsapp", header?: string, numberKind?: "ten_digit"}} Example */
@@ -14,7 +14,7 @@ export const EXAMPLES = Object.freeze([
   },
   {
     id: "kyc_sms",
-    text: "Dear customer, your KYC is pending and your SBI account will be blocked today. Update now at http://sbi-kyc.example",
+    text: "Dear customer, your KYC is pending and your bank account will be blocked today. Update now at http://bank-kyc.example",
     channel: "sms",
     header: "XY-BNKALR-P",
   },
@@ -31,7 +31,7 @@ export const EXAMPLES = Object.freeze([
   },
   {
     id: "delivery_otp",
-    text: "Your parcel is out for delivery today. Share the delivery OTP with the delivery agent only when you receive the parcel.",
+    text: "Your parcel is out for delivery today. Keep your delivery OTP ready and give it only to the agent at your door.",
     channel: "sms",
   },
 ]);

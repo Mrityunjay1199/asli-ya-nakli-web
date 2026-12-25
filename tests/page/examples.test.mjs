@@ -43,11 +43,12 @@ test("the no-signs example shows its note that this is not proof", () => {
   const r = /** @type {any} */ (checkMessage(input(EXAMPLES[4]), rules));
   assert.deepEqual(r.note, rules.notes.noSigns);
 });
-test("examples are invented: no number field, no 10-digit run, links end in .example, invented header", () => {
+test("examples are invented: no number field, no 10-digit run, links end in .example, no real bank, invented header", () => {
   for (const e of EXAMPLES) {
     assert.ok(!("number" in e), e.id);
     assert.doesNotMatch(e.text.replace(/[\s-]/gu, ""), /\d{10}/u, e.id);
-    for (const [link] of e.text.matchAll(/(?:https?:\/\/|www\.)\S+/giu)) assert.match(link, /\.example(?:\/\S*)?$/u, e.id);
+    for (const [link] of e.text.matchAll(/(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?/giu)) assert.match(link, /\.example(?:\/\S*)?$/u, `${e.id}: ${link}`);
+    assert.doesNotMatch(e.text, /\b(sbi|hdfc|icici|axis|kotak|paytm|phonepe)\b/iu, e.id);
     if (e.header) assert.match(e.header, /^XY-[A-Z]+-[PSTG]$/u, e.id);
   }
 });
