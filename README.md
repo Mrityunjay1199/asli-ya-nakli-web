@@ -44,10 +44,10 @@ The type check uses TypeScript, which is not a project dependency: `TSC=<path to
 GitHub Pages, published by `.github/workflows/pages.yml` from `site/` after `npm test` passes:
 
 1. Make the repo public.
-2. In the repo's Settings → Pages, set Source to "GitHub Actions". Until then each push to `main` fails at the "configure-pages" step.
+2. In the repo's Settings → Pages, set Source to "GitHub Actions". In a new fork, until then each push to `main` fails at the "configure-pages" step.
 3. Push to `main` (or run the workflow by hand).
 
-The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `site/.well-known/` is published (`site/.nojekyll` is there for other ways of publishing). Other agent sites must be able to read the manifest and the network, which needs `Access-Control-Allow-Origin: *`. GitHub Pages sends it on every file (checked with `curl -sI` on 25 Dec 2026); re-check with `curl -sI <url>/agent-manifest.json` after a change of host.
+The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `site/.well-known/` is published (`site/.nojekyll` is there for other ways of publishing). Other agent sites must be able to read the manifest and the network, which needs `Access-Control-Allow-Origin: *`. GitHub Pages sends it on every file; `node scripts/headers-check.mjs [site URL]` checks every published file for status 200 and that header.
 
 ## How it is built
 

@@ -84,12 +84,12 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Models: two OpenRouter free models chosen in settings. Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
   - Covers: Req 6.5 (live), 6.7.
 
-- [x] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step; approve the remaining wording list, Req 8.4)**
+- [x] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step, D-014)**
   - Files: `.github/workflows/pages.yml` + `site/.nojekyll` (GitHub Pages, D-011), `README.md` (setup, test, hosting, network URL, the skill's limits list, the partner-text limit, the Rule pack as a reusable component).
   - Checks: curl shows `Access-Control-Allow-Origin: *` on every public file and both `.well-known` files; README states the sandbox-worker CSP limit (GitHub Pages cannot set headers); `node CR/conformance/check_site.mjs <url>` ends `Result: PASS`; secret scan of `site/` clean; no third-party script tags; each README claim has a test, listed in the commit body; README lists the skill's limits, including that `save_case` and `show_check_on_page` (writes) run without a dialog.
-  - Covers: Req 7.1–7.5, 8.4, 9.1, 9.3.
+  - Covers: Req 7.1–7.5, 9.1, 9.3 (8.4 moved to Task 13, D-014).
 
-- [ ] 13. Listing and submission **(owner: make the repo public (D-004), PR wording, Devpost text, video narration, final Devpost rule check)**
+- [ ] 13. Listing and submission **(owner, D-016: approve the wording list (Req 8.4, D-014), PR wording, Devpost text, video narration, final Devpost rule check)**
   - Files: PR to `cognizant-ai-labs/agentic-web` adding a row to `docs/agentic_websites.md`; `docs/submission.md` (Devpost description draft, screenshot list, video script under 2 minutes).
   - Checks: re-run `check_partner.mjs` for Nijama (remove the partner if it fails, as in design); conformance PASS on the final URL; the owner's confirmed Devpost rule list added to `docs/research/challenge-rules.md`; `gh repo view --json visibility` shows PUBLIC and `LICENSE` is MIT; a STATUS line asks any later session to curl the site daily until 18 Jan 2027 17:00 PT (Req 7.2).
   - Covers: Req 7.6, 9.1, 9.2.

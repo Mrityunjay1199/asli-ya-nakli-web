@@ -107,7 +107,7 @@ Facts used by the site: `docs/research/official-facts.md`. A fact that is not in
 1. THE page SHALL be English first, with a Hindi toggle that switches every string in `js/i18n.js` and the Rule pack text shown on the page (the runtime's own chat and settings text stays English).
 2. THE page SHALL use body text of at least 16px, tap targets of at least 44×44 CSS px, and text contrast of at least 4.5:1.
 3. WHEN the viewport is 360 CSS px wide, THE page SHALL show every control without horizontal scrolling.
-4. WHEN hosting starts, THE owner SHALL have approved the Hindi and English Site text and the network instructions.
+4. BEFORE submission (D-014 moved this from "when hosting starts"), THE owner SHALL have approved the Hindi and English Site text and the network instructions.
 5. THE page SHALL say that, when the visitor chats with the assistant, their messages and the page data the assistant reads (case list, a case's details when asked, last check) go to the LLM provider they chose.
 
 ## Requirement 9: Submission

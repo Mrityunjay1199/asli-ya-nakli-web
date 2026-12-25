@@ -27,4 +27,7 @@ fi
 run npm test
 run node "$TSC" -p jsconfig.json
 run "$ROOT/scripts/build.sh" --check
-run node "$CR/conformance/check_site.mjs" "$URL" --local-site --scripted-only
+case "$URL" in
+  http://localhost*|http://127.0.0.1*) run node "$CR/conformance/check_site.mjs" "$URL" --local-site --scripted-only ;;
+  *) run node "$ROOT/scripts/headers-check.mjs" "$URL"; run node "$CR/conformance/check_site.mjs" "$URL" --scripted-only ;;
+esac

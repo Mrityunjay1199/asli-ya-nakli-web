@@ -1,7 +1,7 @@
 # Status
 
-**Active spec:** `scam-check-site`. Tasks 0–10 and 12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026), each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** finish Task 11 when OpenRouter's daily free-model limit resets: run every request on two free models with the current instructions, plus one job-offer run with `--allow-partner` (to-do list and command in `docs/research/live-check.md`), then check the box. Until 18 Jan 2027 17:00 PT, curl the site daily (Req 7.2).
+**Active spec:** `scam-check-site`. Tasks 0–10 and 12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
+**Next step:** finish Task 11 when OpenRouter's daily free-model limit resets: run every request on two free models with the current instructions, plus one job-offer run with `--allow-partner` (to-do list and command in `docs/research/live-check.md`), then check the box. Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
@@ -12,7 +12,7 @@
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
 - D-012 keep Nijama with the new partner text; D-013 Req 6.7 gap accepted as a README limit; D-014 repo public and Pages on now, wording review after; D-015 keep the key; D-016 owner does the Devpost items.
 
-## Wording review list (owner approves before hosting, Req 8.4)
+## Wording review list (owner reviews after hosting, D-014; changes are pushed; approval before submission, Req 8.4)
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:
   - `rbiLiability[rbi_2027].oneTimeRelief.conditions`: "45 calendar days" / "45 कैलेंडर दिनों में" (K-044).
   - New reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"

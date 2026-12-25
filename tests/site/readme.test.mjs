@@ -17,6 +17,8 @@ test("the Pages workflow runs npm test, then publishes site/; .nojekyll is there
   assert.match(wf, /actions\/upload-pages-artifact@v3\n/u, "v3 keeps .well-known (dotfiles)");
   assert.ok(wf.indexOf("needs: build") > wf.indexOf("npm test"), "deploy runs only after the tests");
   assert.match(readme, /Settings → Pages, set Source to "GitHub Actions"/u);
+  assert.ok(readme.includes("`node scripts/headers-check.mjs [site URL]` checks every published file"));
+  assert.ok((await stat(root("scripts/headers-check.mjs"))).isFile());
   assert.ok((await stat(root("site/.nojekyll"))).isFile());
 });
 
