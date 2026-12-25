@@ -53,15 +53,14 @@ export function normalise(text) {
       continue;
     }
     for (let ch of raw.normalize("NFD")) {
-      if (ZERO_WIDTH.test(ch) || ch === NUKTA) continue;
+      if (ch === NUKTA) continue;
       if (CURLY.test(ch)) ch = "'";
       else if (ch === CHANDRABINDU) ch = ANUSVARA;
       const d = DEV_DIGITS.indexOf(ch);
       if (d !== -1) ch = String(d);
-      for (const c of ch.toLowerCase()) {
-        out.push(c);
-        map.push(at);
-      }
+      const lower = ch.toLowerCase();
+      out.push(lower);
+      for (let u = 0; u < lower.length; u++) map.push(at);
       lastWasSpace = false;
     }
   }
@@ -82,13 +81,14 @@ export function normPattern(pattern) {
  * removed. Tokens left empty are dropped. Offsets are within `text`, plus `base`.
  * @param {string} text
  * @param {number} [base]
+ * @param {number} [limit] stop after this many tokens
  * @returns {Token[]}
  */
-export function tokens(text, base = 0) {
+export function tokens(text, base = 0, limit = Infinity) {
   /** @type {Token[]} */
   const out = [];
   const re = /\S+/gu;
-  for (let m = re.exec(text); m; m = re.exec(text)) {
+  for (let m = re.exec(text); m && out.length < limit; m = re.exec(text)) {
     let s = m.index;
     let e = m.index + m[0].length;
     while (s < e && !isWordChar(text[s])) s++;

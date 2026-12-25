@@ -25,8 +25,6 @@ import { clauses, isWordChar, normPattern, tokens } from "./text.js";
 
 const GAP = "…";
 const MAX_GAP = 4;
-/** Characters scanned after a part to find the next one: 4 gap words plus the next part. */
-const GAP_WINDOW = 400;
 
 /** @type {Map<string, string[]>} */
 const PARTS = new Map();
@@ -75,7 +73,7 @@ function matchParts(text, pos, ps, inGap, wholeEnd) {
     return end;
   }
   if (isWordChar(text[end])) return -1;
-  const after = tokens(text.slice(end, end + GAP_WINDOW), end);
+  const after = tokens(text.slice(end), end, MAX_GAP + 1);
   for (let skip = 0; skip <= MAX_GAP && skip < after.length; skip++) {
     if (after.slice(0, skip).some((t) => inGap.has(t.w))) break;
     const next = after[skip].start;
@@ -180,14 +178,16 @@ export function isNegated(text, start, end, neg, toks = tokens(text)) {
 export function hasCode(text, rules) {
   const short = new Set(rules.sender.shortCodes.map((c) => c.value));
   const codeWords = new Set(rules.codeWords.map(normPattern));
-  const re = /[0-9\u0966-\u096F]+/gu;
+  const re = /[0-9]+/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const run = m[0];
     if (run.length < 4 || run.length > 8 || short.has(run)) continue;
     const pre = text.slice(0, m.index);
     const post = text.slice(m.index + run.length);
-    if (/[/:\-.]$/u.test(pre) || /^[/:-]/u.test(post) || /^\.[0-9\u0966-\u096F]/u.test(post)) continue;
-    if (/[0-9\u0966-\u096F] $/u.test(pre) || /^ [0-9\u0966-\u096F]/u.test(post)) continue;
+    if (/[/:\-.]$/u.test(pre) || /^[/:-]/u.test(post) || /^\.[0-9]/u.test(post)) continue;
+    const before = /([0-9]+) $/u.exec(pre);
+    const after = /^ ([0-9]+)/u.exec(post);
+    if ((before && before[1].length + run.length === 10) || (after && after[1].length + run.length === 10)) continue;
     if (/(^|[^\p{L}\p{M}\p{N}])(rs\.?|inr|रु\.?)\s?$/u.test(pre) || /₹\s?$/u.test(pre)) continue;
     if (/^\s?(rupees|rupaye|rs|रुपये|रुपए|रु)(?![\p{L}\p{M}\p{N}])/u.test(post)) continue;
     const near = [...tokens(pre).slice(-2), ...tokens(post).slice(0, 3)].map((t) => t.w);

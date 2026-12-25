@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "strict": true,
+    "module": "nodenext",
+    "target": "es2022",
+    "noEmit": true
+  },
+  "include": ["site/js/**/*.js"],
+  "exclude": ["site/runtime"]
+}

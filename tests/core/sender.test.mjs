@@ -139,3 +139,14 @@ test("number edge cases", () => {
   const h16 = /** @type {any} */ (parseHeader("AD-SBIBNK-P     "));
   assert.deepEqual([h16.reason, h16.field], ["header_too_long", "header"]);
 });
+
+test("more sender boundaries", () => {
+  assert.equal(kindOf("0123456789"), "other_number");
+  const ids = (/** @type {any} */ input) => /** @type {any} */ (checkSender(input, rules)).signs.map((/** @type {{id: string}} */ s) => s.id);
+  assert.deepEqual(ids({ number: "1401234567", channel: "call", claims: ["bfsi"] }), []);
+  assert.deepEqual(ids({ number: "+92 3001234567", channel: "call", claims: ["bfsi"] }), []);
+  assert.deepEqual(classifyNumber("", rules), { ok: false, reason: "field_missing", field: "number" });
+  assert.equal(/** @type {any} */ (parseHeader("vm-hdfcbk-t")).prefix, "VM");
+  assert.equal(/** @type {any} */ (checkSender({ number: "9876501234" }, rules)).number, "9876501234");
+  assert.deepEqual(parseHeader(/** @type {any} */ (5)), { ok: false, reason: "header_invalid", field: "header" });
+});

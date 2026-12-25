@@ -113,7 +113,8 @@ function numberMeaning(kind, national, rules) {
  * @returns {{ok: true, prefix: string, sender: string, suffix: string | null} | Refusal}
  */
 export function parseHeader(raw) {
-  if (typeof raw !== "string" || raw.trim() === "") return refuse("field_missing", "header");
+  if (typeof raw !== "string") return refuse("header_invalid", "header");
+  if (raw.trim() === "") return refuse("field_missing", "header");
   if (raw.length > HEADER_MAX) return refuse("header_too_long", "header");
   const m = /^([A-Za-z]{2})-([A-Za-z0-9]{6})(?:-([PSTGpstg]))?$/u.exec(raw.trim());
   if (!m) return refuse("header_invalid", "header");
@@ -122,27 +123,28 @@ export function parseHeader(raw) {
 
 /**
  * Check one sender: a number, an SMS header, or a described number kind.
- * @param {{number?: string, header?: string, numberKind?: string, channel?: string, claims?: string[], alert?: boolean}} input
+ * @param {{number?: string | null, header?: string | null, numberKind?: string | null, channel?: string | null, claims?: unknown, alert?: boolean}} input
  * @param {any} rules
  * @returns {SenderResult | Refusal}
  */
 export function checkSender(input, rules) {
   if (input === null || typeof input !== "object") return refuse("sender_missing", "number");
-  input = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== null && v !== undefined && v !== ""));
-  const given = ["number", "header", "numberKind"].filter((k) => input[/** @type {"number"} */ (k)] !== undefined);
+  /** @type {{number?: string, header?: string, numberKind?: string, channel?: string, claims?: unknown, alert?: boolean}} */
+  const inp = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== null && v !== undefined && v !== ""));
+  const given = ["number", "header", "numberKind"].filter((k) => inp[/** @type {"number"} */ (k)] !== undefined);
   if (given.length === 0) return refuse("sender_missing", "number");
   if (given.length > 1) return refuse("sender_one_only", given[1]);
-  if (input.channel !== undefined && !CHANNELS.has(input.channel)) return refuse("value_invalid", "channel");
-  const claims = Array.isArray(input.claims) ? input.claims : [];
+  if (inp.channel !== undefined && !CHANNELS.has(inp.channel)) return refuse("value_invalid", "channel");
+  const claims = Array.isArray(inp.claims) ? inp.claims : [];
   /** @type {SenderSign[]} */
   const signs = [];
   const base = { ok: /** @type {true} */ (true), cannotTellOwner: rules.sender.cannotTellOwner };
 
-  if (input.header !== undefined) {
-    const h = parseHeader(input.header);
+  if (inp.header !== undefined) {
+    const h = parseHeader(inp.header);
     if (!h.ok) return h;
     const sfx = rules.sender.headerSuffixes;
-    if (h.suffix === "P" && input.alert) signs.push(senderSign(rules, "alert_on_promo_header"));
+    if (h.suffix === "P" && inp.alert) signs.push(senderSign(rules, "alert_on_promo_header"));
     return {
       ...base,
       kind: "header",
@@ -158,19 +160,19 @@ export function checkSender(input, rules) {
   let kind;
   /** @type {string} */
   let national = "";
-  if (input.numberKind !== undefined) {
-    if (!KINDS.has(input.numberKind)) return refuse("value_invalid", "numberKind");
-    kind = input.numberKind;
+  if (inp.numberKind !== undefined) {
+    if (!KINDS.has(inp.numberKind)) return refuse("value_invalid", "numberKind");
+    kind = inp.numberKind;
   } else {
-    const c = classifyNumber(/** @type {string} */ (input.number), rules);
+    const c = classifyNumber(/** @type {string} */ (inp.number), rules);
     if (!c.ok) return c;
     kind = c.kind;
     national = c.national;
   }
-  if (input.channel === "call" && claims.includes("bfsi") && kind === "ten_digit") signs.push(senderSign(rules, "bfsi_not_1600"));
+  if (inp.channel === "call" && claims.includes("bfsi") && kind === "ten_digit") signs.push(senderSign(rules, "bfsi_not_1600"));
   const { meaning, source } = numberMeaning(kind, national, rules);
   /** @type {SenderResult} */
   const result = { ...base, kind, meaning, source, signs };
-  if (input.number !== undefined) result.number = input.number;
+  if (inp.number !== undefined) result.number = inp.number;
   return result;
 }

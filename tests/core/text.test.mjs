@@ -155,9 +155,8 @@ test("boundaries of each K-028 rule (each case fails if its rule is removed)", (
   assert.ok(hits("otp bata do jaldi nahi", "otp bata"), "after-window stops at word 2");
   assert.equal(hits("बलोन मिलेगा", "लोन मिलेगा"), false, "Devanagari start anchor");
   assert.ok(hits("OTP bata do\nmat", "otp bata"), "newline ends the clause");
-  assert.equal(hits("tell me; the otp", "tell me the otp"), false, "; ends a clause");
-  assert.equal(hits("tell me! the otp", "tell me the otp"), false, "! ends a clause");
-  assert.equal(hits("tell me? the otp", "tell me the otp"), false, "? ends a clause");
+  for (const end of [";", "!", "?", "।"]) assert.ok(hits(`OTP bata do${end} mat`, "otp bata"), `${end} ends a clause`);
+  assert.ok(hits("(never share otp", "share otp") === false, "leading punctuation is trimmed from tokens");
   assert.equal(hits("your electricityx will be disconnected", "your electricity … will be disconnected"), false, "part before … ends at a word end");
   assert.ok(hits("share\u00A0the otp", "share the otp"), "no-break space folds to a space");
   assert.ok(hits("ce\u0301 share the otp", "share the otp") && hits("café", "café") && hits("cafe\u0301", "café"), "precomposed and decomposed forms match");
@@ -194,4 +193,50 @@ test("quotes are cut from the raw text, through removed and folded characters", 
 test("non-string input normalises to empty text", () => {
   assert.equal(normalise(null).norm, "");
   assert.equal(normalise(5).norm, "");
+});
+
+test("code boundaries: length, separators, currency, code-word window", () => {
+  const code = (/** @type {string} */ t) => hasCode(normalise(t).norm, rules);
+  assert.equal(code("otp 123"), false);
+  assert.ok(code("otp 1234"));
+  assert.ok(code("otp 12345678"));
+  assert.equal(code("otp 123456789"), false);
+  assert.equal(code("otp 2026-12-25"), false);
+  assert.equal(code("inr 4999 otp"), false);
+  for (const t of ["otp 4999 rupees", "otp 4999 rs", "otp 4999 रुपये", "otp 4999 रु"]) assert.equal(code(t), false, t);
+  assert.ok(code("otp a 4521"), "2 words before");
+  assert.equal(code("otp a b 4521"), false, "not 3 words before");
+  assert.ok(code("4521 a b otp"), "3 words after");
+  assert.equal(code("4521 a b c otp"), false, "not 4 words after");
+  assert.ok(code("otp 482913 10 min"), "a following short number is not half of a phone number");
+});
+
+test("pairs: 10-word window and order", () => {
+  assert.equal(hits("otp bata a b c d e f g h kabhi nahi", "otp bata"), false);
+  assert.ok(hits("otp bata a b c d e f g h i kabhi nahi", "otp bata"));
+  assert.ok(hits("otp bata do x y nahi milega kabhi", "otp bata"));
+});
+
+test("a match runs to the end of the word, and quotes count words after it", () => {
+  assert.equal(findAll(normalise("otp batao jaldi"), ["otp bata"], rules)[0].end, 9);
+  const n = normalise("share the otp - - - - - a b c d e");
+  const [m] = findAll(n, ["share the otp"], rules);
+  assert.equal(quote(n, m.start, m.end), "share the otp - - - - - a b c d");
+});
+
+test("emoji and other astral characters keep the offset map aligned", () => {
+  for (const text of ["🙏🙏🙏 Sir please share the OTP", "😀😀😀😀😀😀 a b c d e f g h otp bata do x y z", "share the OTP 🙏"]) {
+    const n = normalise(text);
+    assert.equal(n.norm.length, n.map.length, text);
+    const [m] = findAll(n, ["share the otp", "otp bata"], rules);
+    const q = quote(n, m.start, m.end);
+    assert.ok(text.includes(q), q);
+  }
+  const n = normalise("😀😀😀😀😀😀 a b c d e f g h otp bata do x y z");
+  const [m] = findAll(n, ["otp bata"], rules);
+  assert.equal(quote(n, m.start, m.end), "e f g h otp bata do x y z");
+});
+
+test("a long word inside a … gap still matches", () => {
+  assert.ok(hits(`your electricity ${"x".repeat(400)} will be disconnected`, "your electricity … will be disconnected"));
 });
