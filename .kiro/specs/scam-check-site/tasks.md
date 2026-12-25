@@ -59,7 +59,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Owner: page wording (en and hi) added to the wording review list.
   - Covers: Req 1.3, 1.6, 1.7, 2.3, 3.7, 3.9, 4.3, 5.3, 5.5, 8.1–8.3, 8.5.
 
-- [ ] 8. Runtime copy and scripts
+- [x] 8. Runtime copy and scripts
   - Files: `site/runtime/` (copied unchanged from `SK/runtime`), `docs/SOURCES.md` (CR commit, copy date), `scripts/build.sh`, `scripts/serve.sh`, `scripts/check.sh`.
   - Checks: `diff -r SK/runtime site/runtime` empty; each script runs with `--help` or a dry run; `npm test` still passes.
   - Covers: Req 6.1 (runtime present).
