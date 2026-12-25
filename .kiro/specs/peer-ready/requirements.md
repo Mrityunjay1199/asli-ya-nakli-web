@@ -2,7 +2,7 @@
 
 Follow-up to `scam-check-site` and `ui-redesign`. Start only after `ui-redesign` Task 6 is pushed (same files: `index.html`, `i18n.js`, `main.js`, `docs/STATUS.md`, `docs/DECISIONS.md`).
 
-**Owner decision (chat, 25 Dec 2026):** add what the competition review found missing: (1) one-click examples so a judge sees a verdict in seconds without a key; (2) shared reads so other agent sites can call this site's checker ("callable by peers"); (3) discoverability (README snippet, listing row). The owner also named Owed as a partner: **not added**, see Out of scope. Task 0 records the request as D-021 and the choices below as K-rows.
+**Owner decision (chat, 25 Dec 2026):** add what the competition review found missing: (1) one-click examples so a judge sees a verdict in seconds without a key; (2) shared reads so other agent sites can call this site's checker ("callable by peers"); (3) discoverability (README snippet, listing row); (4) `save_case` asks the visitor first; (5) a second agent that owns the case actions. Decision D is answered: the three reads are shared with every site (`"*"`). The owner also named Owed as a partner: **not added**; and a page Content-Security-Policy `<meta>` tag was considered and **not added** (the spec does not ask for it, and a wrong policy can break the chat). See Out of scope. Task 0 records the request as D-021 and the choices below as K-rows.
 
 ## Glossary
 - **Example**: a built-in sample message the visitor runs with one click.
@@ -32,10 +32,25 @@ Follow-up to `scam-check-site` and `ui-redesign`. Start only after `ui-redesign`
 2. `docs/submission.md` SHALL say in its listing row and description that the site is callable by other sites and name the three reads.
 3. EVERY new or changed published string SHALL be on the wording list in `docs/STATUS.md` for the owner's review (scam-check-site Req 8.4). Nothing SHALL be submitted or listed before the owner approves it.
 
+## R4. `save_case` asks first
+1. THE action `save_case` SHALL be marked `irreversible`, so the runtime opens the site's own dialog before it runs. (A saved case can be deleted, but marking it `irreversible` is the only way the challenge runtime asks; when unsure the skill says to choose `irreversible`.)
+2. THE dialog SHALL show the case title, date, what happened and the number of reference numbers, with buttons named after what they do, and the sentence "Saved in this browser only. You can delete it later." (it SHALL NOT reuse the delete dialog's "cannot be undone"). WHEN the site would refuse the call (invalid input, storage blocked), no dialog opens and the model gets the site's reason, as `delete_case` does.
+3. THE page's own "Save the case" button SHALL NOT change: it is the visitor's own action and needs no extra dialog.
+4. THE README limit SHALL begin, after the list marker, "The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow;" (rest of the sentence unchanged), and `tests/site/readme.test.mjs` SHALL pin that start. `save_case` is no longer in that sentence.
+5. `scripts/check.sh` SHALL show conformance P4 as PASS or INFO, never WARN or FAIL, after the change.
+
+## R5. A second agent owns the case actions
+1. THE network SHALL have two agents: the front agent `asli_guide` and `cases_agent`. `cases_agent` alone lists `website_save_case` and `website_delete_case`, plus the reads it needs (`website_get_case`, `website_get_desk_state`). `asli_guide` keeps the other tools, including `website_get_case` and `website_get_desk_state`, and delegates to `cases_agent` with a `request` text. `cases_agent` uses the shared `{grounding_rules}` and its instructions name only its own four tools.
+2. THE front agent SHALL ask the visitor for anything missing, then hand over once with every detail in one request, because `cases_agent` cannot see the chat. `cases_agent` SHALL say what is missing instead of guessing, and its answer goes to the front agent, not the visitor.
+3. WHEN another site calls this network, only the three shared reads are available and `cases_agent` gets no tool. THE "when another site calls you" paragraph (R2.6) SHALL therefore say to answer with the shared reads and not to hand over to `cases_agent`, and SHALL NOT say the specialists "work only on this site's own page". A test asserts both.
+4. THE added time per case action SHALL be measured as the mean seconds of 3 runs, whole turn, same model, one save and one delete, first on the single-agent network (dialogs approved by the script) and then on the two-agent network, and recorded in `docs/research/live-check.md`. IF a case action takes more than twice as long as before, THEN the split is dropped: only `scripts/live-check.mjs`, `docs/research/live-check.md` and `docs/STATUS.md` are committed, and the numbers go to Needs owner. WHEN no model key is available for the measurement, THEN the split is not made and that is recorded in Needs owner.
+5. EVERY `website_*` tool in `actions.agentTools` SHALL be listed by exactly the agents that need it, no tool by both agents except the two reads of R5.1, and `scripts/build.sh --check` SHALL show no new warning.
+
 ## Out of scope
 - **Owed as a second partner.** `check_partner.mjs` says it is callable, but it answers only from two made-up demo banks, so for a real visitor who lost money it would return a fictional answer. The owner may reverse this; it would be its own task.
+- A page Content-Security-Policy `<meta>` tag (not in the challenge spec; risk of blocking an LLM router or Nijama; to be reconsidered only with a test of the chat on each provider).
 - Shared writes. New Rule pack content. Opening the listing pull request (the owner's, scam-check-site Task 13).
 
 ## Needs owner
-- **D:** share the three reads with every site (`"*"`)? Recommended yes: they return only public rule text applied to the message the caller already holds, and `"*"` is the only way a visitor who started on a site we do not list can reach them. The other five actions stay unshared either way. Alternative: exact caller origins, which today would be none.
+- **D (answered, owner chat 25 Dec 2026): yes, share the three reads with every site (`"*"`).** They return only public rule text applied to the message the caller already holds; the other five actions stay unshared.
 - Wording review of the example texts, both languages, and the new sentence in R1.6.
