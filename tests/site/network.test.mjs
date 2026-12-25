@@ -216,3 +216,7 @@ test("a scripted delete goes asli_guide → cases_agent → desk state → the d
   assert.equal(App.page.getCase({ id: saved.id }).ok, false);
   assert.equal(result.text, "The case is deleted.");
 });
+test("asli_guide's instructions stay within the pre-peer-ready size (4,901 characters; K-080, K-081, K-083)", async () => {
+  const ins = (await load()).network.getAgentSpec("asli_guide").instructions;
+  assert.ok(ins.length <= 4901, String(ins.length));
+});
