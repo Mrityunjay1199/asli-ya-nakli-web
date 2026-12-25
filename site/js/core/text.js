@@ -24,6 +24,15 @@ export function isWordChar(ch) {
 }
 
 /**
+ * Does the text end with a word character (whole code point, so astral letters count)?
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function endsWithWordChar(text) {
+  return /[\p{L}\p{M}\p{N}]$/u.test(text);
+}
+
+/**
  * Normalise text for matching and keep a map from each normalised character back
  * to its index in the raw text, so quotes are cut from exactly what was typed.
  * Each raw code point is decomposed (NFD), so precomposed and decomposed forms match.
@@ -105,7 +114,7 @@ export function tokens(text, base = 0, limit = Infinity) {
  * @returns {string}
  */
 function nextWord(text, from) {
-  const t = tokens(text.slice(from, from + 40));
+  const t = tokens(text.slice(from), 0, 1);
   return t.length ? t[0].w : "";
 }
 
@@ -148,6 +157,7 @@ export function clauses(norm, continuers) {
  */
 export function quote(n, normStart, normEnd, around = 4) {
   const { original, map } = n;
+  if (!Number.isInteger(normStart) || !Number.isInteger(normEnd) || normStart < 0 || normStart >= normEnd || normEnd > map.length) return "";
   let s = map[normStart];
   const last = map[normEnd - 1];
   let e = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;

@@ -150,3 +150,15 @@ test("more sender boundaries", () => {
   assert.equal(/** @type {any} */ (checkSender({ number: "9876501234" }, rules)).number, "9876501234");
   assert.deepEqual(parseHeader(/** @type {any} */ (5)), { ok: false, reason: "header_invalid", field: "header" });
 });
+
+test("12-digit 91 rule and header details", () => {
+  assert.equal(kindOf("923001234567"), "other_number");
+  for (const sfx of ["P", "S", "T", "G"]) {
+    assert.deepEqual(/** @type {any} */ (checkSender({ header: `VM-HDFCBK-${sfx}` }, rules)).meaning, rules.sender.headerSuffixes[sfx]);
+  }
+  const low = /** @type {any} */ (checkSender({ header: "vm-hdfcbk-p", alert: true }, rules));
+  assert.deepEqual([low.header.prefix, low.header.sender, low.header.suffix], ["VM", "HDFCBK", "P"]);
+  assert.deepEqual(low.signs.map((/** @type {{id: string}} */ x) => x.id), ["alert_on_promo_header"]);
+  assert.equal(parseHeader("V1-HDFCBK-T").ok, false);
+  assert.equal(parseHeader("VM-123456-T").ok, true);
+});

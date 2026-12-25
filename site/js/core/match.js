@@ -1,7 +1,7 @@
 // @ts-check
 // Pattern matching over normalised text (design → Checker API → Text, K-028..K-035).
 // Pure: no DOM, no network, no clock.
-import { clauses, isWordChar, normPattern, tokens } from "./text.js";
+import { clauses, endsWithWordChar, isWordChar, normPattern, tokens } from "./text.js";
 
 /** @typedef {import("./text.js").Normalised} Normalised */
 /** @typedef {import("./text.js").Span} Span */
@@ -52,7 +52,7 @@ function parts(pattern) {
  */
 function startsAt(text, pos, part) {
   if (!text.startsWith(part, pos)) return false;
-  return !isWordChar(part[0]) || pos === 0 || !isWordChar(text[pos - 1]);
+  return !isWordChar(part[0]) || pos === 0 || !endsWithWordChar(text.slice(0, pos));
 }
 
 /**

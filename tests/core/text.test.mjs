@@ -240,3 +240,24 @@ test("emoji and other astral characters keep the offset map aligned", () => {
 test("a long word inside a … gap still matches", () => {
   assert.ok(hits(`your electricity ${"x".repeat(400)} will be disconnected`, "your electricity … will be disconnected"));
 });
+
+test("quote refuses spans outside the text instead of looping", () => {
+  assert.equal(quote(normalise("abc def"), 0, 0), "");
+  assert.equal(quote(normalise("abc def"), 5, 99), "");
+  assert.equal(quote(normalise(""), 0, 0), "");
+});
+
+test("more code exclusions and their limits", () => {
+  const code = (/** @type {string} */ t) => hasCode(normalise(t).norm, rules);
+  for (const t of ["otp 10.4521", "otp 10-4521", "otp 4521/12", "otp 4521:30", "otp ₹ 4999"]) assert.equal(code(t), false, t);
+  for (const t of ["otp 4521.x", "mrs 4521 otp", "otp 4521 rsvp"]) assert.ok(code(t), t);
+});
+
+test("continuers from the pack, long punctuation runs, punctuation-start patterns, astral anchors", () => {
+  const cont = pack.negations.continuers;
+  const cut = (/** @type {string} */ t) => clauses(normalise(t).norm, cont).length;
+  assert.equal(cut("Dear Customer, please update your KYC"), 1);
+  assert.equal(cut(`otp aaya hai, ${"-".repeat(45)} woh bata do`), 1);
+  assert.ok(hits("download not.apk", ".apk"));
+  assert.equal(findAll(normalise("x\u{1D400}otp bata"), ["otp bata"], rules).length, 0);
+});
