@@ -5,6 +5,7 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
+- UI redesign (owner said the UI looks childish, 25 Dec): options offered: 1) sober "official service" redesign (big paste box, verdict banner, sign cards, tabs, assistant side panel; same rules, text and accessibility) (recommended); 2) redesign like a site the owner names; 3) remove Nijama. A redesign is a new spec; start only on the owner's go.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
