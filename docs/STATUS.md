@@ -5,6 +5,7 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
+- Task 11 (cost, changes D-010): run the live check on Vertex Gemini `gemini-3.5-flash-lite` (asia-south1, project from `secrets/.env`) instead of waiting for the OpenRouter limit? About 45 model calls, expected under ₹10 (price not checked). Vertex answers browser CORS preflight from localhost (checked 25 Dec); no paid call made yet.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
