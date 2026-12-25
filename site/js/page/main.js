@@ -61,7 +61,11 @@ export class PageUi {
 
   /** Put every data-i18n string, the footer and the shown panels in the current language. */
   applyStrings() {
-    for (const node of this.doc.querySelectorAll("[data-i18n]")) node.textContent = t(node.getAttribute("data-i18n"), this.lang);
+    for (const node of this.doc.querySelectorAll("[data-i18n]")) {
+      node.textContent = t(node.getAttribute("data-i18n"), this.lang);
+      // The assistant's first chat message carries its own lang (Req 5.2); #lang-toggle's is set below.
+      if (node.getAttribute("lang") !== null) node.setAttribute("lang", this.lang);
+    }
     this.byId("page-root").setAttribute("lang", this.lang);
     this.byId("lang-toggle").setAttribute("lang", this.lang === "en" ? "hi" : "en");
     const [y, m, d] = this.rules.checked.split("-");

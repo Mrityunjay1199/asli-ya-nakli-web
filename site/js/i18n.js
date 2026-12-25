@@ -107,6 +107,14 @@ export const STRINGS = {
   assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपकी AI कंपनी की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
   assistant_connected: { en: "Assistant connected to this page.", hi: "असिस्टेंट इस पेज से जुड़ गया है।" },
   assistant_failed: { en: "The assistant could not load. You can still use the page directly.", hi: "असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।" },
+  assistant_greeting: {
+    en: "Tell me about the call, SMS or WhatsApp message, in English, Hindi or Hinglish. I can check it against official rules, give the reporting steps with deadlines, write the complaint text, and save or delete a case. For a job offer, I can also ask the Nijama job-offer checker about known job-scam patterns, if you agree.",
+    hi: "कॉल, SMS या WhatsApp संदेश के बारे में बताइए, हिंदी, अंग्रेज़ी या हिंग्लिश में। मैं उसे आधिकारिक नियमों से जाँच सकता हूँ, शिकायत करने के कदम उनकी समय-सीमा के साथ बता सकता हूँ, शिकायत का टेक्स्ट लिख सकता हूँ, और केस सेव या डिलीट कर सकता हूँ। नौकरी के ऑफ़र के लिए, आप मानें तो मैं Nijama job-offer checker से नौकरी की ठगी के जाने-पहचाने तरीकों के बारे में भी पूछ सकता हूँ।",
+  },
+  assistant_setup: {
+    en: "Check a suspicious call, SMS or WhatsApp message against official Indian rules, see where and by when to report it, and get the complaint text.\n\nTo start, connect an AI provider. In ⚙ AI model settings, select Connect with Otari (US or EU) or Connect with OpenRouter. Or choose a provider, create a key on its site, paste it into the API key field and select Save and start. Your key is saved in this browser.",
+    hi: "संदिग्ध कॉल, SMS या WhatsApp संदेश को भारत के आधिकारिक नियमों से जाँचें, देखें कि शिकायत कहाँ और कब तक करनी है, और शिकायत का टेक्स्ट पाएँ।\n\nशुरू करने के लिए कोई AI प्रोवाइडर जोड़ें। ⚙ AI model settings में Connect with Otari (US or EU) या Connect with OpenRouter चुनें। या कोई प्रोवाइडर चुनें, उसकी साइट पर एक key बनाएँ, उसे API key वाले खाने में डालें और Save and start चुनें। आपकी key इसी ब्राउज़र में सेव रहती है।",
+  },
   related_label: { en: "Related checker for job offers in Tamil Nadu:", hi: "तमिलनाडु की नौकरी के ऑफ़र के लिए दूसरी जाँच साइट:" },
   nijama_link: { en: "Nijama job-offer checker", hi: "Nijama नौकरी-ऑफ़र जाँच" },
   load_failed: { en: "The rules could not load. Reload the page.", hi: "नियम लोड नहीं हो सके। पेज फिर से खोलें।" },

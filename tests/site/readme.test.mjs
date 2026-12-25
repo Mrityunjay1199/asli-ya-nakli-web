@@ -44,6 +44,7 @@ test("the README limits list names the writes without a dialog, the CSP limit an
   assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
   assert.ok(readme.includes("This site shares none"));
   for (const limit of [
+    "The runtime's settings panel and its other messages are in English; the assistant's first chat message follows the page language on an https page in its own tab or on this computer;",
     "Static hosting only, with the challenge's patched copy of nsdeploy's runtime.",
     "at most 4 per message and 1 per partner",
     "never answers leaves the chat waiting",

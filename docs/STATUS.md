@@ -1,11 +1,10 @@
 # Status
 
-**Active spec:** `ui-redesign` follow-up (D-020): Task 4 done, Tasks 5–6 next. Tasks 1–3 done (each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
-**Next step:** `ui-redesign` Task 5 (first chat message in the page language), then Task 6 (final gate, fresh full review of the Tasks 4–5 range, publish). Then the owner: wording review, then `scam-check-site` Task 13 (D-016, D-020). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `ui-redesign` follow-up (D-020): Tasks 4–5 done, Task 6 (final gate) next. Tasks 1–3 done (each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
+**Next step:** `ui-redesign` Task 6 (final gate, fresh full review of the Tasks 4–5 range, publish). Then the owner: wording review, then `scam-check-site` Task 13 (D-016, D-020). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- Assistant greeting in Hindi mode: `site/site.js` GREETING shows in English when the page is in Hindi (pre-existing). Option offered: a Hindi greeting (new published wording, goes on the wording list) or keep English.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
@@ -19,6 +18,7 @@
   - New reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"
   - `partner.nijama` template and extras (K-055), English only, sent to Nijama.
 - UI redesign (ui-redesign spec): new string `more_details` en "More details (optional)" / hi "और जानकारी (ज़रूरी नहीं)"; the privacy line moved under the check form; the new look itself (screenshots in the Task 2 hand-over).
+- First chat message in Hindi (ui-redesign Task 5, D-020): new strings in `site/js/i18n.js` `assistant_greeting` (en = the old GREETING, unchanged; hi new) and `assistant_setup` (en = the runtime's own setup message; hi new, button names in English).
 - Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
 - `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
 - `README.md` and `docs/submission.md` (published when the repo goes public / submitted).

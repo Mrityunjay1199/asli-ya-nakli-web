@@ -1,47 +1,11 @@
 // @ts-check
 // Tests for the page's own forms, buttons and language toggle (tasks.md → Task 7).
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { STRINGS } from "../../site/js/i18n.js";
-import { Page } from "../../site/js/page/app.js";
-import { PageUi } from "../../site/js/page/main.js";
 import { all, textOf } from "../helpers/dom.mjs";
-import { MemoryStorage } from "../helpers/memory-storage.mjs";
-import { StubDocument } from "../site/stub_document.mjs";
-import { StubElement } from "../site/stub_element.mjs";
 
-const rules = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
-const html = await readFile(new URL("../../site/index.html", import.meta.url), "utf8");
-const NOON = Date.UTC(2027, 0, 9, 12, 0);
-
-/** A page built from index.html, with every data-i18n element given to the stand-in. */
-function setup() {
-  const doc = StubDocument.fromHtml(html);
-  /** @type {any[]} */
-  const nodes = [];
-  for (const m of html.matchAll(/<[a-z0-9]+\s([^>]*)>/gu)) {
-    const attrs = m[1];
-    const key = /data-i18n="([^"]+)"/u.exec(attrs)?.[1];
-    if (!key) continue;
-    const id = /\sid="([^"]+)"/u.exec(` ${attrs}`)?.[1];
-    const node = id ? doc.getElementById(id) : new StubElement("node");
-    node.setAttribute("data-i18n", key);
-    nodes.push(node);
-  }
-  doc.provide("[data-i18n]", nodes);
-  const storage = new MemoryStorage();
-  const page = new Page({ now: () => NOON, storage: () => storage });
-  page.setRules(rules);
-  /** @type {string[]} */
-  const copied = [];
-  const clipboard = { writeText: async (/** @type {string} */ text) => void copied.push(text) };
-  const ui = new PageUi({ doc, page, rules, clipboard });
-  page.setView(ui.view());
-  ui.wire();
-  return { doc, page, ui, nodes, copied, storage };
-}
-
+import { rules, setup } from "../helpers/page-ui.mjs";
 /**
  * Submit a form by id.
  * @param {any} doc

@@ -54,9 +54,11 @@ The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `
 ```
 site/rules/in.json     Rule pack: every India fact, pattern, channel and source
 site/js/core/          Checker: pure functions over the Rule pack (no DOM, no network, no clock)
-site/js/page/          App.page state and operations, rendering, the page's forms
+site/js/page/          App.page state and operations, rendering, the page's forms,
+                       the assistant's first chat message (first-message.js) and its
+                       confirmation dialog (review-dialog.js)
 site/site-actions.js   the eight assistant actions, thin wrappers over App.page
-site/site.js           boots the challenge runtime, greeting, confirmation dialog
+site/site.js           boots the challenge runtime, reviews actions before they run
 site/asli_ya_nakli.hocon   the agent network (built to asli_ya_nakli.network.json)
 site/runtime/          challenge runtime, copied unchanged (docs/SOURCES.md)
 ```
@@ -105,7 +107,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 - The site is a GitHub Pages project page under `/asli-ya-nakli-web/`: the `.well-known` files are not at the domain root, so they do nothing for discovery, and a partner that names this site may show the visitor a card for it (allowing it only skips the call).
 - GitHub Pages cannot set response headers, so `runtime/sandbox-worker.js` is served without the Content-Security-Policy the challenge skill recommends.
 - The LLM provider must allow CORS. The network file, including its instructions, is public.
-- The runtime's own chat and settings are in English; the assistant replies in English, Hindi or Hinglish.
+- The runtime's settings panel and its other messages are in English; the assistant's first chat message follows the page language on an https page in its own tab or on this computer; the assistant replies in English, Hindi or Hinglish.
 - The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models and on Gemini 3.5 Flash-Lite through Vertex AI (`docs/research/live-check.md`). Models pass on the site's verdicts, sources, dates and drafts, but sometimes add their own judgement ("scam", "fake"), reword a rule's conditions or add generic advice. This is accepted as a limit (D-013, D-018): the site's own panels show the exact rule text.
 - Bank holidays are not known to the site; working days are counted Monday to Saturday, so a deadline is never shown later than the branch's own.
 

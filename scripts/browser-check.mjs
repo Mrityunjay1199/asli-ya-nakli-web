@@ -8,7 +8,9 @@
 // One run checks 360x640, 1000x800 and 1280x800: first screen (Check button visible, cards), then the
 // page filled in, with More details closed and open, in English and Hindi.
 // --block-runtime blocks every request under runtime/, to check the page without the assistant.
+// With the runtime, it also checks that the assistant's first chat message follows the toggle (Req 5.2).
 import { writeFile } from "node:fs/promises";
+import { STRINGS } from "../site/js/i18n.js";
 import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
@@ -113,6 +115,19 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
     await navigate(url);
     await sleep(1500);
+    if (!blockRuntime) {
+      const BUBBLE = `document.querySelector("#ns-msgs .ns-msg.bot[data-i18n]")`;
+      for (let i = 0; i < 50 && !(await run(`Boolean(${BUBBLE})`)); i++) await sleep(100);
+      const read = `(() => { const b = ${BUBBLE}; return b ? { key: b.getAttribute("data-i18n"), lang: b.getAttribute("lang"), text: b.textContent } : null; })()`;
+      await run(`document.getElementById("lang-toggle").click()`);
+      const hi = await run(read);
+      await run(`document.getElementById("lang-toggle").click()`);
+      const en = await run(read);
+      const key = en?.key;
+      const ok = Boolean(key && STRINGS[key] && hi.lang === "hi" && /[\u0900-\u097F]/u.test(hi.text) && hi.text === STRINGS[key].hi && en.lang === "en" && en.text === STRINGS[key].en);
+      console.log(`first chat message at ${size.width}px:`, JSON.stringify({ key, hiLang: hi?.lang, enLang: en?.lang, ok }));
+      if (!ok) failed = true;
+    }
     for (const lang of ["en", "hi"]) {
       if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
       const f = await run(FIRST);

@@ -5,6 +5,8 @@
 // App.page is imported by the URL the page script uses, so there is one page state.
 import { dateText, t } from "./js/i18n.js";
 import { App } from "./js/page/app.js";
+import { GREETING, greet, localiseSetup, pageLang } from "./js/page/first-message.js";
+import { openDialog } from "./js/page/review-dialog.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -17,7 +19,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Tell me about the call, SMS or WhatsApp message, in English, Hindi or Hinglish. I can check it against official rules, give the reporting steps with deadlines, write the complaint text, and save or delete a case. For a job offer, I can also ask the Nijama job-offer checker about known job-scam patterns, if you agree.";
+  static GREETING = GREETING;
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -41,9 +43,8 @@ export class AssistantMount {
    * :param key: The i18n key.
    */
   static setStatus(status, key) {
-    const lang = document.getElementById("page-root")?.getAttribute("lang") === "hi" ? "hi" : "en";
     status.setAttribute("data-i18n", key);
-    status.textContent = t(key, lang);
+    status.textContent = t(key, pageLang(document));
   }
 
   /**
@@ -68,7 +69,9 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       AssistantMount.setStatus(status, needsKey ? "assistant_needs_key" : "assistant_connected");
-      if (!needsKey) {
+      if (needsKey) {
+        localiseSetup(document);
+      } else {
         AssistantMount.greet();
       }
       return booted.engine;
@@ -93,17 +96,10 @@ export class AssistantMount {
       && (!engine.byokKey || engine.byokKey === "demo");
   }
 
-  /**
-   * Replace the runtime's general first chat message with GREETING. "New chat" keeps the
-   * first message, so the greeting stays for the whole visit.
-   */
+  /** Replace the runtime's first chat message with the greeting (js/page/first-message.js). */
   static greet() {
-    const first = document.querySelector("#ns-msgs .ns-msg.bot");
-    if (first) {
-      first.textContent = AssistantMount.GREETING;
-    }
+    greet(document);
   }
-
   /**
    * Ask the visitor to confirm actions before they run. One of this page's actions listed
    * in DIALOGS gets this page's dialog. Anything else, such as a partner site's action,
@@ -240,71 +236,14 @@ export class AssistantMount {
   }
 
   /**
-   * Open the confirmation dialog: a question, a plain sentence, the readable details,
-   * the exact call under "Technical details", and two buttons.
+   * Open the confirmation dialog (js/page/review-dialog.js).
    *
    * :param content: What the dialog says, from dialogContent().
    * :param resolve: Receives true when the visitor confirms, and false otherwise.
    */
   static openDialog(content, resolve) {
-    const dialog = document.createElement("dialog");
-    dialog.className = "assistant-review";
-    dialog.setAttribute("aria-labelledby", "assistant-review-title");
-    const heading = document.createElement("h2");
-    heading.id = "assistant-review-title";
-    heading.textContent = content.title;
-    // Start on the heading, which Enter cannot activate, so a stray Enter confirms nothing.
-    heading.tabIndex = -1;
-    heading.autofocus = true;
-    const sentence = document.createElement("p");
-    sentence.textContent = content.sentence;
-    dialog.append(heading, sentence);
-    const exact = document.createElement("details");
-    const exactLabel = document.createElement("summary");
-    exactLabel.textContent = "Technical details";
-    const exactText = document.createElement("pre");
-    exactText.textContent = content.exact;
-    exact.append(exactLabel, exactText);
-    const entries = Object.entries(content.details);
-    if (entries.length) {
-      const list = document.createElement("dl");
-      for (const [label, value] of entries) {
-        const term = document.createElement("dt");
-        term.textContent = label;
-        const description = document.createElement("dd");
-        description.textContent = String(value);
-        list.append(term, description);
-      }
-      dialog.append(list);
-    } else {
-      // Without readable details, open the exact call, so the visitor still sees it.
-      exact.open = true;
-    }
-    const confirmButton = document.createElement("button");
-    confirmButton.textContent = content.confirm;
-    confirmButton.addEventListener("click", dialog.close.bind(dialog, "confirm"));
-    const declineButton = document.createElement("button");
-    declineButton.className = "assistant-decline";
-    declineButton.textContent = content.decline;
-    declineButton.addEventListener("click", dialog.close.bind(dialog, "decline"));
-    // Escape also closes the dialog, without "confirm".
-    dialog.addEventListener("close", AssistantMount.finishDialog.bind(null, dialog, resolve));
-    dialog.append(exact, confirmButton, declineButton);
-    document.body.append(dialog);
-    dialog.showModal();
+    openDialog(document, content, resolve);
   }
-
-  /**
-   * Remove the closed dialog and report the visitor's choice.
-   *
-   * :param dialog: The dialog that just closed.
-   * :param resolve: Receives true when the visitor pressed the confirm button.
-   */
-  static finishDialog(dialog, resolve) {
-    dialog.remove();
-    resolve(dialog.returnValue === "confirm");
-  }
-
   /**
    * Put focus back in the chat input when a dialog or the consent card left it on the
    * page body. A chat form disables its controls when it is sent, so focus can fall to
