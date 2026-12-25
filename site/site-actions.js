@@ -110,7 +110,7 @@ export async function registerActions(actions) {
   actions.register({
     name: "get_report_steps",
     description:
-      "Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates. Call it when the visitor asks what to do, or where or by when to report; work dates out from today in website_get_desk_state. Changes nothing.",
+      "Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates (daysLeft counts calendar days). Call it when the visitor asks what to do, or where or by when to report; work dates out from today in website_get_desk_state. Changes nothing.",
     effect: "read",
     inputSchema: {
       type: "object",

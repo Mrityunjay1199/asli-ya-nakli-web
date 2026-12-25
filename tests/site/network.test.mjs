@@ -40,8 +40,9 @@ test("the network is valid, has one front agent and no demo mode, and keeps the 
 test("the instructions say: tool results only, never safe, visitor's language, and what the site cannot do", async () => {
   const ins = (await load()).network.getAgentSpec("asli_guide").instructions;
   assert.match(ins, /^\s*You are the assistant on the Asli ya Nakli\? website\. You help people in India check suspicious calls, SMS and WhatsApp messages against official rules/u);
-  assert.ok(ins.includes("Every rule, phone number, deadline, date and link you give must come from a tool result."));
-  assert.ok(ins.includes("Never call a message safe, genuine, legit or trusted, and never say it is real."));
+  assert.ok(ins.includes("Every rule, phone number, deadline, date and link you give must come from a tool result"));
+  assert.ok(ins.includes("Never call a message safe, genuine, legit or trusted, nor real or fake: give the site's verdict."));
+  assert.ok(ins.includes("add no reasons, laws, advice or numbers of your own"));
   assert.ok(ins.includes("Reply in the visitor's language: English, Hindi or Hinglish"));
   assert.ok(ins.includes("This site cannot identify who owns a phone number or SMS header, file a complaint or police report, recover money, or give legal advice."));
   assert.ok(ins.includes("If money was lost, give the steps in the order the tool returns them"));

@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** `scam-check-site`. Tasks 0–10 done, each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** Task 11 (live model check on OpenRouter, D-010), then Task 12 (owner step: repo public) and Task 13. See Needs owner.
+**Next step:** finish Task 11: re-run `scripts/live-check.mjs` on a second OpenRouter free model once the daily free-model limit resets (results so far in `docs/research/live-check.md`; command in its header), then check the box. Task 12 files (workflow, README) are prepared; going public waits for the owner.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
