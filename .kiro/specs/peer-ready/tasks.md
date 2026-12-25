@@ -55,7 +55,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R3.1 (new section) and R3.2 are written; a README test fails without the new section; every new or changed string (examples, the key sentence, the `save_case` dialog, anything in the network instructions the visitor reads) is on the wording list (R3.3); nothing is submitted.
   - Requirements: R3.1 to R3.3.
 
-- [ ] 9. Final gate and publish
+- [x] 9. Final gate and publish
   - Files: `docs/research/peer-check.md` (public result), `docs/STATUS.md`, `docs/progress` records as the repo uses.
   - Done when: full `npm test`, type check, `build.sh --check`, `check.sh`, `browser-check.mjs`, `console-check.mjs`, `peer-check.mjs` pass; a fresh full review of the spec's commit range has no HIGH or MEDIUM finding; pushed; Pages is updated; `headers-check.mjs` and `check_partner.mjs` on the public URL pass; the owner's items are listed in `docs/STATUS.md` → Needs owner.
   - Requirements: all.

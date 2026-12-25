@@ -217,14 +217,14 @@ The Rule pack is loaded once: the page and `site-actions.js` `fetch` `rules/in.j
 | `show_check_on_page` | write | `page.check` | same args as `check_message`; only when the visitor asks to see it on the page |
 | `get_report_steps` | read | `steps` | args: situation enum, incidentDate?, bankMessageDate? (YYYY-MM-DD) |
 | `draft_complaint` | read | `draft` | args: kind enum, sender?, date?, summary? |
-| `save_case` | write | `saveCase` | only when the visitor asks |
+| `save_case` | irreversible (peer-ready R4) | `saveCase` | only when the visitor asks; dialog shows title, date, what happened and the number of refs; `reviewDetails` calls `checkSaveCase` first |
 | `delete_case` | irreversible | `deleteCase` | dialog shows the case title, date and refs; `reviewDetails` calls `checkDeleteCase` first and returns `{refusal}` when it refuses |
 
 No action sends anything off the page. `bridge/bridge-actions.js` shares three reads, `check_message`, `get_report_steps` and `draft_complaint`, with every site (peer-ready R2, K-071, superseding K-014); no write is shared. "Delete all" stays a page-only button (no action), so the assistant cannot wipe every Case.
 
 ## Network (`asli_ya_nakli.hocon`)
 
-One front agent `asli_guide` with all eight `website_*` tools, plus the partner `https://nijama.tnjobs.site/nijama` (Task 10).
+One front agent `asli_guide` with six `website_*` tools, plus the partner `https://nijama.tnjobs.site/nijama` (Task 10), and `cases_agent`, which alone has `website_save_case` and `website_delete_case` (peer-ready R5).
 
 - First sentence: helps people in India check suspicious calls, SMS and WhatsApp messages against official rules and report them.
 - `{grounding_rules}` from the template, plus: never call a message safe or genuine; every rule, number, deadline and link must come from a tool result; reply in the visitor's language (English, Hindi or Hinglish), short and plain for older people; if money was lost, give the steps in the order `get_report_steps` returns them.

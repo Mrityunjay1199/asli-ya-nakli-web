@@ -34,6 +34,7 @@ scripts/serve.sh &            # serve site/ on http://localhost:8080/
 scripts/check.sh              # tests, type check, build check, conformance (scripted model)
 node scripts/browser-check.mjs [--block-runtime]   # 360 px layout, text size, tap targets (headless Chrome)
 node scripts/console-check.mjs                     # consent card and delete dialog, no key needed
+node scripts/peer-check.mjs [site URL]             # another origin calls the three shared reads
 node scripts/contrast.mjs                          # text colour contrast
 ```
 
@@ -57,7 +58,11 @@ site/js/core/          Checker: pure functions over the Rule pack (no DOM, no ne
 site/js/page/          App.page state and operations, rendering, the page's forms,
                        the assistant's first chat message (first-message.js) and its
                        confirmation dialog (review-dialog.js)
+site/js/action-schemas.js, site/js/model-result.js
+                       action inputs and descriptions, and results as the model sees them,
+                       shared by the page's actions and the bridge
 site/site-actions.js   the eight assistant actions, thin wrappers over App.page
+site/bridge/bridge-actions.js   the three reads shared with other agent sites
 site/site.js           boots the challenge runtime, reviews actions before they run
 site/asli_ya_nakli.hocon   the agent network (built to asli_ya_nakli.network.json): the front
                        agent asli_guide, and cases_agent, the only agent that can save or

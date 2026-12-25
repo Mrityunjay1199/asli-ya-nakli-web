@@ -1,7 +1,7 @@
 # Status
 
-**Active spec:** `peer-ready` (D-021): Tasks 0–8 done; next Task 9. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
-**Next step:** `peer-ready` Task 9 (final gate and publish; after publishing, re-run `check_partner.mjs` on the public URL and update the README snippet's date if its lines change). Task 7 kept the `cases_agent` split (K-083: save 1.48×, delete 1.77× the one-agent time; numbers in `docs/research/live-check.md`); `asli_guide` is at 4843 instruction chars, `cases_agent` 3053. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `india-depth` (owner addendum, 25 Dec 2026): next Task 0. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
+**Next step:** `india-depth` Tasks 0–8 (`.kiro/specs/india-depth/`), then Task 13 preparation (D-024, owner addendum: only after india-depth is published; screenshots and video script show the bank-link example and "How we decide"). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily. `asli_guide` 4843 / `cases_agent` 3098 instruction chars.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner

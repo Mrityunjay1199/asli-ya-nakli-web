@@ -23,7 +23,7 @@ It then gives the official steps in order with real dates: for money lost, 1930,
 An assistant built with the challenge's runtime runs in the visitor's browser on their own key. It calls the same functions as the page, so verdicts, deadlines and drafts come from code, not from the model. Saving or deleting a case is done by a second agent, `cases_agent`, and the browser asks the visitor in a dialog before it runs. For job-offer scams it can ask a partner agentic site, Nijama, after the visitor agrees; the request is built from fixed text and carries none of the visitor's words (the runtime itself does not filter partner requests, so the visitor sees the text on the consent card first).
 Other agent sites can call it too: its action bridge shares three reads with every site, `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends and never touch saved cases.
 
-Built with plain JavaScript modules, no bundler or compile step and no dependencies; 190 automated tests (count on 25 Dec 2026); Stage 1 conformance PASS on the local site (re-check on the public URL before submitting). The Rule pack (`rules/in.json`) holds every India-specific rule with its source, so another country can reuse the checker by replacing one file.
+Built with plain JavaScript modules, no bundler or compile step and no dependencies; 250 automated tests (count on 25 Dec 2026); Stage 1 conformance PASS on the local site (re-check on the public URL before submitting). The Rule pack (`rules/in.json`) holds every India-specific rule with its source, so another country can reuse the checker by replacing one file.
 
 ## Screenshots to take (owner)
 

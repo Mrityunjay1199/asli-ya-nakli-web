@@ -94,3 +94,10 @@ test("the README section for calling sites has the network URL, the shared reads
   assert.ok(section.includes(`Your site needs the current challenge runtime in its \`runtime/\`: the copy in this repo's \`site/runtime/\`, from \`cognizant-ai-labs/agentic-web\` commit \`${commit}\` (\`docs/SOURCES.md\`), or newer.`), "runtime note");
   assert.ok(readme.includes("How to call them: [Call this site from your agent site](#call-this-site-from-your-agent-site)."), "limits line links the section");
 });
+test("the caller section's runtime note and tool-name line are true", async () => {
+  const runner = await readFile(root("site/runtime/runner.js"), "utf8");
+  assert.ok(runner.includes("Duplicate website tool"), "the runtime's own error text");
+  assert.ok(readme.includes("an older runtime stops with \"Duplicate website tool\""));
+  assert.ok(readme.includes("Tool name the model sees: asli_ya_nakli_web_asli_ya_nakli"));
+  assert.ok(readme.includes("node scripts/peer-check.mjs") && (await stat(root("scripts/peer-check.mjs"))).isFile());
+});

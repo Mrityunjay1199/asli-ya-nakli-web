@@ -38,8 +38,20 @@ Result: PASS
 ```
 
 ## Public run
-To be filled after publishing (peer-ready Task 9): date, commit, origins (site `https://mrityunjay1199.github.io`, caller `http://127.0.0.1:8099`) and the full output of `node scripts/peer-check.mjs https://mrityunjay1199.github.io/asli-ya-nakli-web/`.
-
+- Date: 2026-12-25 18:07 UTC, commit `4a80843` (published by GitHub Pages; the public site served this commit's `asli_ya_nakli.network.json` and `js/i18n.js`), Google Chrome 159.0.8154.112, Node v24.22.0.
+- Origins: site `https://mrityunjay1199.github.io`, caller `http://127.0.0.1:8099` (the script's server). Command: `node scripts/peer-check.mjs https://mrityunjay1199.github.io/asli-ya-nakli-web/`.
+```
+site: https://mrityunjay1199.github.io (https://mrityunjay1199.github.io/asli-ya-nakli-web/)
+caller: http://127.0.0.1:8099/ (this script's server, runtime from site/runtime/)
+PASS catalog is exactly check_message, draft_complaint, get_report_steps: got check_message, draft_complaint, get_report_steps
+PASS every shared action is a read with availability bridge
+PASS no discovery issues
+PASS check_message {"text":"Your KYC is pending, your account will be blocked today. Share OTP","channel":"sms","header":"XY-BNKALR-P"} equals the page's own result: ok, verdict do_not_respond
+PASS check_message {"text":""} equals the page's own result: refusal Paste the message text first. (text)
+PASS get_report_steps {"situation":"money_lost","incidentDate":"2026-12-24"} equals the page's own result: ok
+PASS draft_complaint {"kind":"ucc_1909","sender":"XX-OFFERS-P","date":"2026-12-24"} equals the page's own result: ok
+Result: PASS
+```
 ## Limits
 - The local `Page` is this repo's code. Against the public site the check compares the published bridge with the local checkout, so run it from the published commit.
 - The caller page runs no model and no network: it proves the bridge, the catalog and the results, not how a caller's model uses them.
