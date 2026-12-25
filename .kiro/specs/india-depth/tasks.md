@@ -44,7 +44,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: the README describes the link rule with its limits (addressee banks, `suspicious_link` still applies, unparseable links, `bank.in` itself, and that an official link inside advice in a message that names a bank also gets the Sign) and "How we decide", without clashing with `peer-ready`'s three-reads section; `docs/submission.md` mentions them; every new or changed string, including the new Sign's Hindi text, is on the wording list; nothing is submitted.
   - Requirements: R3 (docs), wording.
 
-- [ ] 8. Final gate and publish
+- [x] 8. Final gate and publish
   - Files: `docs/STATUS.md`, records as the repo uses.
   - Done when: full `npm test`, type check, `build.sh --check`, `check.sh`, `browser-check.mjs`, `console-check.mjs`, `peer-check.mjs` pass; a fresh full review of the spec's commit range has no HIGH or MEDIUM finding; pushed; Pages updated; `headers-check.mjs` and `check_partner.mjs` on the public URL pass; the owner's items are in `docs/STATUS.md` → Needs owner.
   - Requirements: all.

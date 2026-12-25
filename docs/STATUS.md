@@ -1,10 +1,11 @@
 # Status
 
-**Active spec:** `india-depth` (D-026): Tasks 0–7 done; next Task 8. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
-**Next step:** `india-depth` Tasks 0–8 (`.kiro/specs/india-depth/`), then Task 13 preparation (D-024, owner addendum: only after india-depth is published; screenshots and video script show the bank-link example and "How we decide"). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily. `asli_guide` 4843 / `cases_agent` 3098 instruction chars.
+**Active spec:** none (Task 13 preparation next, D-024). `india-depth` (D-026) done: Tasks 0–8, fresh full review of cffdc31..631d0b0 with no HIGH or MEDIUM; published and green on the public URL (`docs/research/public-checks.md`). `peer-ready` (D-021) done: Tasks 0–9. `ui-redesign` and `scam-check-site` Tasks 0–12 done.
+**Next step:** `scam-check-site` Task 13 preparation (owner brief): `docs/submission.md` final Devpost text, listing row, video script with shot list; screenshots in `docs/media/`; CONTRIBUTING.md, SECURITY.md, `.github/ISSUE_TEMPLATE/wrong-rule.md`; re-run the public checks. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
+- Tagline (K-096): en says "call or SMS" (the 360 px header fits 3 lines; "call or message" wraps to 4 and pushes Check off the first screen), hi says "कॉल या संदेश"; WhatsApp is no longer named in the header. Decide at the wording review.
 - peer-ready Task 7 (K-084): the split was measured with 2 two-agent runs, not 3, under your 40-request cap (save 1.48×, delete 1.77× of one agent; limit 2×). OK to keep as is, or allow one more run (about 9 Vertex requests)?
 - Wording review (D-014, D-023): one pass at the end over every new and changed string on the wording list below (English and Hindi), including the peer-ready examples, the key sentence, the `save_case` dialog and the caller text.
 - Task 13 (D-016, D-024): edit `docs/submission.md`, record the video after peer-ready is published (under 2 minutes, your voice, script in `docs/submission.md`), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.

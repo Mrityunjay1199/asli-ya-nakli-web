@@ -144,7 +144,7 @@ test("the README's bank-link limits are what the Checker does (india-depth R3.3 
   const advice = "Your bank will never ask for your OTP. Report fraud at https://cybercrime.gov.in";
   assert.ok(readme.includes(`An official link inside advice in a message that names a bank gets it too, as in "${advice}".`));
   assert.ok(signIds(advice).includes(linkRule.id), "advice with an official link");
-  assert.ok(readme.includes('\n- A link on `.bank.in` is not called safe: the `suspicious_link` Sign ("A link in the message") still applies as before, also to a link on `.bank.in`. `bank.in` itself counts as on the domain.\n'));
+  assert.ok(readme.includes('\n- A link on `.bank.in` is not called safe: the `suspicious_link` Sign ("A link in the message") still applies as before to links written with a scheme or `www.`, also to a link on `.bank.in`. `bank.in` itself counts as on the domain.\n'));
   assert.equal(rules.signs.find((/** @type {{id: string}} */ s) => s.id === "suspicious_link").label.en, "A link in the message");
   assert.deepEqual(signIds("Your bank account: https://sbi.bank.in/kyc"), ["suspicious_link"]);
   assert.deepEqual(signIds("Your bank: https://bank.in/kyc"), ["suspicious_link"]);
@@ -183,4 +183,11 @@ test("the README's case summary and \"New here?\" lines are true: page-only, nev
   assert.equal(EXAMPLES.length, 5);
   const html = await readFile(root("site/index.html"), "utf8");
   assert.ok(html.indexOf('<a href="#examples" data-i18n="intro_link">') > 0 && html.indexOf('id="intro"') < html.indexOf('id="check-section"'));
+});
+test("the submission text's bank-link sentence matches the facts file (india-depth Task 8)", async () => {
+  const sub = await readFile(root("docs/submission.md"), "utf8");
+  const facts = await readFile(root("docs/research/official-facts.md"), "utf8");
+  for (const phrase of ["31 October 2025", "commercial, primary (urban) co-operative, state co-operative and district central co-operative banks"]) assert.ok(sub.includes(phrase), phrase);
+  assert.ok(facts.includes("not later than October 31, 2025"));
+  assert.ok(facts.includes("all primary (urban) co-operative banks, all state co-operative banks and district central co-operative banks"));
 });
