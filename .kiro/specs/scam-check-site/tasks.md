@@ -46,7 +46,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Tests: exact 1909 text for a 10-digit number and a header sender, date as dd/mm/yy; invalid and future `date` refused with `field: "date"`; the 1909 draft carries the DND note; Chakshu text holds only given details; refusal for each missing field and each over-limit field, value at the limit accepted; no Banned word; text never says it was sent.
   - Covers: Req 4.1, 4.2, 4.4.
 
-- [ ] 6. Page state and case store
+- [x] 6. Page state and case store
   - Files: `site/js/page/app.js`, `site/js/page/cases.js`, `tests/page/app.test.mjs`, `tests/page/cases.test.mjs`, DOM stand-ins copied from `SK/templates/tests/` to `tests/site/` (noted in `docs/SOURCES.md`).
   - Tests: `App.page` reads (`checkRead`, `steps`, `draft`) return the same results as the core functions and change nothing; `checkDeleteCase` refuses an unknown id and a stale version, and `deleteCase` refuses the same cases; `saveCase` stores the deadline dates `getReportSteps` gives for that situation and date; a Case saved on day D and read on D+2 shows `daysLeft` 2 lower; today and yesterday computed in Asia/Kolkata through the injectable `now()` (18:29 and 18:31 UTC give two different dates); `links.nijama` is null; `getState` has no refs; `getCase` has them; save validates every limit and bumps `casesVersion`; stale `deleteCase` / `deleteAllCases` refused; refusals change nothing; Cases stored only under `asli-ya-nakli.cases.v1`; `lastCheck` changes only through `check()`; case title at 80 chars and 5 refs of 40 chars accepted, 81 chars, a 6th ref or a 41-char ref refused with `field`.
   - Covers: Req 5.1–5.6 (logic).
