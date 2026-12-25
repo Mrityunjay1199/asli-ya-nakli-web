@@ -2,7 +2,7 @@
 
 Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box checked in it, tests run, then a fresh-agent review (AGENTS.md).
 
-- [ ] 0. Record the decision
+- [x] 0. Record the decision
   - Files: `docs/DECISIONS.md`, `docs/STATUS.md`.
   - Done when: after `git pull`, the next free D-entry (read `docs/DECISIONS.md` after `git pull`; D-025 was the latest when this spec was reviewed) records the owner's request of 25 Dec 2026 (items 1 to 4; ideas only, nothing copied; `fin.in`, shorteners and a demo companion site left out), and K-rows record: link rule in its own `linkSigns` array with bank-only words and `claims` untouched; one link rule backed by the RBI circular; Sign severity `medium`, never "fake", says nothing about whether banks moved; the `kyc_sms` pin change; `CANNOT_DO` stays the single limits source on the page and in `get_desk_state`; summary is page-only. STATUS names this spec as active.
   - Requirements: all (record).
