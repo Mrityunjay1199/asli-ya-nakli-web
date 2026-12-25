@@ -22,6 +22,11 @@ Entries shared by all three repos (web, helpline, radar) carry the same id in ea
 | D-009 | Hindi wording in the Rule pack (`site/rules/in.json` as of commit d290e8b) **approved**. Hindi and English text written later (page, network, dialogs) still goes on the review list | Owner approval of current published Hindi text | 2026-12-25 | Accepted |
 | D-010 | **No Otari key.** The default model stays the template's Otari `alibaba/qwen3.8-flash` (K-004) for judges; our live check runs on OpenRouter only, and the README says the default model was not live-tested by us | Zero investment (D-005); the judges' check uses the manifest's router | 2026-12-25 | Accepted |
 | D-011 | Host on **GitHub Pages** (Actions workflow publishing `site/`). Supersedes the hosting choice left open in K-005 and K-009; the repo goes public at the hosting task (Task 12), which is when D-004's "until submission" ends | Owner choice; free; other listed challenge sites run on github.io | 2026-12-25 | Accepted |
+| D-012 | Keep the Nijama partner with the partner text "A job offer for paid online tasks{extra}. Is this a known job-scam pattern?" (K-055 accepted) | Nijama refuses text that names no job; the cross-site call stays part of the entry | 2026-12-25 | Accepted |
+| D-013 | Req 6.7: free models adding their own "scam/fake" judgement or advice is accepted as a documented README limit; the second-model live run still happens when the OpenRouter limit resets | Code already decides verdicts, steps and drafts; small free models cannot be fully held to the instructions | 2026-12-25 | Accepted |
+| D-014 | Make the repo public now and turn on GitHub Pages (Source: GitHub Actions). Supersedes the "public at Task 12 after wording approval" order of D-004/D-011/Req 8.4: the owner reviews the wording list after hosting and sends changes, which are pushed | Owner choice ("apply all the recommendations") | 2026-12-25 | Accepted |
+| D-015 | Keep the current OpenRouter key; no rotation | The leaked profile copy stayed on this laptop and was deleted (K-059) | 2026-12-25 | Accepted |
+| D-016 | The owner edits `docs/submission.md`, records the video and checks the Devpost rules page himself (Task 13) | Owner choice | 2026-12-25 | Accepted |
 
 ## Kiro decisions (review pending)
 

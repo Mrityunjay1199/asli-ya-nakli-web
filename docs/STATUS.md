@@ -1,18 +1,16 @@
 # Status
 
-**Active spec:** `scam-check-site`. Tasks 0–10 done, each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** finish Task 11 when OpenRouter's daily free-model limit resets: run every request on two free models with the current instructions, plus one job-offer run with `--allow-partner` (to-do list and command in `docs/research/live-check.md`), then check the box. Task 12 files (workflow, README) are prepared; going public waits for the owner.
+**Active spec:** `scam-check-site`. Tasks 0–10 and 12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026), each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
+**Next step:** finish Task 11 when OpenRouter's daily free-model limit resets: run every request on two free models with the current instructions, plus one job-offer run with `--allow-partner` (to-do list and command in `docs/research/live-check.md`), then check the box. Until 18 Jan 2027 17:00 PT, curl the site daily (Req 7.2).
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- Task 10 partner: Nijama refuses text that names no job, so the partner text now says "A job offer for paid online tasks… Is this a known job-scam pattern?" (K-055). Confirm keeping the Nijama call with this wording.
-- Task 11 / Req 6.7: free models still add their own judgement ("scam", "fake") and advice despite the grounding rules (`docs/research/live-check.md`). Decide: keep trying stronger wording and other models, or accept it as a documented README limit (a D-entry).
-- Task 12: confirm making the repo public (D-004, D-011), then turn on Settings → Pages → Source "GitHub Actions" (until then every push to main fails the Pages workflow at configure-pages; expected), and approve the wording list below (Req 8.4).
-- Key hygiene: one killed live-check run left a Chrome profile holding the OpenRouter key in `/tmp` on the laptop; it was deleted the same day and never left the machine (K-059). Choose: 1) keep the key (recommended: it stayed on this laptop), or 2) rotate it on openrouter.ai and update `secrets/.env`.
-- Task 13: Devpost items, video narration, PR wording, final Devpost rule check.
+- Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
+- Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
 ## Owner decisions this session
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
+- D-012 keep Nijama with the new partner text; D-013 Req 6.7 gap accepted as a README limit; D-014 repo public and Pages on now, wording review after; D-015 keep the key; D-016 owner does the Devpost items.
 
 ## Wording review list (owner approves before hosting, Req 8.4)
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:

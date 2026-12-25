@@ -84,7 +84,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Models: two OpenRouter free models chosen in settings. Record model, date and pass/fail per query (English, plus one Hindi and one Hinglish run); the decline query declines; no rule, number or deadline in a reply that no action returned.
   - Covers: Req 6.5 (live), 6.7.
 
-- [ ] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step; approve the remaining wording list, Req 8.4)**
+- [x] 12. Hosting and public conformance on GitHub Pages (D-011) **(owner: confirm making the repo public at this step; approve the remaining wording list, Req 8.4)**
   - Files: `.github/workflows/pages.yml` + `site/.nojekyll` (GitHub Pages, D-011), `README.md` (setup, test, hosting, network URL, the skill's limits list, the partner-text limit, the Rule pack as a reusable component).
   - Checks: curl shows `Access-Control-Allow-Origin: *` on every public file and both `.well-known` files; README states the sandbox-worker CSP limit (GitHub Pages cannot set headers); `node CR/conformance/check_site.mjs <url>` ends `Result: PASS`; secret scan of `site/` clean; no third-party script tags; each README claim has a test, listed in the commit body; README lists the skill's limits, including that `save_case` and `show_check_on_page` (writes) run without a dialog.
   - Covers: Req 7.1–7.5, 8.4, 9.1, 9.3.

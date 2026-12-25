@@ -2,8 +2,8 @@
 
 An open agentic website for people in India who got a suspicious call, SMS or WhatsApp message. It checks the message and the sender against official Indian rules (TRAI, DoT, RBI, MHA/I4C), gives the official reporting steps with their deadlines, and writes the complaint text. An assistant runs in the visitor's browser on the visitor's own LLM key and calls the site's own functions. Entry for the Open Agentic Web Challenge (Cognizant).
 
-- Site (live once the repo is public and Pages is on): https://mrityunjay1199.github.io/asli-ya-nakli-web/
-- Network URL (same): https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli
+- Site: https://mrityunjay1199.github.io/asli-ya-nakli-web/
+- Network URL: https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli
 
 ## What it does
 
@@ -47,7 +47,7 @@ GitHub Pages, published by `.github/workflows/pages.yml` from `site/` after `npm
 2. In the repo's Settings → Pages, set Source to "GitHub Actions". Until then each push to `main` fails at the "configure-pages" step.
 3. Push to `main` (or run the workflow by hand).
 
-The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `site/.well-known/` is published (`site/.nojekyll` is there for other ways of publishing). Other agent sites must be able to read the manifest and the network, which needs `Access-Control-Allow-Origin: *`; check it with `curl -sI <url>/agent-manifest.json` after the first deploy.
+The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `site/.well-known/` is published (`site/.nojekyll` is there for other ways of publishing). Other agent sites must be able to read the manifest and the network, which needs `Access-Control-Allow-Origin: *`. GitHub Pages sends it on every file (checked with `curl -sI` on 25 Dec 2026); re-check with `curl -sI <url>/agent-manifest.json` after a change of host.
 
 ## How it is built
 
