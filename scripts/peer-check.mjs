@@ -31,7 +31,15 @@ if (!Number.isInteger(callerPort) || callerPort < 1024 || callerPort > 65535) {
   console.error(USAGE);
   process.exit(2);
 }
-const site = (args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/").replace(/\/?$/u, "/");
+// Any other argument is a mistake (e.g. a URL without its scheme): refuse it rather than
+// silently checking the default site.
+const urls = args.filter((a, i) => /^https?:\/\//u.test(a) && args[i - 1] !== "--caller-port");
+const unknown = args.filter((a, i) => a !== "--caller-port" && args[i - 1] !== "--caller-port" && !urls.includes(a));
+if (urls.length > 1 || unknown.length) {
+  console.error(USAGE);
+  process.exit(2);
+}
+const site = (urls[0] ?? "http://localhost:8080/").replace(/\/?$/u, "/");
 /** Chrome's debugging port for this script; other checks use other ports. */
 const CHROME_PORT = 9481;
 const SHARED = ["check_message", "draft_complaint", "get_report_steps"];
