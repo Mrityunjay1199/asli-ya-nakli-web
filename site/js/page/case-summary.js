@@ -58,6 +58,15 @@ export class SummaryCopy {
     this.nodes = new Map();
   }
   /**
+   * Forget the controls of the last drawing, and the last copy of a case that is gone, so a
+   * later case with the same id never opens an old summary.
+   * @param {string[]} ids the cases about to be drawn
+   */
+  reset(ids) {
+    this.nodes.clear();
+    if (this.last && !ids.includes(this.last.id)) this.last = null;
+  }
+  /**
    * The button, its status line and the text box (hidden until a copy fails) for one case.
    * @param {import("./render.js").Doc} doc
    * @param {string} id

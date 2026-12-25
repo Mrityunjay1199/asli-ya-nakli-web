@@ -123,8 +123,16 @@ test("the case summary is page-only: no action or shared read returns it or call
       await run(reg, "get_report_steps", { situation: "money_lost", incidentDate: TODAY }),
       await run(reg, "draft_complaint", { kind: "chakshu", summary: "x", date: TODAY }),
     ];
-    const heading = STRINGS.summary_refs.en;
-    for (const r of reads) assert.ok(!JSON.stringify(r).includes(heading), "no read returns a summary");
+    // The writes too: a save, a check shown on the page and a delete (approved dialogs).
+    const other = arrangeCase({ title: "Other", refs: ["OTHER-REF-1"] });
+    const writes = [
+      await run(reg, "save_case", { title: "Saved by the model", date: TODAY, situation: "attempted_fraud", refs: ["MODEL-REF-9"] }),
+      await run(reg, "show_check_on_page", { text: "share the OTP now" }),
+    ];
+    const deleted = await run(reg, "delete_case", { id: other.id, expectedVersion: (await run(reg, "get_desk_state")).casesVersion });
+    const marker = STRINGS.summary_deadlines.en.split("(")[0].trim();
+    for (const r of [...reads, ...writes, deleted]) assert.ok(!JSON.stringify(r).includes(marker) && !JSON.stringify(r).includes(STRINGS.summary_refs.en), "no action returns a summary");
+    for (const r of writes) for (const ref of [...refs, "MODEL-REF-9"]) assert.ok(!JSON.stringify(r).includes(ref), ref);
     for (const ref of refs) assert.ok(!JSON.stringify(state).includes(ref), ref);
     for (const ref of refs) assert.ok(!JSON.stringify(App.page.getState()).includes(ref), ref);
     assert.equal(calls, 0, "no action calls caseSummary");
