@@ -1106,16 +1106,22 @@
       "bank",
       "banks",
       "banking",
+      "hdfcbank",
+      "icicibank",
+      "axisbank",
+      "sbibank",
       "sbi",
       "hdfc",
       "icici",
       "axis",
       "insurance",
       "mutual fund",
+      "mutual funds",
       "credit card",
       "credit cards",
       "बैंक",
       "बैंकों",
+      "बैंको",
       "बैंकिंग",
       "बीमा",
       "इंश्योरेंस"
@@ -1292,6 +1298,7 @@
       "kind": "url",
       "value": "https://sancharsaathi.gov.in/sfc/",
       "windowDays": 30,
+      "windowSource": "chakshu",
       "label": {
         "en": "Report the call, SMS or WhatsApp message on Chakshu (Sanchar Saathi). DoT uses the reports to find misuse; it does not act on each one.",
         "hi": "कॉल, SMS या WhatsApp संदेश की शिकायत चक्षु (संचार साथी) पर करें। DoT इन शिकायतों से गड़बड़ी पकड़ता है; हर एक पर अलग से कार्रवाई नहीं करता।"
@@ -1310,9 +1317,10 @@
         "en": "Complain about the spam call or SMS by SMS to 1909, or in your telecom operator's app or website.",
         "hi": "स्पैम कॉल या SMS की शिकायत 1909 पर SMS से, या अपनी टेलीकॉम कंपनी के ऐप या वेबसाइट पर करें।"
       },
+      "windowSource": "pib_tcccpr_2025",
       "sources": [
-        "trai_ucc_faq",
-        "pib_tcccpr_2025"
+        "pib_tcccpr_2025",
+        "trai_ucc_faq"
       ]
     },
     {
@@ -1439,8 +1447,8 @@
         "within": 5,
         "transactionsTo": "2027-12-31",
         "conditions": {
-          "en": "If the loss came from your own negligence: an individual or sole proprietor with a gross loss up to ₹50,000 can get 85% of the net loss or ₹25,000, whichever is less, once in a lifetime, if the bank finds the loss bona fide and you reported it on 1930 or cybercrime.gov.in and to the bank within 5 calendar days. The bank responds within 45 days (60 for cross-border).",
-          "hi": "अगर नुकसान आपकी अपनी लापरवाही से हुआ: ₹50,000 तक के कुल नुकसान पर कोई व्यक्ति या एकल मालिक, जीवन में एक बार, शुद्ध नुकसान का 85% या ₹25,000, जो कम हो, पा सकता है, अगर बैंक नुकसान को सच्चा माने और आपने 5 कैलेंडर दिनों के अंदर 1930 या cybercrime.gov.in पर और बैंक को बताया हो। बैंक 45 दिन में (विदेशी लेन-देन पर 60 दिन) जवाब देता है।"
+          "en": "If the loss came from your own negligence: an individual or sole proprietor with a gross loss up to ₹50,000 can get 85% of the net loss or ₹25,000, whichever is less, once in a lifetime, if the bank finds the loss bona fide and you reported it on 1930 or cybercrime.gov.in and to the bank within 5 calendar days. The bank responds within 45 calendar days (60 for cross-border).",
+          "hi": "अगर नुकसान आपकी अपनी लापरवाही से हुआ: ₹50,000 तक के कुल नुकसान पर कोई व्यक्ति या एकल मालिक, जीवन में एक बार, शुद्ध नुकसान का 85% या ₹25,000, जो कम हो, पा सकता है, अगर बैंक नुकसान को सच्चा माने और आपने 5 कैलेंडर दिनों के अंदर 1930 या cybercrime.gov.in पर और बैंक को बताया हो। बैंक 45 कैलेंडर दिनों में (विदेशी लेन-देन पर 60 दिन) जवाब देता है।"
         }
       },
       "source": "rbi_2026_167"

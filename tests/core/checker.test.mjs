@@ -151,7 +151,8 @@ test("claim words match whole words only", () => {
   const bankrupt = ok({ text: "He went bankrupt last year", ...call });
   assert.deepEqual(bankrupt.claims, []);
   assert.ok(!ids(bankrupt).includes("bfsi_not_1600"));
-  for (const text of ["Calling from SBI net banking", "Calling from your bank", "Calling about bank accounts", "बैंकिंग विभाग से बोल रहा हूं"]) {
+  for (const text of ["Calling from SBI net banking", "Calling from your bank", "Calling about bank accounts", "बैंकिंग विभाग से बोल रहा हूं",
+    "Invest in mutual funds now", "HDFCBank: your account", "ICICIBank calling", "बैंको से बात हुई"]) {
     assert.deepEqual(ok({ text, ...call }).claims, ["bfsi"], text);
   }
 });

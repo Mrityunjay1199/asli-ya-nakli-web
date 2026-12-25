@@ -88,7 +88,7 @@ test("incident and bank message dates: invalid, future and order refusals name t
 
 test("1909 and Chakshu deadlines: incident + 6 and + 29 days, with weekday and days left", () => {
   const spam = ok({ situation: "spam_commercial", incidentDate: "2027-01-05" }).steps[0];
-  assert.deepEqual(spam.deadline, { date: "2027-01-11", weekday: "Monday", daysLeft: 1, passed: false, rule: "calendar_days_incident_day_1", source: "trai_ucc_faq" });
+  assert.deepEqual(spam.deadline, { date: "2027-01-11", weekday: "Monday", daysLeft: 1, passed: false, rule: "calendar_days_incident_day_1", source: "pib_tcccpr_2025" });
   const fraud = ok({ situation: "attempted_fraud", incidentDate: "2027-01-05" }).steps[0];
   assert.deepEqual(fraud.deadline, { date: "2027-02-03", weekday: "Wednesday", daysLeft: 24, passed: false, rule: "calendar_days_incident_day_1", source: "chakshu" });
   assert.equal(ok({ situation: "attempted_fraud" }).steps[0].deadline, undefined);
@@ -130,6 +130,8 @@ test("RBI 2017 with a bank message date: Mon–Sat working days, Sunday skipped,
   assert.deepEqual(r.rbi.limitedRule, old.limitedRule);
   assert.deepEqual(r.rbi.scope, old.scope);
   assert.equal(r.rbi.source, "rbi_2017");
+  assert.match(r.rbi.notCovered.en, /not checked/u);
+  assert.match(r.rbi.notCovered.en, /ask your bank/u);
   assert.equal(r.rbi.oneTimeRelief, undefined);
   assert.deepEqual(noteIds(r.notes), ["workingDays", "holidays"]);
   const later = ok({ situation: "money_lost", incidentDate: "2026-12-30", bankMessageDate: "2027-01-02", today: "2027-01-02" });
@@ -156,6 +158,11 @@ test("RBI 2027 on 1 Jan 2027: 5 calendar days, appliesTo, notCovered, scope and 
   assert.deepEqual(r.rbi.scope, neu.scope);
   assert.deepEqual(r.rbi.afterRule, neu.afterRule);
   assert.equal(r.rbi.source, "rbi_2026_167");
+  assert.match(r.rbi.notCovered.en, /not checked/u);
+  assert.match(r.rbi.notCovered.en, /ask your bank/u);
+  for (const kind of ["small finance banks", "payments banks", "regional rural banks", "local area banks"]) {
+    assert.ok(r.rbi.notCovered.en.includes(kind) && r.rbi.appliesTo.en.includes(kind), kind);
+  }
   assert.deepEqual(r.rbi.oneTimeRelief, {
     reportBy: { date: "2027-01-05", weekday: "Tuesday", daysLeft: 3, passed: false },
     maxGrossLoss: 50000,
@@ -163,7 +170,7 @@ test("RBI 2027 on 1 Jan 2027: 5 calendar days, appliesTo, notCovered, scope and 
     cap: 25000,
     conditions: neu.oneTimeRelief.conditions,
   });
-  for (const bit of ["₹50,000", "85%", "₹25,000", "once in a lifetime", "1930", "cybercrime.gov.in", "5 calendar days", "45 days", "60"]) {
+  for (const bit of ["₹50,000", "85%", "₹25,000", "once in a lifetime", "1930", "cybercrime.gov.in", "5 calendar days", "45 calendar days", "60"]) {
     assert.ok(r.rbi.oneTimeRelief.conditions.en.includes(bit), bit);
   }
   assert.deepEqual(r.notes, []);
@@ -177,6 +184,26 @@ test("RBI 2026-12-31 vs 2027-01-01 picks the rule by transaction date; 2027-12-3
   const after = ok({ ...late, incidentDate: "2028-01-01" });
   assert.equal(after.rbi.rule, "rbi_2027");
   assert.equal(after.rbi.oneTimeRelief, undefined);
+});
+
+test("passed RBI 2017 dates keep the notes in order with passed last", () => {
+  const r = ok({ situation: "money_lost", incidentDate: "2026-12-26", today: "2027-01-07" });
+  assert.deepEqual(r.rbi.zeroLiabilityBy, { date: "2026-12-30", weekday: "Wednesday", daysLeft: -8, passed: true });
+  assert.deepEqual(r.rbi.limitedLiabilityBy, { date: "2027-01-04", weekday: "Monday", daysLeft: -3, passed: true });
+  assert.deepEqual(noteIds(r.notes), ["bankDateMissing", "workingDays", "holidays", "passed"]);
+  const onlyZero = ok({ situation: "money_lost", incidentDate: "2026-12-26", today: "2027-01-02" });
+  assert.equal(onlyZero.rbi.zeroLiabilityBy.passed, true);
+  assert.equal(onlyZero.rbi.limitedLiabilityBy.passed, false);
+  assert.equal(noteIds(onlyZero.notes).at(-1), "passed");
+});
+
+test("the relief report-by date passes on the day after its 5-day window", () => {
+  const last = ok({ situation: "money_lost", incidentDate: "2027-01-01", today: "2027-01-05" });
+  assert.equal(last.rbi.oneTimeRelief.reportBy.passed, false);
+  assert.deepEqual(last.notes, []);
+  const next = ok({ situation: "money_lost", incidentDate: "2027-01-01", today: "2027-01-06" });
+  assert.deepEqual(next.rbi.oneTimeRelief.reportBy, { date: "2027-01-05", weekday: "Tuesday", daysLeft: -1, passed: true });
+  assert.deepEqual(noteIds(next.notes), ["passed"]);
 });
 
 test("a passed RBI date adds the passed note", () => {

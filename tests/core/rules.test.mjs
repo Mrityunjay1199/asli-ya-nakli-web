@@ -115,6 +115,17 @@ test("each Sign has patterns in en, hi and Hinglish and explanations in en and h
   for (const s of pack.senderSigns) assert.equal(s.severity, "medium", s.id);
 });
 
+test("each channel with a window names a window source whose Rule pack map row states that window", () => {
+  const windowed = pack.channels.filter((/** @type {{windowDays?: number}} */ c) => c.windowDays);
+  assert.deepEqual(windowed.map((/** @type {{id: string}} */ c) => c.id).sort(), ["chakshu", "ucc_1909"]);
+  for (const c of windowed) {
+    assert.ok(c.sources.includes(c.windowSource), c.id);
+    assert.equal(c.sources[0], c.windowSource, `${c.id}: the first link shown is the window source`);
+    const row = facts.split("\n").find((line) => line.startsWith(`| \`${c.windowSource}\` |`));
+    assert.ok(row, c.windowSource);
+    assert.match(row, new RegExp(`\\b${c.windowDays}[- ]days?\\b`, "u"), `${c.id}: ${row}`);
+  }
+});
 test("the partner trigger and its extras name existing Signs", () => {
   const ids = new Set(pack.signs.map((/** @type {{id: string}} */ s) => s.id));
   const nijama = pack.partner.nijama;

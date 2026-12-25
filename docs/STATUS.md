@@ -10,6 +10,7 @@
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
 ## Wording review list (owner approves before hosting, Req 8.4)
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). New page, network and dialog text is added here as it is written.
+- Changed after D-009: `rbiLiability[rbi_2027].oneTimeRelief.conditions` now says "45 calendar days" / "45 कैलेंडर दिनों में" (was "45 days" / "45 दिन में"), to match the RBI text (K-044).
 
 ## Machines
 - Laptop: `~/Personal/asli-ya-nakli-web`. PC: WSL `~/Personal/asli-ya-nakli-web` (to set up when the PC is back online).

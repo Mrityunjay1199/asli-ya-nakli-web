@@ -25,6 +25,8 @@ test("windowEnd counts the first date as day 1", () => {
   assert.equal(windowEnd("2027-01-01", 7), "2027-01-07");
   assert.equal(windowEnd("2026-12-25", 30), "2027-01-23");
   assert.equal(windowEnd("2027-01-01", 1), "2027-01-01");
+  assert.equal(windowEnd("2028-02-25", 7), "2028-03-02");
+  assert.equal(windowEnd("2028-02-01", 30), "2028-03-01");
 });
 
 test("addWorkingDays counts Monday to Saturday after the given date", () => {
@@ -33,6 +35,7 @@ test("addWorkingDays counts Monday to Saturday after the given date", () => {
   assert.equal(addWorkingDays("2026-12-31", 3), "2027-01-04");
   assert.equal(addWorkingDays("2027-01-02", 1), "2027-01-04");
   assert.equal(addWorkingDays("2027-01-03", 1), "2027-01-04");
+  assert.equal(addWorkingDays("2028-02-26", 3), "2028-03-01");
 });
 
 test("dateInfo gives weekday, days left and passed", () => {

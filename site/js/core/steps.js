@@ -139,7 +139,7 @@ export function getReportSteps(input, rules) {
     const step = { order: i + 1, channelId: ch.id, label: ch.label, value: ch.value, kind: ch.kind, sources: ch.sources, notes: [] };
     if (ch.windowDays && incidentDate !== undefined) {
       const info = dateInfo(windowEnd(incidentDate, ch.windowDays), today);
-      step.deadline = { ...info, rule: "calendar_days_incident_day_1", source: ch.sources[0] };
+      step.deadline = { ...info, rule: "calendar_days_incident_day_1", source: ch.windowSource };
       if (info.passed) step.notes.push(note(rules, "passed"));
     }
     if (ch.id === "ucc_1909") step.notes.push(note(rules, "dndUnregistered"));
