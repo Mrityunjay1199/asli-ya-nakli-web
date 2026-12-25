@@ -76,13 +76,20 @@ const FIRST = `(() => {
 })()`;
 
 // peer-ready R1.2: each example button fills the form, checks and puts focus on the result.
+// The first button shows whole; after a click the verdict has focus and is on screen; no request.
 const EXAMPLES_RUN = `(async () => {
   const out = [];
+  const row = document.getElementById("examples-list").getBoundingClientRect();
+  const first = document.querySelector("#examples-list button").getBoundingClientRect();
+  const firstWhole = first.left >= row.left - 1 && first.right <= row.right + 1;
   for (const b of document.querySelectorAll("#examples-list button")) {
+    window.scrollTo(0, 0);
+    const before = performance.getEntriesByType("resource").length;
     b.click();
-    await new Promise((r) => setTimeout(r, 50));
-    const res = document.getElementById("check-result");
-    out.push({ label: b.textContent, shown: !res.hidden && res.querySelector(".verdict") !== null, focused: document.activeElement === res });
+    await new Promise((r) => setTimeout(r, 100));
+    const v = document.querySelector("#check-result .verdict h3");
+    const top = v ? v.getBoundingClientRect().top : -1;
+    out.push({ label: b.textContent, firstWhole, focused: document.activeElement === v, verdictOnScreen: top >= 0 && top < innerHeight, requests: performance.getEntriesByType("resource").length - before });
   }
   return out;
 })()`;
@@ -157,10 +164,12 @@ try {
       if (f.nsMuted !== "#4b5563") failed = true;
       if (!f.checkButtonVisible || f.scrollY !== 0 || !f.detailsClosed || f.bodyBg !== "rgb(243, 244, 246)" || !f.cards || !layoutOk) failed = true;
     }
-    await run(`document.getElementById("lang-toggle").click()`);
-    const ex = await run(EXAMPLES_RUN);
-    console.log(`examples at ${size.width}px:`, JSON.stringify(ex));
-    if (ex.length !== 5 || ex.some((x) => !x.shown || !x.focused)) failed = true;
+    for (const lang of ["hi", "en"]) {
+      if (lang === "en") await run(`document.getElementById("lang-toggle").click()`);
+      const ex = await run(EXAMPLES_RUN);
+      console.log(`${lang} examples at ${size.width}px:`, JSON.stringify(ex));
+      if (ex.length !== 5 || ex.some((x) => !x.firstWhole || !x.focused || !x.verdictOnScreen || x.requests !== 0)) failed = true;
+    }
     await run(`document.getElementById("check-more").open = false`);
     const usable = await run(FILL);
     console.log(`page usable at ${size.width}px:`, JSON.stringify(usable));

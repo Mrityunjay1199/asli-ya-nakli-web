@@ -125,7 +125,7 @@ export class PageUi {
     if (!r.ok) this.showError("check", r);
   }
   /**
-   * Fill the check form with an example, run the check and put focus on the result (R1.2).
+   * Fill the check form with an example, run the check and put focus on the result's verdict (R1.2, K-079).
    * @param {import("./examples.js").Example} e
    */
   onExample(e) {
@@ -136,7 +136,11 @@ export class PageUi {
     this.byId("check-number-kind").checked = e.numberKind === "ten_digit";
     if (e.channel || e.header || e.numberKind) this.byId("check-more").open = true;
     this.onCheck();
-    this.byId("check-result").focus();
+    // Focus the verdict, the panel's first heading: a short, named announcement, and
+    // the panel's top is scrolled into view so the verdict is seen first.
+    const panel = this.byId("check-result");
+    panel.querySelector("h3")?.focus({ preventScroll: true });
+    panel.scrollIntoView?.({ block: "start" });
   }
 
   onSteps() {

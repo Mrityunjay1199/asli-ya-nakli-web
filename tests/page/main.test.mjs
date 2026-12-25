@@ -255,7 +255,10 @@ test("an example button fills the form, opens More details, checks and focuses t
   assert.equal(doc.getElementById("check-more").open, true);
   assert.equal(ui.shown.check.verdict, "do_not_respond");
   assert.equal(doc.getElementById("check-result").hidden, false);
-  assert.equal(doc.getElementById("check-result").focused, true);
+  const verdict = doc.getElementById("check-result").querySelector("h3");
+  assert.equal(verdict.textContent, STRINGS.verdict_do_not_respond.en);
+  assert.equal(verdict.getAttribute("tabindex"), "-1");
+  assert.equal(verdict.focused, true);
   list.children[3].dispatch("click");
   assert.equal(doc.getElementById("check-number-kind").checked, true);
   assert.equal(doc.getElementById("check-header").value, "");

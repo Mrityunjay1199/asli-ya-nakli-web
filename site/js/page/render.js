@@ -135,7 +135,8 @@ export function quoteNode(doc, s) {
 export function renderCheck(doc, target, r, lang, rules) {
   const banner = el(doc, "div", undefined, { class: `verdict verdict-${r.verdict}` });
   const words = el(doc, "div");
-  words.append(el(doc, "h3", t(`verdict_${r.verdict}`, lang)));
+  // tabindex -1: an example click moves focus to the verdict (peer-ready R1.2).
+  words.append(el(doc, "h3", t(`verdict_${r.verdict}`, lang), { tabindex: "-1" }));
   if (r.note) words.append(el(doc, "p", r.note[lang], { class: "note" }));
   banner.append(el(doc, "span", r.verdict === "no_signs_found" ? "ⓘ" : "!", { class: "verdict-icon", "aria-hidden": "true" }), words);
   const nodes = [banner];
