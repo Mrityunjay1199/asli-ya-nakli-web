@@ -2,17 +2,17 @@
 
 **Active spec:** `peer-ready` (D-021): Task 0 done; next Task 1. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
 **Next step:** `peer-ready` Task 1 (examples data and pins). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
-**Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan.
+**Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
 - Wording review (D-014, D-023): one pass at the end over every new and changed string on the wording list below (English and Hindi), including the peer-ready examples, the key sentence, the `save_case` dialog and the caller text.
-- Video (D-024): record only after peer-ready is published, with the script in `docs/submission.md`.
-- Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
+- Task 13 (D-016, D-024): edit `docs/submission.md`, record the video after peer-ready is published (under 2 minutes, your voice, script in `docs/submission.md`), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
 ## Owner decisions this session
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
 - D-012 keep Nijama with the new partner text; D-013 Req 6.7 gap accepted as a README limit; D-014 repo public and Pages on now, wording review after; D-015 keep the key; D-016 owner does the Devpost items; D-017 live check also on Vertex Gemini; D-018 Req 6.7 misses of every model accepted as a README limit.
 
+- D-019 UI redesign; D-020 new look approved, whole-link highlight, Hindi first message; D-021 peer-ready; D-022 "AI प्रोवाइडर"; D-023 one wording pass at the end; D-024 order and video after publish; D-025 target 8 Jan.
 ## Wording review list (owner reviews after hosting, D-014; changes are pushed; approval before submission, Req 8.4)
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:
   - `rbiLiability[rbi_2027].oneTimeRelief.conditions`: "45 calendar days" / "45 कैलेंडर दिनों में" (K-044).

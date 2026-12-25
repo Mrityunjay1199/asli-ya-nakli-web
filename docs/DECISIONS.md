@@ -35,6 +35,7 @@ Entries shared by all three repos (web, helpline, radar) carry the same id in ea
 | D-022 | Hindi word for "provider" is "AI प्रोवाइडर" everywhere: `assistant_note` and `assistant_needs_key` change from "AI कंपनी"; `assistant_setup` stays consistent; all on the wording list | Owner chat, 25 Dec 2026 | 2026-12-25 | Accepted |
 | D-023 | The owner reviews all new and changed text (`assistant_greeting`, `assistant_setup`, the changed `assistant_note` line and every peer-ready string) in one pass at the end; work does not wait for it; everything goes on the STATUS wording list | Owner chat, 25 Dec 2026 | 2026-12-25 | Accepted |
 | D-024 | Order: peer-ready Tasks 0–9 first, then Task 13 preparation (submission text, listing row, video script, screenshots, CONTRIBUTING/SECURITY/issue template). The video is recorded only after peer-ready is published. Nothing is submitted and the listing PR is not opened by an agent | Owner chat, 25 Dec 2026 | 2026-12-25 | Accepted |
+| D-025 | Target: submit on Devpost by 8 Jan 2027 (deadline unchanged: 11 Jan 2027, 16:00 UTC) | Owner instruction of 25 Dec 2026 (run brief for peer-ready) | 2026-12-25 | Accepted |
 
 ## Kiro decisions (review pending)
 
