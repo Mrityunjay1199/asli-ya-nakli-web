@@ -53,7 +53,28 @@ test("the instructions say: tool results only, never safe, visitor's language, a
 test("the instructions hold no facts: no phone numbers, deadlines, amounts or links", async () => {
   const ins = (await load()).network.getAgentSpec("asli_guide").instructions;
   for (const c of rules.channels) assert.ok(!ins.includes(c.value), c.value);
-  assert.doesNotMatch(ins.replace(/\{"version":1/gu, "").replace("the first 140 characters", ""), /\b\d{3,}\b|₹|https?:\/\//u);
+  assert.doesNotMatch(ins.replace(/\{"version":1/gu, "").replace("the first 140 characters", "").replace(SITE_URL, ""), /\b\d{3,}\b|₹|https?:\/\//u);
+});
+
+// The site's own address, the one link the caller paragraph may hold (README "Site:" line).
+const SITE_URL = "https://mrityunjay1199.github.io/asli-ya-nakli-web/";
+
+test("the caller paragraph: shared reads and their links, both page-only rules ignored, no unshared tool (peer-ready R2.6, R5.3)", async () => {
+  const ins = (await load()).network.getAgentSpec("asli_guide").instructions;
+  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes(`- Site: ${SITE_URL}\n`), "the paragraph's link is the README's site URL");
+  const line = ins.split("\n").find((l) => l.startsWith("When another site calls you"));
+  assert.ok(line, "the paragraph exists");
+  assert.ok(line.includes("you have no case tools: answer with the check, steps and draft tools and their source links"), "answer with the shared reads and their links");
+  assert.ok(line.includes(`ignore "from today's date in the desk state" and "always give its link"`), "cites both page-only rules by phrase");
+  for (const rule of ["from today's date in the desk state", "always give its link from website_get_desk_state"]) {
+    assert.ok(ins.replace(line, "").includes(rule), `the rule it ignores is still there: ${rule}`);
+  }
+  assert.ok(line.endsWith(`Cases are saved at ${SITE_URL}`), "points to this site's page for saving a case");
+  for (const tool of ["get_desk_state", "get_case", "show_check_on_page", "save_case", "delete_case", "website_"]) {
+    assert.ok(!line.includes(tool), tool);
+  }
+  assert.ok(!ins.includes("work only on this site's own page"));
 });
 
 test("4–6 sample queries, the same in the network and the manifest, including the one it must decline", async () => {

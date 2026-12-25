@@ -27,7 +27,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R2.1 to R2.5 hold, proved by the tests of the design; `scripts/build.sh --check` is clean and regenerated files are committed, never edited by hand; `npm test` and the type check pass with no stale "shares none" left (`grep -rn "shares none\|shares no\|No action is shared\|Share no actions" README.md tests .kiro/specs docs` is empty, except the K-014 row in `docs/DECISIONS.md`, which stays as history and is explained by the new row that supersedes it (`scam-check-site/design.md` line 38 and line 223 are edited)).
   - Requirements: R2.1 to R2.5, R3.1 (replacement part).
 
-- [ ] 4b. Caller paragraph in the network (budget shared with Task 7: record `asli_guide`'s instruction characters before this task)
+- [x] 4b. Caller paragraph in the network (budget shared with Task 7: record `asli_guide`'s instruction characters before this task)
   - Files: `site/asli_ya_nakli.hocon` (and the files `build.sh` regenerates), `tests/site/network.test.mjs`.
   - Done when: R2.6 holds; `scripts/build.sh --check` before and after shows no new warning and the instruction size is reported in the commit body; the paragraph names no tool the caller lacks and says to ignore the desk-state date rule and the `partner_rules` link rule when called by another site (the `partner_rules` text in `site/asli_ya_nakli.hocon`, near line 55, names `website_get_desk_state`, and the date rule near line 91 says "from today's date in the desk state"; cite them by their phrase); a test asserts both, and the K-054 grounding lines that `tests/site/network.test.mjs` pins stay intact when trimming.
   - Requirements: R2.6.
