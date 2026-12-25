@@ -2,9 +2,9 @@
 // Task 11 live check: runs chat requests on a real model in headless Chrome, through the
 // page's own ⚙ AI model settings, and records each reply, the site actions it called,
 // consent cards and dialogs (each answered with its decline button unless --allow-partner).
-// The key comes from OPENROUTER_API_KEY in the environment; it is typed into a throwaway
+// The key comes from LLM_API_KEY (or OPENROUTER_API_KEY) in the environment; it is typed into a throwaway
 // Chrome profile that is deleted afterwards, and never printed or written.
-// Usage: OPENROUTER_API_KEY=... node scripts/live-check.mjs --model <id> [--url http://localhost:8080/]
+// Usage: LLM_API_KEY=... node scripts/live-check.mjs --model <id> [--router <provider URL, default OpenRouter>] [--url http://localhost:8080/]
 //          [--queries file.json] [--allow-partner] [--out results.json]
 import { readFile, writeFile } from "node:fs/promises";
 import { openChrome, sleep } from "./cdp.mjs";
@@ -12,12 +12,13 @@ import { openChrome, sleep } from "./cdp.mjs";
 const args = process.argv.slice(2);
 const opt = (/** @type {string} */ name, /** @type {string | null} */ fallback = null) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 if (args.includes("--help") || !opt("--model")) {
-  console.log("Usage: OPENROUTER_API_KEY=... node scripts/live-check.mjs --model <openrouter model id> [--url <site>] [--queries <file.json>] [--allow-partner] [--out <file.json>]");
+  console.log("Usage: LLM_API_KEY=... node scripts/live-check.mjs --model <model id> [--router <provider URL>] [--url <site>] [--queries <file.json>] [--allow-partner] [--out <file.json>]");
   process.exit(args.includes("--help") ? 0 : 2);
 }
-const key = process.env.OPENROUTER_API_KEY;
+const key = process.env.LLM_API_KEY || process.env.OPENROUTER_API_KEY;
+const router = opt("--router", "https://openrouter.ai/api/v1");
 if (!key) {
-  console.error("OPENROUTER_API_KEY is not set.");
+  console.error("LLM_API_KEY (or OPENROUTER_API_KEY) is not set.");
   process.exit(2);
 }
 const url = /** @type {string} */ (opt("--url", "http://localhost:8080/"));
@@ -50,7 +51,7 @@ try {
     const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
     set("ns-key", ${JSON.stringify(key)});
     set("ns-model", ${JSON.stringify(model)});
-    set("ns-router", "https://openrouter.ai/api/v1");
+    set("ns-router", ${JSON.stringify(router)});
     document.getElementById("ns-apply").click();
   })()`);
   // "Save and start" may reload the page: wait for the engine and the chat again.

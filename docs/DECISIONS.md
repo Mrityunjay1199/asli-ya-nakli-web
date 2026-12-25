@@ -27,6 +27,7 @@ Entries shared by all three repos (web, helpline, radar) carry the same id in ea
 | D-014 | Make the repo public now and turn on GitHub Pages (Source: GitHub Actions). Supersedes the "public at Task 12 after wording approval" order of D-004/D-011/Req 8.4: the owner reviews the wording list after hosting and sends changes, which are pushed | Owner choice ("apply all the recommendations") | 2026-12-25 | Accepted |
 | D-015 | Keep the current OpenRouter key; no rotation | The leaked profile copy stayed on this laptop and was deleted (K-059) | 2026-12-25 | Accepted |
 | D-016 | The owner edits `docs/submission.md`, records the video and checks the Devpost rules page himself (Task 13) | Owner choice | 2026-12-25 | Accepted |
+| D-017 | Run the Task 11 live check also on Vertex AI Gemini (`gemini-3.5-flash-lite`, asia-south1, the helpline GCP project), one run, expected under ₹10. Supersedes D-010's "OpenRouter only" for the live check; the default model stays Otari | OpenRouter's daily free-model limit stopped the second model; Gemini is a fairer tool-calling test | 2026-12-25 | Accepted |
 
 ## Kiro decisions (review pending)
 
