@@ -1,13 +1,12 @@
 // Minimal Chrome DevTools Protocol client for the check scripts: starts headless Chrome
 // with a throwaway profile and talks to its first page over Node's built-in WebSocket.
 // The profile can hold what was typed into the page (the live check types a key), so it
-// is removed on every way out that Node can catch: close(), Ctrl-C, SIGTERM, SIGHUP and
-// uncaught errors. Chrome runs in its own process group, and the whole group is killed
+// is removed on every way out that Node can catch: close(), Ctrl-C (also pressed twice),
+// SIGTERM, SIGHUP and uncaught errors. Chrome runs in its own process group, and the whole group is killed
 // and awaited before the profile is removed, because Chrome's child processes would
 // otherwise write the profile again. A SIGKILL of node itself cannot be cleaned up.
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -21,7 +20,7 @@ const SIGNALS = /** @type {const} */ ({ SIGINT: 2, SIGTERM: 15, SIGHUP: 1 });
  * @param {{chrome?: string, port?: number}} [opts]
  */
 export async function openChrome({ chrome = "google-chrome", port = 9333 } = {}) {
-  const profile = await mkdtemp(path.join(tmpdir(), "asli-chrome-"));
+  const profile = mkdtempSync(path.join(tmpdir(), "asli-chrome-"));
   const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore", detached: true });
   const exited = new Promise((r) => proc.once("exit", r));
   const killGroup = () => {
@@ -31,13 +30,16 @@ export async function openChrome({ chrome = "google-chrome", port = 9333 } = {})
       // Already gone.
     }
   };
-  /** Kill Chrome's whole group, wait for it (up to 3 s), then remove the profile. */
-  const cleanup = async () => {
-    killGroup();
-    if (proc.exitCode === null && proc.signalCode === null) await Promise.race([exited, sleep(3000)]);
-    await sleep(200);
-    rmSync(profile, { recursive: true, force: true });
-  };
+  /** @type {Promise<void> | null} */
+  let cleaning = null;
+  /** Kill Chrome's whole group, wait for it (up to 3 s), then remove the profile. Runs once; later calls wait for it. */
+  const cleanup = () =>
+    (cleaning ??= (async () => {
+      killGroup();
+      if (proc.exitCode === null && proc.signalCode === null) await Promise.race([exited, sleep(3000)]);
+      await sleep(200);
+      rmSync(profile, { recursive: true, force: true });
+    })());
   /** Last resort on a plain exit: no waiting is possible here. */
   const onExit = () => {
     killGroup();
@@ -53,7 +55,8 @@ export async function openChrome({ chrome = "google-chrome", port = 9333 } = {})
     void cleanup().finally(() => process.exit(1));
   };
   handlers.push(["uncaughtException", fail], ["unhandledRejection", fail]);
-  for (const [name, fn] of handlers) process.once(/** @type {any} */ (name), fn);
+  // process.on, not once: a second Ctrl-C during cleanup waits for the same cleanup.
+  for (const [name, fn] of handlers) process.on(/** @type {any} */ (name), fn);
   let wsUrl = "";
   for (let i = 0; i < 50 && !wsUrl; i++) {
     try {
