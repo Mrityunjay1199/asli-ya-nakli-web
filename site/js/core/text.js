@@ -151,7 +151,8 @@ export function clauses(norm, continuers) {
  * each side, with the matched words themselves and their offset in the quote. The
  * matched words end where the next normalised character starts (or at the end of the
  * text), so a combining mark that normalisation dropped, such as a nukta, stays inside;
- * trailing spaces and zero-width characters are left out.
+ * trailing spaces, U+200B, U+2060 and U+FEFF are left out (ZWJ and ZWNJ belong to
+ * the letter before them and stay). `around` should be at least 1.
  * @param {Normalised} n
  * @param {number} normStart
  * @param {number} normEnd exclusive
@@ -167,7 +168,7 @@ export function quoteWithMatch(n, normStart, normEnd, around = 4) {
   const m1 = normEnd < map.length ? map[normEnd] : original.length;
   let s = m0;
   const last = map[normEnd - 1];
-  // Same end as before (quotes do not change); the word loop below always runs past m1.
+  // Same end as before, so quotes do not change; with around >= 1 the word loop runs past m1.
   let e = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;
   const isSpace = (/** @type {string} */ c) => /\s/u.test(c);
   for (let k = 0; k < around; ) {
@@ -190,12 +191,12 @@ export function quoteWithMatch(n, normStart, normEnd, around = 4) {
   }
   const raw = original.slice(s, e);
   const lead = raw.length - raw.trimStart().length;
-  return { quote: raw.trim(), matched: original.slice(m0, m1).replace(/[\s\u200B-\u200D\u2060\uFEFF]+$/u, ""), matchedAt: m0 - s - lead };
+  return { quote: raw.trim(), matched: original.slice(m0, Math.min(m1, e)).replace(/[\s\u200B\u2060\uFEFF]+$/u, ""), matchedAt: m0 - s - lead };
 }
 
 /**
  * Cut a quote from the original text: the matched span plus up to `around` words
- * on each side.
+ * on each side. Kept as the stable API the sibling repos copy.
  * @param {Normalised} n
  * @param {number} normStart
  * @param {number} normEnd exclusive

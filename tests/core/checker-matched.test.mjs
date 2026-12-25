@@ -44,7 +44,7 @@ test("matched sits in the quote at matchedAt, for every Sign of every fixture an
         assert.ok(s.matched.length > 0, text);
         assert.ok(text.includes(s.matched), `${s.matched} not in ${text}`);
         assert.equal(s.quote.slice(s.matchedAt, s.matchedAt + s.matched.length), s.matched, `${s.id}: ${text}`);
-        assert.doesNotMatch(s.quote.slice(s.matchedAt + s.matched.length), /^\p{M}/u, `${s.id} cut before a mark: ${text}`);
+        assert.doesNotMatch(s.quote.slice(s.matchedAt + s.matched.length), /^[\p{M}\u200C\u200D]/u, `${s.id} cut inside a grapheme: ${text}`);
       }
     }
   }
@@ -60,6 +60,13 @@ test("a trailing nukta stays inside matched, decomposed or precomposed, also at 
       assert.ok(s.matched.endsWith(ending), `${JSON.stringify(s.matched)} in ${JSON.stringify(text)}`);
       assert.equal(s.quote.slice(s.matchedAt, s.matchedAt + s.matched.length), s.matched);
     }
+  }
+});
+
+test("a word ending in ZWJ or ZWNJ keeps it inside matched", () => {
+  for (const j of ["\u200D", "\u200C"]) {
+    const s = check(`please share OTP${j} now`).signs.find((/** @type {any} */ x) => x.id === "request_credentials");
+    assert.equal(s.matched, `share OTP${j}`);
   }
 });
 
