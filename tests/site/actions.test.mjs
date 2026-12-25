@@ -72,6 +72,25 @@ test("each read gives the page's own result for the model and leaves the page as
   assert.deepEqual(focusedIds(), []);
 });
 
+test("check_message gives the Bank link Sign for the kyc_sms example, and none for a .bank.in link (india-depth R3.5, R3.7)", async () => {
+  const { EXAMPLES } = await import("../../site/js/page/examples.js");
+  const reg = await registry();
+  const kyc = /** @type {any} */ (EXAMPLES.find((e) => e.id === "kyc_sms"));
+  const check = await run(reg, "check_message", { text: kyc.text, channel: kyc.channel, header: kyc.header });
+  assert.deepEqual(check.signs.map((/** @type {any} */ s) => s.id), ["kyc_block", "suspicious_link", "bank_link_not_bank_in", "alert_on_promo_header"]);
+  const sign = check.signs.find((/** @type {any} */ s) => s.id === "bank_link_not_bank_in");
+  const pack = rules.linkSigns.find((/** @type {any} */ s) => s.id === "bank_link_not_bank_in");
+  const src = rules.sources.rbi_bank_in_2025;
+  assert.deepEqual(sign.sources, [{ title: src.title.en, url: src.url }], "the source id becomes a link");
+  assert.deepEqual(sign.explain, pack.explain);
+  assert.equal(sign.severity, "medium");
+  assert.equal(sign.matched, "http://bank-kyc.example", "matched is the whole link");
+  assert.equal(sign.quote.slice(sign.matchedAt, sign.matchedAt + sign.matched.length), sign.matched);
+  const official = await run(reg, "check_message", { text: "Your bank KYC is due, update at https://www.sbi.bank.in/kyc" });
+  const ids = official.signs.map((/** @type {any} */ s) => s.id);
+  assert.ok(ids.includes("suspicious_link"), "a .bank.in link still gets suspicious_link");
+  assert.ok(!ids.includes("bank_link_not_bank_in"), "and no Bank link Sign");
+});
 test("no read but get_case returns a case's reference numbers", async () => {
   const reg = await registry();
   arrangeCase({ refs: ["NCRP-31501270099", "PRIVATE-REF-7"] });

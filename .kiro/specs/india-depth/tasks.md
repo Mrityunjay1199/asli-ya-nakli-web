@@ -17,7 +17,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: R3.2 to R3.5 and R3.7 hold, proved by the table-driven tests of the design (every case of R3.3, SBI Life, HDFC Life and Axis Mutual Fund give no Sign); `findLinks` returns offsets in the normalised text and a test shows the quote; no output says safe or genuine.
   - Requirements: R3.2 to R3.5, R3.7.
 
-- [ ] 3. The Sign on the page and through the assistant
+- [x] 3. The Sign on the page and through the assistant
   - Files: `tests/page/examples.test.mjs` (the `kyc_sms` pin, with a K-row), `tests/page/main.test.mjs` (example-button count and `EXAMPLES[1]` stay), `tests/site/actions.test.mjs`, `site/js/i18n.js` only if the result panel needs a string.
   - Done when: the new Sign is added after the text Signs and before the sender Signs, so the `kyc_sms` pin becomes `["kyc_block","suspicious_link","bank_link_not_bank_in","alert_on_promo_header"]`; the `kyc_sms` example shows the new Sign with the quoted link and its source on the page and through `check_message`; a `.bank.in` link still gets `suspicious_link` and no Bank link Sign.
   - Requirements: R1.2, R3.5, R3.7.

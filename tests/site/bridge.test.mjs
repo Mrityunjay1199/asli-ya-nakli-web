@@ -90,6 +90,20 @@ test("each shared read returns what the page's own Page method returns, refusals
   }
   assert.ok(refusals >= 2, "refusals are covered");
 });
+test("the bridge's check_message returns the Bank link Sign for the kyc_sms example, like the page action (india-depth R3.7)", async () => {
+  const { byName } = await load();
+  const own = await pageActions();
+  const { EXAMPLES } = await import("../../site/js/page/examples.js");
+  const kyc = /** @type {any} */ (EXAMPLES.find((e) => e.id === "kyc_sms"));
+  const input = { text: kyc.text, channel: kyc.channel, header: kyc.header };
+  const got = await byName.check_message.execute(input);
+  const sign = got.signs.find((/** @type {any} */ s) => s.id === "bank_link_not_bank_in");
+  const src = pack.sources.rbi_bank_in_2025;
+  assert.deepEqual(sign.sources, [{ title: src.title.en, url: src.url }]);
+  assert.equal(sign.matched, "http://bank-kyc.example");
+  assert.deepEqual(sign.explain, pack.linkSigns.find((/** @type {any} */ s) => s.id === "bank_link_not_bank_in").explain);
+  assert.deepEqual(got, await own.check_message.execute(input), "same result as the page's own action");
+});
 test("no shared read touches storage: CaseStore is never read or written, localStorage never reached (R2.3, K-072)", async () => {
   let getter = 0;
   const calls = { read: 0, write: 0 };
