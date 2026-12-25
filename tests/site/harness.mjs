@@ -102,13 +102,16 @@ export function context(loaded, reg, model, confirm) {
 }
 
 /**
- * The front agent's tool for a website action.
+ * An agent's tool for a website action: the named agent's, or else the first agent's that
+ * lists it (after the split, only cases_agent lists save_case and delete_case).
  * @param {any} loaded
  * @param {any} ctx
  * @param {string} name without "website_"
+ * @param {string} [agent]
  */
-export async function tool(loaded, ctx, name) {
-  const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+export async function tool(loaded, ctx, name, agent) {
+  const listing = loaded.config.tools.find((/** @type {any} */ a) => (a.tools || []).includes(`website_${name}`));
+  const spec = loaded.network.getAgentSpec(agent ?? listing?.name ?? loaded.network.findFrontMan());
   const table = await buildToolTable(ctx, spec, [], null);
   return table.toolByName.get(`website_${name}`);
 }

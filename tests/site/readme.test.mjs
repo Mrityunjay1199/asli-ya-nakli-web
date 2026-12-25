@@ -58,3 +58,14 @@ test("the README limits list names the writes without a dialog, the CSP limit an
   assert.ok((await stat(root("site/bridge/bridge-actions.js"))).isFile(), "bridge-actions.js shares the three reads");
   for (const name of ["delete_case", "save_case"]) assert.ok(Object.keys(AssistantMount.DIALOGS).includes(name), name);
 });
+test("the README's two agents match the network, and its timing points to the measurement (peer-ready R5)", async () => {
+  const { config, manifest } = await load();
+  const website = (/** @type {string} */ name) => (config.tools.find((/** @type {any} */ a) => a.name === name).tools || []).filter((/** @type {string} */ t) => t.startsWith("website_")).map((/** @type {string} */ t) => t.slice(8));
+  assert.ok(readme.includes("`asli_guide` calls every action except `save_case` and `delete_case`; it hands those to `cases_agent`"));
+  assert.deepEqual(website("asli_guide").sort(), manifest.actions.agentTools.filter((/** @type {string} */ n) => !["save_case", "delete_case"].includes(n)).sort());
+  assert.ok(readme.includes("`cases_agent` also reads `get_desk_state` and `get_case`."));
+  assert.deepEqual(website("cases_agent").sort(), ["delete_case", "get_case", "get_desk_state", "save_case"]);
+  assert.ok(readme.includes("the hand-over adds about 1 to 1.5 s to a save or delete (`docs/research/live-check.md`)"));
+  const live = await readFile(root("docs/research/live-check.md"), "utf8");
+  assert.ok(live.includes("## Case actions: one agent vs two (peer-ready Task 7)"));
+});

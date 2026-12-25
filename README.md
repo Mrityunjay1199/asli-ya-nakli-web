@@ -59,7 +59,9 @@ site/js/page/          App.page state and operations, rendering, the page's form
                        confirmation dialog (review-dialog.js)
 site/site-actions.js   the eight assistant actions, thin wrappers over App.page
 site/site.js           boots the challenge runtime, reviews actions before they run
-site/asli_ya_nakli.hocon   the agent network (built to asli_ya_nakli.network.json)
+site/asli_ya_nakli.hocon   the agent network (built to asli_ya_nakli.network.json): the front
+                       agent asli_guide, and cases_agent, the only agent that can save or
+                       delete a case
 site/runtime/          challenge runtime, copied unchanged (docs/SOURCES.md)
 ```
 
@@ -81,6 +83,8 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 | `draft_complaint` | read | 1909 or Chakshu text |
 | `save_case` | irreversible | saves a case in this browser after the visitor confirms in a dialog |
 | `delete_case` | irreversible | deletes one case after the visitor confirms in a dialog |
+
+`asli_guide` calls every action except `save_case` and `delete_case`; it hands those to `cases_agent` with every detail in one request, because `cases_agent` cannot see the chat. `cases_agent` also reads `get_desk_state` and `get_case`. Measured on Gemini 3.5 Flash-Lite, the hand-over adds about 1 to 1.5 s to a save or delete (`docs/research/live-check.md`).
 
 "Delete all cases" is a page-only button.
 

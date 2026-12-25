@@ -73,3 +73,19 @@ Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from
 - Small free models follow the tool flow well (right action, right arguments, `channel: "call"`, `numberKind`, dates from the desk state, the dialog and the consent card), but still add their own judgement ("scam", "fake") and generic advice. The site's own verdicts, quotes, sources, deadlines and drafts were passed on correctly; steps were too, except where a model mixed its own advice into them (Hinglish request).
 - The decline query was declined on model 1 and model 3.
 - No reply showed a deadline or date that no action returned. Three replies (model 1, samples 1 and 2; model 2, sample 2) named reporting channels without calling get_report_steps.
+## Case actions: one agent vs two (peer-ready Task 7)
+Run on 25 Dec 2026 (IST, about 23:10 to 23:25) on the laptop, model `google/gemini-3.5-flash-lite` on Vertex AI (`asia-south1`), with `scripts/live-check-vertex.sh --queries docs/research/live-check-cases.json --approve-dialogs --url http://127.0.0.1:8080/`. Each run is a fresh Chrome profile with two requests in order: save "Fake courier call" (2026-12-24, attempted fraud, CHK-123456), then delete it. `--approve-dialogs` presses the confirm button of this page's own dialog. Seconds are whole turn: from sending until the chat shows the turn as over (polled every 250 ms, so up to 0.25 s late).
+- One agent: commit 277fc3b (`asli_guide` lists every action), with only the new `scripts/live-check.mjs`.
+- Two agents: the same commit plus the Task 7 split (`asli_guide` hands save and delete to `cases_agent`), uncommitted working tree.
+
+| Run | One agent: save | One agent: delete | Two agents: save | Two agents: delete |
+|---|---|---|---|---|
+| 1 | 1.8 s, 2 requests | 2.0 s, 3 requests | 3.0 s, 4 requests | 2.8 s, 5 requests |
+| 2 | 1.8 s, 2 requests | 1.8 s, 3 requests | 3.0 s, 4 requests | 3.8 s, 5 requests |
+| 3 | 2.5 s, 2 requests | 1.8 s, 3 requests | not run (request budget) | not run (request budget) |
+| **Mean** | **2.03 s** | **1.87 s** | **3.00 s (1.48×)** | **3.30 s (1.77×)** |
+
+- Every run saved and deleted: each save opened the "Save this case?" dialog with the title, date, what happened and 1 reference, and called `saveCase` once with `{"title":"Fake courier call","date":"2026-12-24","situation":"attempted_fraud","refs":["CHK-123456"]}`; each delete read the desk state, opened the "Delete this saved case?" dialog and called `deleteCase` once with `{"id":"case-1","expectedVersion":1}`; the replies said saved and deleted. The call log holds the calls, not their results.
+- Model requests (counted by `live-check.mjs` from the page's `fetch` to `/chat/completions`): one agent 5 per run (save: model → `save_case` → reply; delete: model → `get_desk_state` → `delete_case` → reply), two agents 9 per run (each action adds one `asli_guide` call and one `cases_agent` call). Total for this measurement: 33 requests (3 × 5 + 2 × 9), under the 40-request budget set for the task; a third two-agent run would have made 42, so it was not run.
+- R5.4: neither case action takes more than twice as long (save 1.48×, delete 1.77×), so the split is kept. The delete is the closer one, and its two runs differ by 1 s; a third run would make the mean firmer.
+- The added time is about 1 to 1.5 s per action on this model; the skill's guesthouse example measured 4 s more for a cancel and 14 s more for a booking on `alibaba/qwen3.8-flash`, which was not measured here (no Otari key, D-010).

@@ -43,7 +43,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R4.1 to R4.5 hold, proved by the tests of the design; `scripts/check.sh` shows P4 as PASS or INFO and its output is in the commit body; screenshot of the dialog in the hand-over.
   - Requirements: R4.
 
-- [ ] 7. Second agent owns the case actions
+- [x] 7. Second agent owns the case actions
   - Files: `scripts/live-check.mjs` (`--approve-dialogs`, `checkSaveCase` in the call log; a queries file for `--queries`), `site/asli_ya_nakli.hocon` (and the files `build.sh` regenerates; the caller paragraph of 4b gains the `cases_agent` sentence), `tests/site/harness.mjs`, `tests/site/writes.test.mjs`, `tests/site/dialog.test.mjs`, `tests/site/actions.test.mjs`, `tests/site/network.test.mjs`, `docs/research/live-check.md`, `README.md` ("How it is built" and the actions table).
   - No key available for the measurement: do not split; record it in `docs/STATUS.md` → Needs owner and stop this task.
   - Order: first measure the single-agent network with dialogs approved (3 runs, mean seconds, one save and one delete, key in the environment for that run only per AGENTS.md); then split; then measure again.
