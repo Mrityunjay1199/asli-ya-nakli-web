@@ -32,7 +32,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R2.6 holds; `scripts/build.sh --check` before and after shows no new warning and the instruction size is reported in the commit body; the paragraph names no tool the caller lacks and says to ignore the desk-state date rule and the `partner_rules` link rule when called by another site (the `partner_rules` text in `site/asli_ya_nakli.hocon`, near line 55, names `website_get_desk_state`, and the date rule near line 91 says "from today's date in the desk state"; cite them by their phrase); a test asserts both, and the K-054 grounding lines that `tests/site/network.test.mjs` pins stay intact when trimming.
   - Requirements: R2.6.
 
-- [ ] 5. Prove a real call in a browser
+- [x] 5. Prove a real call in a browser
   - Files: `scripts/peer-check.mjs`, `docs/research/peer-check.md`.
   - Done when: R2.7 holds on two local origins (catalog is exactly the three reads, results equal the page's own for inputs with explicit dates) and `scripts/check.sh` ends in PASS; output saved in `docs/research/peer-check.md`.
   - Requirements: R2.7.

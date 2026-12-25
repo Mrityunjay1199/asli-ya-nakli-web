@@ -1,7 +1,7 @@
 # Status
 
-**Active spec:** `peer-ready` (D-021): Tasks 0–4b done; next Task 5. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
-**Next step:** `peer-ready` Task 5 (peer-check in a browser). Note: `asli_guide` is at 4994 instruction chars after 4b; Task 7 must end at ≤ 4901. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `peer-ready` (D-021): Tasks 0–5 done; next Task 6. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
+**Next step:** `peer-ready` Task 6 (`save_case` asks first). Note: `asli_guide` is at 4994 instruction chars after 4b; Task 7 must end at ≤ 4901. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
