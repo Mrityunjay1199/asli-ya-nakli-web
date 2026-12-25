@@ -100,7 +100,7 @@ test("getState: pack version and date, links.nijama null, cannotDo, no refs", ()
   assert.equal(st.cases.length, 1);
   assert.equal(st.cases[0].refs, undefined);
   for (const ref of CASE.refs) assert.ok(!JSON.stringify(st).includes(ref), ref);
-  assert.deepEqual(Object.keys(st.cases[0]).sort(), ["date", "dateLabel", "deadlines", "id", "situation", "title"]);
+  assert.deepEqual(Object.keys(st.cases[0]).sort(), ["date", "dateLabel", "dateWeekday", "deadlines", "id", "situation", "title"]);
 });
 
 test("getState returns copies", () => {

@@ -1,0 +1,38 @@
+// @ts-check
+// Renders the saved-cases list with textContent and text nodes only.
+import { dateText, t } from "../i18n.js";
+import { daysText, el } from "./render.js";
+
+/** @typedef {import("../i18n.js").Lang} Lang */
+
+/**
+ * Render the case list from App.page state. Refs are not in the state, so the list
+ * shows titles, dates and deadlines; each case gets a Delete button.
+ * @param {import("./render.js").Doc} doc
+ * @param {any} target
+ * @param {any} state App.page.getState()
+ * @param {Lang} lang
+ * @param {(id: string, title: string) => void} onDelete
+ */
+export function renderCases(doc, target, state, lang, onDelete) {
+  if (!state.cases.length) {
+    target.replaceChildren(el(doc, "p", t("no_cases", lang), { class: "note" }));
+    return;
+  }
+  const list = el(doc, "ul", undefined, { class: "cases" });
+  for (const c of state.cases) {
+    const li = el(doc, "li", undefined, { class: "case" });
+    li.append(el(doc, "h3", c.title), el(doc, "p", dateText({ date: c.date, weekday: c.dateWeekday }, lang)));
+    const dl = el(doc, "ul", undefined, { class: "case-deadlines" });
+    for (const d of c.deadlines) {
+      dl.append(el(doc, "li", `${t(`deadline_${d.id}`, lang)}: ${dateText(d, lang)} (${daysText(d.daysLeft, lang)})`, { class: d.passed ? "passed" : "" }));
+    }
+    if (c.deadlines.length) li.append(dl);
+    const del = el(doc, "button", t("delete_button", lang), { type: "button", class: "secondary" });
+    del.addEventListener("click", () => onDelete(c.id, c.title));
+    li.append(del);
+    list.append(li);
+  }
+  target.replaceChildren(list);
+}
+

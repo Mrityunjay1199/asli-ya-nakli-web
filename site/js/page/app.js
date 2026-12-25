@@ -133,11 +133,12 @@ export class Page {
    */
   caseView(c, today, withRefs) {
     const deadlines = c.deadlines.map((d) => ({ ...d, ...dateInfo(d.date, today), label: dayOf(d.date).label }));
-    const out = { id: c.id, title: c.title, date: c.date, dateLabel: dayOf(c.date).label, situation: c.situation, deadlines };
+    const day = dayOf(c.date);
+    const out = { id: c.id, title: c.title, date: c.date, dateWeekday: day.weekday, dateLabel: day.label, situation: c.situation, deadlines };
     return withRefs ? { ...out, refs: c.refs } : out;
   }
 
-  /** @returns {object} plain JSON copy of the page state; case refs left out (K-008) */
+  /** @returns {any} plain JSON copy of the page state; case refs left out (K-008) */
   getState() {
     const rules = this.pack();
     const today = this.todayIso();

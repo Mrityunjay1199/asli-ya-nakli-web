@@ -1,0 +1,93 @@
+/* Asli ya Nakli? page styles. Body text 18px, tap targets at least 44x44 px,
+   text colours at least 4.5:1 on their backgrounds (scripts/contrast.mjs checks them). */
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #4a4a4a;
+  --primary: #0b5394;
+  --primary-fg: #ffffff;
+  --danger: #a4161a;
+  --danger-fg: #ffffff;
+  --panel: #f4f6f8;
+  --border: #8a96a3;
+  --high: #a4161a;
+  --medium: #7a4a00;
+  --ok: #1d5e2b;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.site-header { background: var(--primary); color: var(--primary-fg); padding: 12px 0 16px; }
+.site-header .wrap:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.site-header h1 { margin: 0; font-size: 1.6rem; }
+.site-header p { margin: 8px auto 0; }
+.site-header #lang-toggle { background: var(--bg); color: var(--primary); border-color: var(--bg); }
+h2 { font-size: 1.35rem; margin: 32px 0 12px; }
+h3 { font-size: 1.2rem; margin: 12px 0 8px; }
+h4, h5 { font-size: 1.05rem; margin: 16px 0 8px; }
+p { margin: 8px 0; }
+a { color: var(--primary); text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+.privacy, .note { color: var(--muted); }
+form { display: grid; gap: 8px; }
+label { font-weight: 600; margin-top: 8px; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 400; min-height: 44px; }
+input[type="checkbox"] { width: 28px; height: 28px; margin: 0; flex: none; }
+input[type="text"], input[type="date"], select, textarea {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+textarea { resize: vertical; }
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary-fg);
+  background: var(--primary);
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  cursor: pointer;
+  justify-self: start;
+}
+button.secondary { color: var(--primary); background: var(--bg); }
+button.danger { color: var(--danger-fg); background: var(--danger); border-color: var(--danger); }
+.error { color: var(--danger); font-weight: 600; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-top: 16px; }
+.verdict-do_not_respond { color: var(--high); }
+.verdict-be_careful { color: var(--medium); }
+.verdict-no_signs_found { color: var(--ok); }
+.steps, .caps, .case-deadlines { padding-left: 1.2em; }
+.signs, .cases { list-style: none; padding-left: 0; }
+.sign, .step, .case { margin-bottom: 16px; }
+.sign-high { border-left: 4px solid var(--high); padding-left: 10px; }
+.sign-medium { border-left: 4px solid var(--medium); padding-left: 10px; }
+.quote q { font-style: italic; }
+.source { font-size: 1rem; }
+.sender { border-top: 1px solid var(--border); padding-top: 8px; }
+.deadline { font-weight: 600; }
+.passed { color: var(--danger); }
+.step-value a { display: inline-block; min-height: 44px; min-width: 44px; padding: 8px 0; font-weight: 600; }
+.draft-text { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); padding: 12px; font: inherit; }
+dialog { max-width: min(92vw, 520px); border: 2px solid var(--fg); border-radius: 8px; padding: 16px 20px; color: var(--fg); background: var(--bg); }
+dialog button { margin: 8px 8px 0 0; }
+footer { margin: 48px auto 24px; color: var(--muted); }

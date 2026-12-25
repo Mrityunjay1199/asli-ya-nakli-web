@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" id="page-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title id="page-title" data-i18n="page_title">Asli ya Nakli? Check a suspicious call or message</title>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/page/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1 id="site-name" data-i18n="site_name">Asli ya Nakli?</h1>
+      <button type="button" id="lang-toggle" class="secondary" lang="hi" data-i18n="lang_toggle" data-i18n-aria-label="lang_toggle_label" aria-label="Show this page in Hindi">हिंदी</button>
+    </div>
+    <p id="tagline" class="wrap" data-i18n="tagline">Check a suspicious call, SMS or WhatsApp message against official Indian rules, and see where to report it.</p>
+  </header>
+
+  <main class="wrap">
+    <p id="privacy" class="privacy" data-i18n="privacy">Checks on this page run in your browser. If you chat with the assistant, your messages and the page data it reads (your case list, a case's details when you ask about it, your last check) go to the AI provider you chose, on your own key.</p>
+    <p id="load-status" class="error" role="status" hidden></p>
+
+    <section id="check-section" aria-labelledby="check-heading">
+      <h2 id="check-heading" data-i18n="check_heading">Check a message</h2>
+      <form id="check-form" novalidate>
+        <label for="check-text" data-i18n="text_label">Message text, or what the caller said</label>
+        <textarea id="check-text" rows="5" maxlength="4000" required></textarea>
+        <label for="check-channel" data-i18n="channel_label">How did it reach you?</label>
+        <select id="check-channel">
+          <option value="" data-i18n="channel_none">Not sure</option>
+          <option value="call" data-i18n="channel_call">Phone call</option>
+          <option value="sms" data-i18n="channel_sms">SMS</option>
+          <option value="whatsapp" data-i18n="channel_whatsapp">WhatsApp</option>
+        </select>
+        <label for="check-number" data-i18n="number_label">Sender's phone number (optional)</label>
+        <input id="check-number" type="text" inputmode="tel" maxlength="20" autocomplete="off">
+        <label class="check" for="check-number-kind"><input id="check-number-kind" type="checkbox"> <span id="number-kind-text" data-i18n="number_kind_label">No number to enter: it was an ordinary 10-digit number</span></label>
+        <label for="check-header" data-i18n="header_label">SMS header, such as XY-ABCDEF-S (optional)</label>
+        <input id="check-header" type="text" maxlength="15" autocomplete="off">
+        <button type="submit" id="check-button" data-i18n="check_button">Check</button>
+        <p id="check-error" class="error" role="alert" hidden></p>
+      </form>
+      <div id="check-result" class="panel" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="steps-section" aria-labelledby="steps-heading">
+      <h2 id="steps-heading" data-i18n="steps_heading">Where to report, and by when</h2>
+      <form id="steps-form" novalidate>
+        <label for="steps-situation" data-i18n="situation_label">What happened?</label>
+        <select id="steps-situation">
+          <option value="money_lost" data-i18n="situation_money_lost">I lost money</option>
+          <option value="attempted_fraud" data-i18n="situation_attempted_fraud">Someone tried to cheat me, but I lost no money</option>
+          <option value="spam_commercial" data-i18n="situation_spam_commercial">Unwanted promotional call or SMS</option>
+          <option value="intl_call_plus91" data-i18n="situation_intl_call_plus91">An international call showed a +91 number</option>
+          <option value="unknown_connection" data-i18n="situation_unknown_connection">A mobile connection in my name that I do not know</option>
+        </select>
+        <label for="steps-incident" data-i18n="incident_label">Date it happened (for money lost: the transaction date)</label>
+        <input id="steps-incident" type="date">
+        <label for="steps-bank-date" data-i18n="bank_date_label">Date you got the bank's message about it (money lost, optional)</label>
+        <input id="steps-bank-date" type="date">
+        <button type="submit" id="steps-button" data-i18n="steps_button">Show the steps</button>
+        <p id="steps-error" class="error" role="alert" hidden></p>
+      </form>
+      <div id="steps-result" class="panel" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="drafts-section" aria-labelledby="drafts-heading">
+      <h2 id="drafts-heading" data-i18n="drafts_heading">Write the complaint text</h2>
+      <form id="draft-form" novalidate>
+        <label for="draft-kind" data-i18n="kind_label">Complaint</label>
+        <select id="draft-kind">
+          <option value="ucc_1909" data-i18n="kind_ucc_1909">1909 SMS complaint (unwanted promotional call or SMS)</option>
+          <option value="chakshu" data-i18n="kind_chakshu">Chakshu report (fraud attempt)</option>
+        </select>
+        <label for="draft-sender" data-i18n="sender_label">Sender's number or header</label>
+        <input id="draft-sender" type="text" maxlength="20" autocomplete="off">
+        <label for="draft-date" data-i18n="draft_date_label">Date you got it</label>
+        <input id="draft-date" type="date">
+        <label for="draft-summary" data-i18n="summary_label">What happened, in a few words (for Chakshu)</label>
+        <textarea id="draft-summary" rows="3" maxlength="500"></textarea>
+        <button type="submit" id="draft-button" data-i18n="draft_button">Write the text</button>
+        <p id="draft-error" class="error" role="alert" hidden></p>
+      </form>
+      <div id="draft-result" class="panel" aria-live="polite" hidden></div>
+      <button type="button" id="draft-copy" class="secondary" data-i18n="copy_button" hidden>Copy the text</button>
+      <p id="draft-copy-status" role="status"></p>
+    </section>
+
+    <section id="cases-section" aria-labelledby="cases-heading">
+      <h2 id="cases-heading" data-i18n="cases_heading">Your saved cases</h2>
+      <p id="cases-note" class="note" data-i18n="cases_note">Saved only in this browser, on no server. Reference numbers stay out of what the assistant reads unless you ask it about a case.</p>
+      <form id="case-form" novalidate>
+        <label for="case-title" data-i18n="case_title_label">What happened (short title)</label>
+        <input id="case-title" type="text" maxlength="80" autocomplete="off">
+        <label for="case-date" data-i18n="case_date_label">Date it happened</label>
+        <input id="case-date" type="date">
+        <label for="case-situation" data-i18n="situation_label">What happened?</label>
+        <select id="case-situation">
+          <option value="money_lost" data-i18n="situation_money_lost">I lost money</option>
+          <option value="attempted_fraud" data-i18n="situation_attempted_fraud">Someone tried to cheat me, but I lost no money</option>
+          <option value="spam_commercial" data-i18n="situation_spam_commercial">Unwanted promotional call or SMS</option>
+          <option value="intl_call_plus91" data-i18n="situation_intl_call_plus91">An international call showed a +91 number</option>
+          <option value="unknown_connection" data-i18n="situation_unknown_connection">A mobile connection in my name that I do not know</option>
+        </select>
+        <label for="case-refs" data-i18n="case_refs_label">Reference numbers, one per line (up to 5), such as your NCRP acknowledgement</label>
+        <textarea id="case-refs" rows="3"></textarea>
+        <button type="submit" id="case-save" data-i18n="save_button">Save the case</button>
+        <p id="case-error" class="error" role="alert" hidden></p>
+      </form>
+      <div id="case-list" aria-live="polite"></div>
+      <button type="button" id="delete-all" class="danger" data-i18n="delete_all_button" hidden>Delete all cases</button>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p id="rules-checked"></p>
+  </footer>
+</body>
+</html>
