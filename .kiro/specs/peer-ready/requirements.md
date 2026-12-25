@@ -28,7 +28,7 @@ Follow-up to `scam-check-site` and `ui-redesign`. Start only after `ui-redesign`
 7. A browser check SHALL load a caller page on a second origin, open this site's bridge, and assert the bridge's catalog lists exactly the three reads and that each returns the same result as the page's own action. `conformance/check_site.mjs` SHALL still end in PASS. (`check_partner.mjs` only shows that the bridge module is named; it cannot list the reads.)
 
 ## R3. Discoverability
-1. THE README SHALL have a section "Call this site from your agent site": the network URL, the three reads, the lines to add to the caller's `allowed_peers`, tools and `link_labels` (as `check_partner.mjs` prints them), and the note that the caller needs the current `runtime/`. The README line "This site shares none" and the K-014 text SHALL be replaced to match, and `tests/site/readme.test.mjs` SHALL assert the new text and the new file.
+1. THE README SHALL have a section "Call this site from your agent site": the network URL, the three reads, the lines to add to the caller's `allowed_peers`, tools and `link_labels` (as `check_partner.mjs` prints them), and the note that the caller needs the current `runtime/`. The README line "This site shares none" SHALL be replaced to match, K-014 SHALL be superseded by a new K-row (the row itself stays as history), and `tests/site/readme.test.mjs` SHALL assert the new text and the new file.
 2. `docs/submission.md` SHALL say in its listing row and description that the site is callable by other sites and name the three reads.
 3. EVERY new or changed published string SHALL be on the wording list in `docs/STATUS.md` for the owner's review (scam-check-site Req 8.4). Nothing SHALL be submitted or listed before the owner approves it.
 

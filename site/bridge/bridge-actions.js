@@ -14,7 +14,7 @@ import { forModel } from "../js/model-result.js";
 import { Page } from "../js/page/app.js";
 /** Told to the caller's model with each read (R2.5). It names no tool the caller lacks. */
 const CALLER_NOTE =
-  "Never call a message safe, genuine, legit or trusted: give the site's verdict. Give the source links from the result. Send only the message text, channel, number or header and dates the visitor gave, and no other personal data.";
+  "Never call a message safe, genuine, legit or trusted: give the site's verdict. Give the source links from the result. Send only the message text, channel, number or header, the visitor's short summary and dates the visitor gave, and no other personal data.";
 /** The caller has no desk state: dates come from the visitor or the model's own today. */
 const DATE_HINT = {
   inDescription: "use the date the visitor gave; if they say today or yesterday, work it out from today's date as you know it",

@@ -2,14 +2,20 @@
 // The reads shared with other agent sites through the action bridge (peer-ready Task 4a, R2.1-R2.5).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import { forModel } from "../../site/js/model-result.js";
+import { CaseStore } from "../../site/js/page/cases.js";
 import { Page } from "../../site/js/page/app.js";
 const root = (/** @type {string} */ p) => new URL(`../../${p}`, import.meta.url);
 const pack = JSON.parse(await readFile(root("site/rules/in.json"), "utf8"));
 const NOW = Date.UTC(2027, 0, 9, 12, 0);
 const SHARED = ["check_message", "get_report_steps", "draft_complaint"];
 const UNSHARED = ["get_desk_state", "get_case", "show_check_on_page", "save_case", "delete_case"];
+/** @type {(() => void)[]} */
+const cleanups = [];
+afterEach(() => {
+  while (cleanups.length) /** @type {() => void} */ (cleanups.pop())();
+});
 /**
  * Register the bridge's reads with fetch serving only the Rule pack, recording each URL.
  * @param {{now?: () => number}} [options]
@@ -25,12 +31,10 @@ async function load(options = { now: () => NOW }) {
   });
   /** @type {any[]} */
   const defs = [];
-  try {
-    const { BridgeActions } = await import("../../site/bridge/bridge-actions.js");
-    await BridgeActions.registerActions({ register: (/** @type {any} */ d) => defs.push(d) }, options);
-  } finally {
-    globalThis.fetch = realFetch;
-  }
+  const { BridgeActions } = await import("../../site/bridge/bridge-actions.js");
+  await BridgeActions.registerActions({ register: (/** @type {any} */ d) => defs.push(d) }, options);
+  // The stub stays until restore(), so requests made while a read runs are recorded too.
+  cleanups.push(() => void (globalThis.fetch = realFetch));
   return { defs, fetched, byName: Object.fromEntries(defs.map((d) => [d.name, d])) };
 }
 /** The page's own action definitions, from site-actions.js with the pack already loaded. */
@@ -68,6 +72,7 @@ test("each shared read returns what the page's own Page method returns, refusals
   const { byName } = await load();
   const page = new Page({ now: () => NOW });
   page.setRules(pack);
+  const pageOwn = await pageActions();
   const cases = [
     ["check_message", { text: "Your KYC is pending, your account will be blocked today. Share OTP", channel: "sms", header: "XY-BNKALR-P" }, (/** @type {any} */ a) => page.checkRead(a)],
     ["check_message", { text: "" }, (/** @type {any} */ a) => page.checkRead(a)],
@@ -80,22 +85,42 @@ test("each shared read returns what the page's own Page method returns, refusals
   for (const [name, input, own] of /** @type {[string, any, (a: any) => any][]} */ (cases)) {
     const got = await byName[name].execute(input);
     assert.deepEqual(got, forModel(own(input), pack), `${name} ${JSON.stringify(input)}`);
+    if (name === "check_message") assert.deepEqual(got, await pageOwn[name].execute(input), `page action ${name}`);
     if (got.ok === false) refusals++;
   }
   assert.ok(refusals >= 2, "refusals are covered");
 });
-test("with localStorage throwing, every shared read still works: no bridge path uses storage", async () => {
+test("no shared read touches storage: CaseStore is never read or written, localStorage never reached (R2.3, K-072)", async () => {
+  let getter = 0;
+  const calls = { read: 0, write: 0 };
   const had = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("storage touched"); } });
+  const { read, write } = CaseStore.prototype;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { getter++; throw new Error("storage touched"); } });
+  CaseStore.prototype.read = function (...a) { calls.read++; return read.apply(this, a); };
+  CaseStore.prototype.write = function (...a) { calls.write++; return write.apply(this, /** @type {any} */ (a)); };
   try {
     const { byName } = await load();
     assert.equal((await byName.check_message.execute({ text: "share the OTP now" })).ok, true);
     assert.equal((await byName.get_report_steps.execute({ situation: "attempted_fraud" })).ok, true);
     assert.equal((await byName.draft_complaint.execute({ kind: "chakshu", summary: "Caller asked for OTP", date: "2027-01-09" })).ok, true);
+    assert.deepEqual(calls, { read: 0, write: 0 });
+    assert.equal(getter, 0);
   } finally {
+    CaseStore.prototype.read = read;
+    CaseStore.prototype.write = write;
     if (had) Object.defineProperty(globalThis, "localStorage", had);
     else delete (/** @type {any} */ (globalThis)).localStorage;
   }
+});
+test("the module's registerActions export, which the runtime calls, registers the three reads", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (async (/** @type {URL | string} */ url) => ({ ok: true, status: 200, json: async () => JSON.parse(await readFile(new URL(String(url)), "utf8")) }));
+  cleanups.push(() => void (globalThis.fetch = realFetch));
+  const mod = await import("../../site/bridge/bridge-actions.js");
+  /** @type {any[]} */
+  const defs = [];
+  await mod.registerActions({ register: (/** @type {any} */ d) => defs.push(d) });
+  assert.deepEqual(defs.map((d) => d.name), SHARED);
 });
 test("the bridge's only request is the Rule pack, from this site", async () => {
   const { fetched, byName } = await load();
