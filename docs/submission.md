@@ -6,10 +6,11 @@ Nothing here is sent. The owner reviews, edits and submits. Written against comm
 
 1. Approve or edit the wording on this page: the Devpost text, the listing row, the PR title and body, the video script (D-014, D-023; it is on the wording list in `docs/STATUS.md`).
 2. Fill in your Devpost team name in the listing row (`<DevPost team>`).
-3. Record the video in your own voice, under 2 minutes, from the script below. Upload it and put its link in the Devpost form.
+3. Record the video in your own voice, under 2 minutes, from the script below. Say it in your own words; the script is a guide. Upload it and put its link in the Devpost form.
 4. Check the Devpost submission form and rules page: add the full rule list and the form's real field list to `docs/research/challenge-rules.md`, and move the text below into the right fields.
 5. Approve the PR text; then the PR adding the row to `cognizant-ai-labs/agentic-web` is opened (not opened yet).
 6. Before submitting: re-run the public checks (`docs/research/public-checks.md`: conformance, headers, peer check, `check_partner.mjs` for Nijama; remove the partner if it fails).
+7. Fill in the re-run date in the PR body and the test count in "How we built it".
 
 ## Row for `docs/agentic_websites.md` (pull request to cognizant-ai-labs/agentic-web)
 
@@ -63,7 +64,7 @@ Cases are saved in the visitor's browser with their deadlines. "Copy summary" gi
 
 "How we decide" lists, on the page, all 15 rules the site uses (12 message signs, the bank-link sign and 2 sender rules), each with its explanation and official sources, and the four things the site cannot do: identify who owns a number or header, file a complaint for the visitor, recover lost money, or give legal advice. It works without the assistant.
 
-The whole page switches between English and Hindi with one button.
+The page switches between English and Hindi with one button. The assistant's chat buttons and settings stay in English; the assistant replies in English, Hindi or Hinglish.
 
 Privacy: the checks run in the browser and nothing is stored on a server. The assistant uses the visitor's own AI key; when the visitor chats, their messages and the page data the assistant reads go to the provider they chose. Case reference numbers stay out of what the assistant reads unless the visitor asks about that case.
 
@@ -79,7 +80,7 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 - The assistant is built with the challenge's runtime and runs in the visitor's browser on the visitor's own key. It speaks English, Hindi or Hinglish and calls the same functions as the page.
 - Two agents. The front agent, `asli_guide`, checks, gives steps and writes drafts. A second agent, `cases_agent`, is the only one that can save or delete a case, and the browser shows the visitor a confirmation dialog before it runs.
-- Partner: for job-offer scams the assistant can ask Nijama, a Tamil Nadu job-offer checker on another site, after the visitor agrees on a consent card. The request is fixed text built from the signs found and carries none of the visitor's words. The runtime itself does not filter partner requests, so the visitor sees the text on the card first.
+- Partner: for job-offer scams the assistant can ask Nijama, a Tamil Nadu job-offer checker on another site, after the visitor agrees on a consent card. The assistant is told to send only fixed text built from the signs found, with none of the visitor's words. The runtime itself does not filter partner requests, so the visitor sees the text on the card first.
 - Other agent sites can call this site through its action bridge. It shares exactly three reads, open to every site: `check_message`, `get_report_steps` and `draft_complaint`. They return public rule text applied to what the caller sends and never touch saved cases; saving and deleting stay on this page.
 - The Rule pack is reusable data with a source on every rule.
 
@@ -109,22 +110,22 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 Record the real page at https://mrityunjay1199.github.io/asli-ya-nakli-web/ in your own voice. Each shot's narration fits its time at about 150 words a minute. The "Screenshot" column names the files in `docs/media/` (each as `-1280.png` and `-390.png`; `docs/media/README.md` describes them) that show the same screen, for checking the recording or for the Devpost gallery.
 
-Before recording: clear the saved cases in this browser. For shot 7, use the "With a key" line if you have an AI key typed into the assistant's settings; otherwise use the "No key" line. Never show the key on screen.
+Before recording: clear the saved cases in this browser. For shot 7 with a key, have the request ready to paste, and record shot 7 as its own take if the reply is slow; with no key, type the case title "Fake CBI call" and today's date into the case form before the shot. For shot 7, use the "With a key" line if you have an AI key typed into the assistant's settings; otherwise use the "No key" line. Never show the key on screen.
 
 | Time | Shot (what is on screen) | Narration | Screenshot |
 |---|---|---|---|
-| 00:00–00:14 | First screen: site name, tagline, "New here?" line, the Check form. | A call says: this is the CBI, you are under digital arrest. An SMS says your KYC is pending. Asli ya Nakli means real or fake. It checks messages like these against official Indian rules. | 01-first-screen |
+| 00:00–00:14 | First screen: site name, tagline, "New here?" line, the Check form. | A call says: this is the CBI, you are under digital arrest. An SMS says your KYC is pending. Asli ya Nakli means real or fake. | 01-first-screen |
 | 00:14–00:30 | Click the **"Digital arrest" call** example. The verdict banner "Do not respond"; scroll the sign cards slowly, with the highlighted words and the "Official source" links. | I click an example. No sign-up, no key. The verdict comes at once: Do not respond. Each sign card shows the words that raised it, highlighted, and links the official source. The check runs in my browser. | 02-verdict |
-| 00:30–00:47 | Click the **KYC SMS** example. Point at the sign card "A bank is mentioned, but the link is not on .bank.in". | A KYC SMS. It mentions a bank, but its link is not on dot bank dot in. RBI asked banks to move their websites there by October twenty twenty-five. The site does not call the link fake. | 03-bank-link-sign |
+| 00:30–00:47 | Click the **KYC SMS** example. Point at the sign card that starts "RBI asked banks to move their websites to the .bank.in domain", with `http://bank-kyc.example` highlighted. | A KYC SMS. It mentions a bank, but its link is not on dot bank dot in. RBI asked banks to move their websites there by October twenty twenty-five. The site does not call the link fake. | 03-bank-link-sign |
 | 00:47–01:03 | "Where to report, and by when": pick "I lost money", set the date to yesterday, click **Show the steps**. Show 1930, the portal, the bank, then the RBI dates with days left. | I lost money yesterday. The steps come in order: call nineteen thirty at once, then the cybercrime portal, then my bank. The RBI rule for that date shows when to tell my bank, with the dates and days left. | 04-report-steps |
 | 01:03–01:11 | Click **हिंदी** at the top. The page and the sign explanations switch to Hindi. Switch back. | One tap switches the page to Hindi. The sign explanations switch too. | 08-hindi-first-screen, 09-hindi-verdict |
 | 01:11–01:21 | Scroll to **How we decide**: the rule boxes with sources, then "What this site cannot do". | How we decide lists all fifteen rules the page uses, each with its source. And four things this site cannot do. | 07-how-we-decide |
-| 01:21–01:39 | With a key: the assistant panel shows "Assistant connected to this page."; type a Hinglish request to save the case; the dialog "Save this case?" appears; click **Save the case**; the case appears in "Your saved cases". No key: the assistant panel with "The checks above work without a key."; save a case with the page's own **Save the case** button, click its **Delete**, show the dialog "Delete this case?" and click **Keep it**. | With a key: The assistant runs on your own AI key. I ask it in Hinglish to save my case. A second agent does the saving, and the browser asks me first. Without a key, everything above still works. No key: The assistant needs your own AI key, so I show it without one. Everything above works without a key. I save my case with the page's button. Deleting a case asks me first. | 05-save-case-dialog (with a key); 06-assistant (no key) |
-| 01:39–01:55 | The README section "Call this site from your agent site" on GitHub, then back to the page's first screen. | Other agent sites can call three of its reads: check message, report steps, and draft complaint. They never touch saved cases. The rules live in one file, with sources, for others to reuse. And it never calls a message safe. | none (README on GitHub) |
+| 01:21–01:39 | With a key: the assistant panel shows "Assistant connected to this page."; paste a prepared Hinglish request, for example: Is case ko save kar do: title "Fake CBI call", date aaj ki, kisi ne thagne ki koshish ki, paise nahi gaye, koi reference number nahi; the dialog "Save this case?" appears; click **Save the case**; the case appears in "Your saved cases". No key: the assistant panel with "The checks above work without a key."; with the title and date already typed in, click the page's own **Save the case** button, click its **Delete**, show the dialog "Delete this case?" and click **Keep it**. | With a key: The assistant runs on your own AI key. I ask it in Hinglish to save my case. A second agent does the saving, and the browser asks me first. No key: The assistant needs an AI provider of your own, so I show it without one. Everything above works without a key. I save my case with the page's button. Deleting a case asks me first. | 05-save-case-dialog (with a key); 06-assistant (no key) |
+| 01:39–01:55 | The README section "Call this site from your agent site" on GitHub, then back to the page's first screen. | Other agent sites can call three of its reads: check message, report steps, and draft complaint. The rules live in one file, with sources, for others to reuse. And it never calls a message safe. | none (README on GitHub) |
 
 Only one of the two shot 7 lines is spoken. The page's own **Save the case** button saves without a dialog; the "Save this case?" dialog appears only when the assistant saves, so screenshot 05 matches only the "With a key" take. Screenshot 06 was taken with no key, so it shows "API key required" and matches the "No key" take.
 
-Length: 1:55 in total; 257 words when the "With a key" line is spoken (254 with the "No key" line), about 103 seconds of speech at 150 words a minute, which leaves about 12 seconds for clicks and pauses.
+Length: 1:55 in total; 236 words when the "With a key" line is spoken (242 with the "No key" line), about 94 seconds of speech at 150 words a minute (about 105 seconds at a slower 135), which leaves time for clicks and pauses.
 
 ## Screenshots
 

@@ -251,7 +251,7 @@ test("the video script uses the page's own labels and fits under 2 minutes at 15
   for (const k of ["example_digital_arrest", "example_kyc_sms", "verdict_do_not_respond", "steps_heading", "situation_money_lost", "steps_button", "how_heading", "how_limits_heading", "assistant_connected", "assistant_keyless", "save_button", "confirm_delete_title", "confirm_keep", "lang_toggle", "intro_new"]) {
     assert.ok(script.includes(en(k)), k);
   }
-  assert.ok(script.includes(`"${linkRule.label.en}"`), "bank-link Sign label");
+  assert.ok(script.includes(linkRule.explain.en.split(" by ")[0]), "bank-link Sign text on the card");
   assert.ok(script.includes(`"${AssistantMount.DIALOGS.save_case.title}"`) && script.includes(`**${AssistantMount.DIALOGS.save_case.confirm}**`), "save dialog");
   const rows = [...script.matchAll(/^\| (\d\d):(\d\d)–(\d\d):(\d\d) \| [^|]+ \| ([^|]+) \| ([^|]+) \|$/gmu)];
   assert.equal(rows.length, 8);

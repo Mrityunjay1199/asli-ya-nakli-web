@@ -8,7 +8,7 @@ Taken on 2026-12-25 (UTC; the page's own date was 26/12/2026 IST) from the publi
 | 01-first-screen-390.png | 59 KB | The same first screen on a phone (examples scroll sideways) |
 | 02-verdict-1280.png | 176 KB | "Digital arrest" call example: red "Do not respond" banner at the top, with the impersonation and parcel sign cards |
 | 02-verdict-390.png | 76 KB | The same verdict on a phone |
-| 03-bank-link-sign-1280.png | 188 KB | "KYC SMS" example: the sign card "…not on .bank.in" with the whole link `http://bank-kyc.example` highlighted |
+| 03-bank-link-sign-1280.png | 188 KB | "KYC SMS" example: the bank-link sign card ("RBI asked banks to move their websites to the .bank.in domain…") with the whole link `http://bank-kyc.example` highlighted |
 | 03-bank-link-sign-390.png | 75 KB | The same card on a phone |
 | 04-report-steps-1280.png | 216 KB | "Where to report, and by when" for "I lost money", incident 25/12/2026: step 3 and the RBI liability deadlines (29/12/2026, 3 days left; 02/01/2027, 7 days left) |
 | 04-report-steps-390.png | 85 KB | The same liability deadlines on a phone |
