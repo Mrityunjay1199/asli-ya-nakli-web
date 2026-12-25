@@ -1,6 +1,6 @@
 // @ts-check
 // The actions that change the page, show_check_on_page (write) and save_case
-// (irreversible since peer-ready R4.1; its dialog is tested in dialog.test.mjs) (tasks.md
+// (irreversible since peer-ready R4.1; its dialog is tested in save-dialog.test.mjs) (tasks.md
 // → Task 9; skill "Test every action"): each changes state and the visible page, refuses
 // without changing anything, moves no focus, and stores what the page's own form stores.
 // The calls here approve the confirmation, as a visitor pressing "Save the case" does.

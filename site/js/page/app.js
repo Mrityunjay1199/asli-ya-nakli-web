@@ -9,7 +9,6 @@ import { getReportSteps } from "../core/steps.js";
 import { caseFields, refuse } from "./case-fields.js";
 import { CaseStore, StorageUnavailable } from "./cases.js";
 
-export { REF_MAX, REFS_MAX, TITLE_MAX } from "./case-fields.js";
 
 /** What the site cannot do (design → Network). */
 export const CANNOT_DO = [
