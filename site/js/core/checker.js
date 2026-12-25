@@ -3,7 +3,7 @@
 // Pure: no DOM, no network, no clock.
 import { findAll } from "./match.js";
 import { checkSender } from "./sender.js";
-import { normalise, quoteWithMatch } from "./text.js";
+import { isLinkPattern, normalise, quoteWithMatch } from "./text.js";
 
 /** @typedef {{en: string, hi: string}} Text */
 /** @typedef {{id: string, severity: string, quote: string | null, matched: string | null, matchedAt: number | null, explain: Text, sources: string[], note?: Text}} Sign */
@@ -96,8 +96,10 @@ export function checkMessage(input, rules) {
       notWithCode: s.notWithCode,
     });
     if (!found.length) continue;
-    const first = found.reduce((a, b) => (b.start < a.start ? b : a));
-    const q = quoteWithMatch(n, first.start, first.end);
+    // A wholeToken Sign shows its first link, not a phrase like "click the link" (Req 5.1).
+    const links = s.wholeToken === true ? found.filter((f) => isLinkPattern(f.pattern)) : [];
+    const first = (links.length ? links : found).reduce((a, b) => (b.start < a.start ? b : a));
+    const q = quoteWithMatch(n, first.start, first.end, 4, links.length > 0);
     signs.push({ id: s.id, severity: s.severity, quote: q.quote, matched: q.matched, matchedAt: q.matchedAt, explain: s.explain, sources: s.sources });
   }
 

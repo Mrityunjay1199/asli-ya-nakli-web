@@ -1,11 +1,10 @@
 # Status
 
-**Active spec:** none. `ui-redesign` done (Tasks 1–3, each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
-**Next step:** owner looks at the new look and answers the open questions (Needs owner); then `scam-check-site` Task 13 (owner, D-016). Checks on dc1d9dc: npm test 206/206, tsc, build --check, contrast 0 FAIL, browser-check 360/1000/1200/1280 + --block-runtime PASS, console-check PASS, local conformance PASS; public: headers-check 69/69, browser-check PASS, check_site --scripted-only PASS. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `ui-redesign` follow-up (D-020): Task 4 done, Tasks 5–6 next. Tasks 1–3 done (each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
+**Next step:** `ui-redesign` Task 5 (first chat message in the page language), then Task 6 (final gate, fresh full review of the Tasks 4–5 range, publish). Then the owner: wording review, then `scam-check-site` Task 13 (D-016, D-020). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- New look (ui-redesign, live): approve it or name changes. Open product choice (K-066): highlight the whole link (`http://sbi-kyc.example`) in the link Sign instead of only the matched part `http://sbi` (needs a small spec change in `js/core`).
 - Assistant greeting in Hindi mode: `site/site.js` GREETING shows in English when the page is in Hindi (pre-existing). Option offered: a Hindi greeting (new published wording, goes on the wording list) or keep English.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.

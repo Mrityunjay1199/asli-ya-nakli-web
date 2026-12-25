@@ -102,6 +102,10 @@ test("the pack ships exactly the Sign families kept in the facts file, with the 
   }
 });
 
+test("wholeToken is set only on suspicious_link, and is true (ui-redesign Req 5.1)", () => {
+  const flagged = pack.signs.filter((/** @type {{wholeToken?: boolean}} */ s) => "wholeToken" in s);
+  assert.deepEqual(flagged.map((/** @type {{id: string, wholeToken: boolean}} */ s) => [s.id, s.wholeToken]), [["suspicious_link", true]]);
+});
 test("each Sign has patterns in en, hi and Hinglish and explanations in en and hi", () => {
   for (const sign of pack.signs) {
     assert.ok(["high", "medium"].includes(sign.severity), sign.id);

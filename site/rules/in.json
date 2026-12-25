@@ -1045,6 +1045,7 @@
     {
       "id": "suspicious_link",
       "severity": "medium",
+      "wholeToken": true,
       "patterns": {
         "en": [
           "http://",

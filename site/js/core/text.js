@@ -146,20 +146,82 @@ export function clauses(norm, continuers) {
   return out.filter((c) => c.end > c.start && norm.slice(c.start, c.end).trim() !== "");
 }
 
+// Whole-link widening (ui-redesign Req 5.1): the trim, stop and break sets.
+const LINK_TRIM = /^(?:[.,;:!?'"*_~>\u0964\u0965\u2026\u2013\u2014\u200B\u2060\uFEFF]|\p{Pe}|\p{Pf}|\p{So}|\p{Sk}|\p{Extended_Pictographic})$/u;
+const LINK_STOP_EXTRA = /^(?:[<(\[{=]|\p{Ps}|\p{Pi})$/u;
+const LINK_BREAK = /^(?:[\u2013\u2014\u2026\u0964\u0965\u200B\u2060\uFEFF]|\p{So}|\p{Sk}|\p{Extended_Pictographic})$/u;
+/** Code points that belong to the character before them: marks, ZWJ, skin-tone modifiers. */
+const CLUSTER_TAIL = /^(?:\p{M}|\u200D|[\u{1F3FB}-\u{1F3FF}])$/u;
+const SPACE = /^\s$/u;
+/**
+ * Is this a link pattern: does it hold a character that is neither a word character
+ * nor whitespace (`http://`, `www.`, `.apk`)?
+ * @param {string} pattern
+ * @returns {boolean}
+ */
+export function isLinkPattern(pattern) {
+  return [...pattern].some((c) => !isWordChar(c) && !SPACE.test(c));
+}
+/**
+ * The code point that ends at `i` (surrogate pairs read whole), with its start.
+ * @param {string} text
+ * @param {number} i
+ * @returns {{c: string, at: number}}
+ */
+function codePointBefore(text, i) {
+  const at = i >= 2 && /[\uDC00-\uDFFF]/u.test(text[i - 1]) && /[\uD800-\uDBFF]/u.test(text[i - 2]) ? i - 2 : i - 1;
+  return { c: String.fromCodePoint(/** @type {number} */ (text.codePointAt(at))), at };
+}
+/**
+ * Widen a link match [m0, m1) of `text` to the whole link (Req 5.1), never inside it.
+ * @param {string} text
+ * @param {number} m0
+ * @param {number} m1 exclusive
+ * @returns {{t0: number, t1: number}}
+ */
+function widenLink(text, m0, m1) {
+  let t0 = m0;
+  while (t0 > 0) {
+    let k = codePointBefore(text, t0);
+    while (CLUSTER_TAIL.test(k.c) && k.at > 0) k = codePointBefore(text, k.at);
+    if (CLUSTER_TAIL.test(k.c) || SPACE.test(k.c) || (k.c !== "." && (LINK_TRIM.test(k.c) || LINK_STOP_EXTRA.test(k.c)))) break;
+    t0 = k.at;
+  }
+  /** @type {number[]} cluster starts from m1 on, for the trim */
+  const starts = [];
+  let t1 = m1;
+  while (t1 < text.length) {
+    const c = String.fromCodePoint(/** @type {number} */ (text.codePointAt(t1)));
+    if (!CLUSTER_TAIL.test(c)) {
+      if (SPACE.test(c) || LINK_BREAK.test(c)) break;
+      starts.push(t1);
+    }
+    t1 += c.length;
+  }
+  while (starts.length) {
+    const at = /** @type {number} */ (starts.at(-1));
+    if (!LINK_TRIM.test(String.fromCodePoint(/** @type {number} */ (text.codePointAt(at))))) break;
+    t1 = at;
+    starts.pop();
+  }
+  return { t0, t1 };
+}
 /**
  * Cut a quote from the original text: the matched span plus up to `around` words on
  * each side, with the matched words themselves and their offset in the quote. The
  * matched words end where the next normalised character starts (or at the end of the
  * text), so a combining mark that normalisation dropped, such as a nukta, stays inside;
  * trailing spaces, U+200B, U+2060 and U+FEFF are left out (ZWJ and ZWNJ belong to
- * the letter before them and stay). `around` should be at least 1.
+ * the letter before them and stay). `around` should be at least 1. With `wholeToken`
+ * (a link match), the matched words grow to the whole link (Req 5.1); the quote does not change.
  * @param {Normalised} n
  * @param {number} normStart
  * @param {number} normEnd exclusive
  * @param {number} [around]
+ * @param {boolean} [wholeToken]
  * @returns {{quote: string, matched: string, matchedAt: number}}
  */
-export function quoteWithMatch(n, normStart, normEnd, around = 4) {
+export function quoteWithMatch(n, normStart, normEnd, around = 4, wholeToken = false) {
   const { original, map } = n;
   if (!Number.isInteger(normStart) || !Number.isInteger(normEnd) || normStart < 0 || normStart >= normEnd || normEnd > map.length) {
     return { quote: "", matched: "", matchedAt: 0 };
@@ -191,7 +253,8 @@ export function quoteWithMatch(n, normStart, normEnd, around = 4) {
   }
   const raw = original.slice(s, e);
   const lead = raw.length - raw.trimStart().length;
-  return { quote: raw.trim(), matched: original.slice(m0, Math.min(m1, e)).replace(/[\s\u200B\u2060\uFEFF]+$/u, ""), matchedAt: m0 - s - lead };
+  const { t0, t1 } = wholeToken ? widenLink(original, m0, m1) : { t0: m0, t1: m1 };
+  return { quote: raw.trim(), matched: original.slice(t0, Math.min(t1, e)).replace(/[\s\u200B\u2060\uFEFF]+$/u, ""), matchedAt: t0 - s - lead };
 }
 
 /**

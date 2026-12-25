@@ -15,7 +15,7 @@ One task per run, one commit per task, box checked in that commit, test output i
 - [x] 3. Final gate and publish
   - Checks: `npm test`, type check, `scripts/build.sh --check`, `check_site.mjs` local and public `Result: PASS` after the deploy, `scripts/headers-check.mjs` PASS, console-check PASS, fresh full review of the spec's commit range with HIGH and MEDIUM fixed; STATUS updated.
   - Covers: Req 4.1, 4.2.
-- [ ] 4. Whole link in the link Sign (D-020)
+- [x] 4. Whole link in the link Sign (D-020)
   - Files: `site/rules/in.json`, `site/js/core/text.js`, `site/js/core/checker.js`, `tests/core/checker-matched.test.mjs`, `tests/core/rules.test.mjs`, `.kiro/specs/scam-check-site/design.md` (Checker API (pure) section), `docs/DECISIONS.md`, `docs/STATUS.md` (the whole-link choice is settled by D-020).
   - Tests: as in design → Whole link; `npm test`; type check.
   - Covers: Req 5.1.
