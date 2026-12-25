@@ -1,9 +1,10 @@
 // @ts-check
-// Tests for checkMessage() and partnerText() (tasks.md → Task 3).
+// Tests for checkMessage() (tasks.md → Task 3); partner text tests are in checker-partner.test.mjs.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { checkMessage, partnerText } from "../../site/js/core/checker.js";
+import { checkMessage } from "../../site/js/core/checker.js";
+import { FAMILIES } from "./fixtures/families.mjs";
 import { bannedMatchers, collectStrings, findBanned } from "../helpers/banned.mjs";
 
 const rules = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
@@ -28,22 +29,6 @@ function ok(input) {
  */
 const ids = (r) => r.signs.map((/** @type {{id: string}} */ s) => s.id);
 
-/** One positive per kept family in English, Hindi and Hinglish. */
-const FAMILIES = {
-  impersonation: ["This is a CBI officer, you are under digital arrest", "मैं सीबीआई अधिकारी बोल रहा हूं, आप डिजिटल अरेस्ट में हैं", "Aapke khilaf case darj hua hai, hum aapko arrest kar lenge"],
-  kyc_block: ["Your KYC has expired. Your account will be blocked today", "आपका खाता आज ब्लॉक हो जाएगा, तुरंत अपडेट करें", "Aapka account aaj block ho jayega, KYC update karo"],
-  disconnection: ["Dear Consumer, your electricity power will be disconnected tonight", "आपकी बिजली आज रात 9 बजे काट दी जाएगी", "Aapki light aaj raat kat jayegi, is number par call karo"],
-  parcel: ["Your parcel has been seized by customs, it contains illegal items", "आपका पार्सल पकड़ा गया है, उसमें ड्रग्स मिले हैं", "Aapka parcel customs ne pakad liya hai"],
-  request_credentials: ["Please share the 6 digit OTP you just received", "आपके फ़ोन पर एक ओटीपी आया है, वो बता दीजिए", "Sir OTP bata do, refund process ho jayega"],
-  investment: ["Join our trading group for guaranteed returns", "हमारे ट्रेडिंग ग्रुप में जुड़ें, पैसा दोगुना होगा", "Trading group join karo, paisa double hoga"],
-  job_offer: ["Part time job: earn Rs 3000 daily by liking videos", "घर बैठे पैसे कमाएं, पार्ट टाइम जॉब", "Ghar baithe 5000 roz kamaye"],
-  lottery_gift: ["Congratulations, you have won a lottery of 25 lakh", "आपकी 25 लाख की लॉटरी लगी है", "Aapne 25 lakh ki lottery jeeti hai"],
-  loan_offer: ["Get an instant loan without documents", "तुरंत लोन पाएं, बिना कागज़", "Turant loan milega, abhi apply karo"],
-  sextortion: ["We have your nude video, pay or we will make your video viral", "आपका अश्लील वीडियो हमारे पास है", "Paise do warna video viral kar denge"],
-  relative_emergency: ["Your son has been arrested, send money urgently", "आपका बेटा पुलिस की हिरासत में है, तुरंत पैसे भेजें", "Aapka beta police custody mein hai, turant paise bhejo"],
-  suspicious_link: ["Click the link to update: http://bit.ly/abc", "इस लिंक पर क्लिक करें", "Is link par click karo aur apk download karo"],
-};
-
 /** The descriptive negatives of the Task 3 list, written as whole messages. */
 const DESCRIBED_NEGATIVES = [
   { text: "482913 is your OTP for login. Never share OTP with anyone. -SBI", header: "AX-SBIOTP-T" },
@@ -63,7 +48,7 @@ test("every kept family fires in English, Hindi and Hinglish", () => {
 });
 
 test("every quoted negative gives no Sign and no_signs_found", () => {
-  assert.equal(fixture.negatives.length, 75);
+  assert.equal(fixture.negatives.length, 77);
   for (const text of fixture.negatives) {
     const r = ok({ text });
     assert.deepEqual(ids(r), [], text);
@@ -120,24 +105,32 @@ test("text limits: empty and 4001 chars refused, 4000 accepted", () => {
   assert.deepEqual(checkMessage({ text: "   \n " }, rules), { ok: false, reason: "text_empty", field: "text" });
   assert.deepEqual(checkMessage({ text: "a".repeat(4001) }, rules), { ok: false, reason: "text_too_long", field: "text" });
   assert.equal(ok({ text: "a ".repeat(2000) }).verdict, "no_signs_found");
+  assert.equal(ok({ text: "😀".repeat(4000) }).verdict, "no_signs_found");
+  assert.deepEqual(checkMessage({ text: "😀".repeat(4001) }, rules), { ok: false, reason: "text_too_long", field: "text" });
 });
 
 test("each refusal reason is a pack key with en and hi text", () => {
   const refusals = [
     checkMessage(/** @type {any} */ (null), rules),
     checkMessage(/** @type {any} */ ("text"), rules),
+    checkMessage(/** @type {any} */ (["text"]), rules),
     checkMessage({ text: 42 }, rules),
+    checkMessage({}, rules),
     checkMessage({ text: "" }, rules),
     checkMessage({ text: "x".repeat(4001) }, rules),
     checkMessage({ text: "hi", channel: "email" }, rules),
     checkMessage({ text: "hi", number: "98765abc10" }, rules),
     checkMessage({ text: "hi", number: "9".repeat(21) }, rules),
     checkMessage({ text: "hi", header: "XY-BANKALERT-PP" }, rules),
-    checkMessage({ text: "hi", header: "XY-BANKALERTS-P" }, rules),
+    checkMessage({ text: "hi", header: "XY-BANKALERTS-PP" }, rules),
     checkMessage({ text: "hi", numberKind: "mobile" }, rules),
   ];
-  const fields = refusals.map((r) => /** @type {any} */ (r).field);
-  assert.deepEqual(fields, ["text", "text", "text", "text", "text", "channel", "number", "number", "header", "header", "numberKind"]);
+  const got = refusals.map((r) => `${/** @type {any} */ (r).field}:${/** @type {any} */ (r).reason}`);
+  assert.deepEqual(got, [
+    "text:value_invalid", "text:value_invalid", "text:value_invalid", "text:value_invalid", "text:text_empty", "text:text_empty",
+    "text:text_too_long", "channel:value_invalid", "number:number_invalid", "number:number_too_long", "header:header_invalid",
+    "header:header_too_long", "numberKind:value_invalid",
+  ]);
   for (const r of refusals) {
     const x = /** @type {any} */ (r);
     assert.equal(x.ok, false);
@@ -145,20 +138,37 @@ test("each refusal reason is a pack key with en and hi text", () => {
   }
 });
 
-test("null and empty optional fields count as absent", () => {
-  const r = ok({ text: "hello", number: null, header: "", channel: "", numberKind: null });
-  assert.deepEqual(r.senders, []);
+test("null and empty optional fields count as absent; other numberKind values are refused", () => {
+  assert.deepEqual(ok({ text: "hello", number: null, header: "", channel: "", numberKind: null }).senders, []);
+  assert.deepEqual(ok({ text: "hello", numberKind: "" }).senders, []);
+  for (const numberKind of [false, 0, 1, "mobile"]) {
+    assert.deepEqual(checkMessage({ text: "hello", numberKind }, rules), { ok: false, reason: "value_invalid", field: "numberKind" }, String(numberKind));
+  }
+});
+
+test("claim words match whole words only", () => {
+  const call = { number: "9876501234", channel: "call" };
+  const bankrupt = ok({ text: "He went bankrupt last year", ...call });
+  assert.deepEqual(bankrupt.claims, []);
+  assert.ok(!ids(bankrupt).includes("bfsi_not_1600"));
+  for (const text of ["Calling from SBI net banking", "Calling from your bank", "Calling about bank accounts", "बैंकिंग विभाग से बोल रहा हूं"]) {
+    assert.deepEqual(ok({ text, ...call }).claims, ["bfsi"], text);
+  }
 });
 
 test("no Site text in any result contains a Banned word; the quote keeps the visitor's own words", () => {
   const skip = new Set(["quote", "number", "prefix", "sender", "id", "sources", "source", "verdict", "kind", "lookup", "claims"]);
+  const own = { text: "This is safe and genuine, share the OTP now", number: "+91 98765 01234", channel: "call" };
   const inputs = [
     ...fixture.mustFire.map((/** @type {string} */ text) => ({ text })),
     ...fixture.negatives.map((/** @type {string} */ text) => ({ text })),
-    { text: "This is safe and genuine, share the OTP now", number: "+91 98765 01234", channel: "call" },
+    own,
     { text: "Your KYC is blocked, part time job, click here https://x.example", header: "XY-BNKALR-P" },
     { text: "SBI bank calling", numberKind: "ten_digit", channel: "call" },
     { text: "hello", header: "XY-ABCDEF" },
+    ...Object.values(FAMILIES).flat().map((text) => ({ text })),
+    ...["XY-ABCDEF-S", "XY-ABCDEF-T", "XY-ABCDEF-G"].map((header) => ({ text: "hello", header })),
+    ...["1401234567", "1600123456", "1601123456", "1909", "+44 20 7946 0000", "12345", "9876501234"].map((number) => ({ text: "hello", number })),
   ];
   for (const input of inputs) {
     const r = ok(input);
@@ -166,51 +176,7 @@ test("no Site text in any result contains a Banned word; the quote keeps the vis
       assert.deepEqual(findBanned(text, banned), [], `${path}: ${text}`);
     }
   }
-  const own = ok(inputs[inputs.length - 4]);
-  assert.ok(own.signs.some((/** @type {{quote: string}} */ s) => /\bsafe\b/u.test(s.quote)));
-});
-
-test("partnerText is null without the job-offer Sign, also for lottery and loan", () => {
-  assert.equal(ok({ text: FAMILIES.request_credentials[0] }).partnerText, null);
-  assert.equal(ok({ text: FAMILIES.lottery_gift[0] }).partnerText, null);
-  assert.equal(ok({ text: FAMILIES.loan_offer[0] }).partnerText, null);
-  assert.equal(ok({ text: "See you at 6." }).partnerText, null);
-});
-
-test("partnerText is pack text only, at most 140 chars, with no visitor words", () => {
-  const text =
-    "Hi Ramesh Kumar, part time job: earn Rs 3000 daily. Call 9876543210 or mail ramesh.k@example.com, " +
-    "pay joining fee to ramesh@okaxis at https://jobs.example.in and share the OTP";
-  const r = ok({ text });
-  assert.ok(ids(r).includes("job_offer") && ids(r).includes("request_credentials") && ids(r).includes("suspicious_link"));
-  const p = rules.partner.nijama;
-  const expected = p.template.en.replace("{extra}", [p.extra.request_credentials, p.extra.suspicious_link].join(p.join));
-  assert.equal(r.partnerText, expected);
-  assert.ok(r.partnerText.length <= 140);
-  const words = text.toLowerCase().split(/\s+/u);
-  const out = r.partnerText.toLowerCase();
-  for (let i = 0; i + 3 <= words.length; i++) {
-    const run = words.slice(i, i + 3).join(" ");
-    assert.ok(!out.includes(run), `visitor run "${run}" in partnerText`);
-  }
-  for (const bit of ["ramesh", "9876543210", "example", "okaxis", "https"]) assert.ok(!out.includes(bit), bit);
-  assert.equal(ok({ text: FAMILIES.job_offer[0] }).partnerText, p.template.en.replace("{extra}", ""));
-});
-
-test("two job-offer messages with the same Signs give the same partnerText", () => {
-  const a = ok({ text: "Earn Rs 5000 per day from home" });
-  const b = ok({ text: "Ghar baithe 5000 roz kamaye" });
-  assert.deepEqual(ids(a), ids(b));
-  assert.equal(a.partnerText, b.partnerText);
-  assert.notEqual(a.partnerText, null);
-});
-
-test("partnerText() drops extras until the text fits in 140 chars", () => {
-  const long = { ...rules, partner: { nijama: { ...rules.partner.nijama, template: { en: `${"x".repeat(100)}{extra}.` } } } };
-  const out = /** @type {string} */ (partnerText(["job_offer", "request_credentials", "suspicious_link"], long));
-  assert.ok(out.length <= 140, String(out.length));
-  assert.equal(out, `${"x".repeat(100)}${rules.partner.nijama.extra.request_credentials}.`);
-  assert.equal(partnerText(["lottery_gift"], rules), null);
+  assert.ok(ok(own).signs.some((/** @type {{quote: string}} */ s) => /\bsafe\b/u.test(s.quote)));
 });
 
 test("number and header together give two senders", () => {
@@ -270,4 +236,7 @@ test("each Sign carries id, severity, explain in en and hi, and https-backed sou
     for (const src of s.sources) assert.match(rules.sources[src].url, /^https:\/\//u, src);
   }
   assert.equal(new Set(ids(r)).size, r.signs.length);
+  const twice = ok({ text: "Please share the OTP now. Also tell me the OTP again" });
+  assert.deepEqual(ids(twice), ["request_credentials"]);
+  assert.match(twice.signs[0].quote, /^Please share the OTP/u);
 });

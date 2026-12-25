@@ -1,8 +1,10 @@
 {
- "source": "tasks.md Task 3 quoted negatives and must-fire messages",
+ "source": "tasks.md Task 3: every quoted string, negatives (77, including short fragments from descriptive items) and must-fire (76)",
  "negatives": [
   "never share OTP",
   "ओटीपी शेयर न करें",
+  "beta",
+  "naukri",
   "new number",
   "कस्टमर केयर",
   "123456 is your OTP. OTP शेयर न करें। -SBI",

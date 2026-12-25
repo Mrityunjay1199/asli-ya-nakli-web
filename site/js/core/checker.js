@@ -33,49 +33,57 @@ function refuse(reason, field) {
 }
 
 /**
- * Claim keys whose words appear in the text (no negation: "not from the bank" still names a bank).
+ * Is an optional field absent (null, undefined or "")?
+ * @param {unknown} v
+ * @returns {boolean}
+ */
+function absent(v) {
+  return v === null || v === undefined || v === "";
+}
+/**
+ * Claim keys whose words appear in the text as whole words (no negation: "not from the bank" still names a bank).
  * @param {import("./text.js").Normalised} n
  * @param {any} rules
  * @returns {string[]}
  */
 function findClaims(n, rules) {
   return Object.entries(rules.claims)
-    .filter(([, words]) => findAll(n, /** @type {string[]} */ (words), rules, { negate: false }).length > 0)
+    .filter(([, words]) => findAll(n, /** @type {string[]} */ (words), rules, { negate: false, wholeEnd: true }).length > 0)
     .map(([key]) => key);
 }
 
 /**
- * Build the partner text for Nijama from pack text only (K-013).
- * @param {string[]} signIds
+ * Build the partner text for Nijama from pack text only (K-013): the template plus
+ * an extra for each other found Sign that has one. Null without the job-offer Sign,
+ * or if the text would be over 140 chars (a pack test keeps it under).
+ * @param {unknown} signIds
  * @param {any} rules
  * @returns {string | null}
  */
 export function partnerText(signIds, rules) {
+  if (!Array.isArray(signIds)) return null;
   const p = rules.partner.nijama;
   if (!signIds.includes(p.sign)) return null;
   const extras = Object.entries(p.extra)
     .filter(([id]) => signIds.includes(id))
     .map(([, text]) => /** @type {string} */ (text));
-  let out = p.template.en.replace("{extra}", extras.join(p.join));
-  while (out.length > PARTNER_MAX && extras.length) {
-    extras.pop();
-    out = p.template.en.replace("{extra}", extras.join(p.join));
-  }
-  return out;
+  const out = p.template.en.replace("{extra}", extras.join(p.join));
+  return out.length > PARTNER_MAX ? null : out;
 }
-
 /**
  * Check a message and its sender.
- * @param {{text?: unknown, number?: string | null, numberKind?: string | null, header?: string | null, channel?: string | null}} input
+ * @param {{text?: unknown, number?: any, numberKind?: any, header?: any, channel?: any}} input
  * @param {any} rules
  * @returns {CheckResult | Refusal}
  */
 export function checkMessage(input, rules) {
-  if (input === null || typeof input !== "object") return refuse("text_empty", "text");
+  if (input === null || typeof input !== "object" || Array.isArray(input)) return refuse("value_invalid", "text");
   const { text } = input;
-  if (typeof text !== "string" || text.trim() === "") return refuse("text_empty", "text");
-  if (text.length > TEXT_MAX) return refuse("text_too_long", "text");
-  const channel = input.channel === null || input.channel === "" ? undefined : input.channel;
+  if (text === undefined || text === null) return refuse("text_empty", "text");
+  if (typeof text !== "string") return refuse("value_invalid", "text");
+  if (text.trim() === "") return refuse("text_empty", "text");
+  if ([...text].length > TEXT_MAX) return refuse("text_too_long", "text");
+  const channel = absent(input.channel) ? undefined : input.channel;
   if (channel !== undefined && !CHANNELS.has(channel)) return refuse("value_invalid", "channel");
 
   const n = normalise(text);
@@ -95,9 +103,9 @@ export function checkMessage(input, rules) {
   const claims = findClaims(n, rules);
   const alert = findAll(n, rules.alertWords, rules).length > 0;
   const shared = { channel, claims, alert };
-  const number = input.number === null || input.number === "" ? undefined : input.number;
-  const header = input.header === null || input.header === "" ? undefined : input.header;
-  const numberKind = number === undefined && input.numberKind ? input.numberKind : undefined;
+  const number = absent(input.number) ? undefined : input.number;
+  const header = absent(input.header) ? undefined : input.header;
+  const numberKind = number === undefined && !absent(input.numberKind) ? input.numberKind : undefined;
   /** @type {{given: string | null, input: object}[]} */
   const asks = [];
   if (number !== undefined) asks.push({ given: number, input: { number, ...shared } });

@@ -1104,6 +1104,8 @@
   "claims": {
     "bfsi": [
       "bank",
+      "banks",
+      "banking",
       "sbi",
       "hdfc",
       "icici",
@@ -1111,7 +1113,10 @@
       "insurance",
       "mutual fund",
       "credit card",
+      "credit cards",
       "बैंक",
+      "बैंकों",
+      "बैंकिंग",
       "बीमा",
       "इंश्योरेंस"
     ],

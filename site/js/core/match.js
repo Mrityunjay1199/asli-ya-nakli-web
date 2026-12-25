@@ -212,7 +212,8 @@ export function notWithHit(scope, notWith, inGap) {
  * @param {Normalised} n
  * @param {string[]} patterns
  * @param {MatchRules} rules
- * @param {{notWith?: string[], notWithScope?: string, notWithCode?: boolean, negate?: boolean}} [opts]
+ * @param {{notWith?: string[], notWithScope?: string, notWithCode?: boolean, negate?: boolean, wholeEnd?: boolean}} [opts]
+ *   wholeEnd: a pattern must end at a word end (claim words: "bank" does not match "bankrupt")
  * @returns {{start: number, end: number, pattern: string}[]} offsets in n.norm
  */
 export function findAll(n, patterns, rules, opts = {}) {
@@ -231,7 +232,7 @@ export function findAll(n, patterns, rules, opts = {}) {
     if (opts.notWithCode && hasCode(text, rules)) return;
     const toks = tokens(text);
     for (const pattern of patterns) {
-      for (const m of findPattern(text, pattern, inGap)) {
+      for (const m of findPattern(text, pattern, inGap, opts.wholeEnd)) {
         if (negate && isNegated(text, m.start, m.end, neg, toks)) continue;
         out.push({ start: cl.start + m.start, end: cl.start + m.end, pattern });
       }
