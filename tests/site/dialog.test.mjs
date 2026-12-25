@@ -56,7 +56,7 @@ test("the dialog shows the case's title, date and refs from the call, and buildi
   const content = AssistantMount.dialogContent(item(args));
   assert.equal(content.refusal, undefined);
   assert.equal(content.sentence, AssistantMount.DIALOGS.delete_case.sentence);
-  assert.deepEqual(content.details, { Case: "Case to delete", "Date it happened": "Fri, Jan 8, 2027", "Reference numbers": "REF-A, REF-B, REF-C" });
+  assert.deepEqual(content.details, { Case: "Case to delete", "Date it happened": "Friday, 08/01/2027", "Reference numbers": "REF-A, REF-B, REF-C" });
   assert.ok(!JSON.stringify(content.details).includes("OTHER-1") && other.id !== args.id);
   assert.ok(content.exact.includes("delete_case"));
   assert.equal(pageSnapshot(), before);
@@ -163,6 +163,17 @@ test("an approved delete removes the case as the page's own button does, and mov
   assert.equal(App.page.getCase({ id: args.id }).ok, false);
   assert.ok(!textOf(document.getElementById("case-list")).includes("Approved delete case"));
   assert.deepEqual(focusedIds(), []);
+});
+
+test("status lines follow the page language and carry their i18n key", () => {
+  const status = document.getElementById("assistant-status");
+  document.getElementById("page-root").setAttribute("lang", "hi");
+  AssistantMount.setStatus(status, "assistant_failed");
+  assert.equal(status.getAttribute("data-i18n"), "assistant_failed");
+  assert.match(status.textContent, /असिस्टेंट लोड नहीं हो सका/u);
+  document.getElementById("page-root").setAttribute("lang", "en");
+  AssistantMount.setStatus(status, "assistant_connected");
+  assert.equal(status.textContent, "Assistant connected to this page.");
 });
 
 test("the chat asks for a key only when the site needs one", () => {

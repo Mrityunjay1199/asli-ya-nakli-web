@@ -36,6 +36,8 @@ test("the instructions say: tool results only, never safe, visitor's language, a
   assert.ok(ins.includes("Reply in the visitor's language: English, Hindi or Hinglish"));
   assert.ok(ins.includes("This site cannot identify who owns a phone number or SMS header, file a complaint or police report, recover money, or give legal advice."));
   assert.ok(ins.includes("If money was lost, give the steps in the order the tool returns them"));
+  assert.ok(ins.includes("Give complaint text only as the site's draft returns it, word for word"));
+  assert.ok(ins.includes("and what a number or SMS header means"));
 });
 
 test("the instructions hold no facts: no phone numbers, deadlines, amounts or links", async () => {

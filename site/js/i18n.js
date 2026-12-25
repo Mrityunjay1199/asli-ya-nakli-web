@@ -53,7 +53,7 @@ export const STRINGS = {
   day_ago: { en: "passed 1 day ago", hi: "1 दिन पहले निकल गई" },
   rbi_heading: { en: "Your liability under the RBI rule", hi: "RBI नियम के तहत आपकी ज़िम्मेदारी" },
   zero_by: { en: "Zero liability for a third-party breach if you tell your bank by {date}", hi: "तीसरे पक्ष की गड़बड़ी पर, {date} तक बैंक को बताने पर आपकी कोई ज़िम्मेदारी नहीं" },
-  limited_by: { en: "Limited liability if you tell your bank by {date}", hi: "{date} तक बैंक को बताने पर सीमित ज़िम्मेदारी" },
+  limited_by: { en: "Limited liability for a third-party breach if you tell your bank by {date}", hi: "तीसरे पक्ष की गड़बड़ी पर, {date} तक बैंक को बताने पर सीमित ज़िम्मेदारी" },
   relief_by: { en: "One-time relief: report by {date}", hi: "एक बार की राहत: {date} तक शिकायत करें" },
   caps_heading: { en: "Most you pay, by account type", hi: "खाते के प्रकार के हिसाब से आप ज़्यादा से ज़्यादा कितना भरेंगे" },
   applies_to: { en: "Applies to:", hi: "किन पर लागू:" },

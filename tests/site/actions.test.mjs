@@ -23,6 +23,8 @@ test("every agentTools name is a registered local-only action with no TODO; writ
     if (e.effect === "write") assert.ok(e.description.includes("only when the visitor asks"), name);
   }
   assert.match(byName.get("delete_case").description, /first call website_get_desk_state and wait for its result/u);
+  assert.match(byName.get("delete_case").description, /only when the visitor asks/u);
+  for (const n of ["get_report_steps", "draft_complaint", "check_message", "get_case", "get_desk_state"]) assert.match(byName.get(n).description, /Call it/u, n);
   assert.match(byName.get("check_message").inputSchema.properties.channel.description, /call for a phone call/u);
   assert.match(byName.get("check_message").inputSchema.properties.numberKind.description, /does not give the number/u);
 });
@@ -106,6 +108,19 @@ test("each action's refusal carries the pack's English text, its code and field,
     assert.deepEqual(r, { ok: false, reason: rules.reasons[/** @type {string} */ (code)].en, code, field }, `${name} ${JSON.stringify(args)}`);
   }
   assert.equal(pageSnapshot(), before);
+});
+
+test("values at the site's limits pass the schema, also in emoji; save_case returns no refs", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  const ctx = context(loaded, reg, new ScriptedModel([]), approve);
+  const call = async (/** @type {string} */ name, /** @type {object} */ args) => (await dispatchToolCall(ctx, await tool(loaded, ctx, name), args, null, [])).result;
+  assert.equal((await call("check_message", { text: "😀".repeat(4000) })).ok, true);
+  assert.equal((await call("draft_complaint", { kind: "chakshu", summary: "😀".repeat(500), date: TODAY })).ok, true);
+  const saved = await call("save_case", { title: "😀".repeat(80), date: TODAY, situation: "attempted_fraud", refs: Array(5).fill("😀".repeat(40)) });
+  assert.equal(saved.ok, true);
+  assert.equal(saved.case.refs, undefined);
+  assert.deepEqual((await call("check_message", { text: "" })).code, "text_empty");
 });
 
 test("arguments outside the schema run nothing", async () => {

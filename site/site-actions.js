@@ -59,7 +59,7 @@ function checkSchema() {
     additionalProperties: false,
     required: ["text"],
     properties: {
-      text: { type: "string", minLength: 1, maxLength: 5000, description: TEXT },
+      text: { type: "string", maxLength: 8000, description: TEXT },
       channel: { type: "string", enum: ["call", "sms", "whatsapp"], description: "How it came. Use call for a phone call." },
       number: { type: "string", maxLength: 40, description: "The sender's phone number exactly as the visitor gave it." },
       numberKind: { type: "string", enum: ["ten_digit"], description: "Set ten_digit when the visitor says it was an ordinary 10-digit number but does not give the number." },
@@ -110,7 +110,7 @@ export async function registerActions(actions) {
   actions.register({
     name: "get_report_steps",
     description:
-      "Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates. Changes nothing.",
+      "Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates. Call it when the visitor asks what to do, or where or by when to report; work dates out from today in website_get_desk_state. Changes nothing.",
     effect: "read",
     inputSchema: {
       type: "object",
@@ -131,7 +131,7 @@ export async function registerActions(actions) {
   actions.register({
     name: "draft_complaint",
     description:
-      "Write the text of a 1909 SMS complaint (ucc_1909, unwanted promotional call or SMS: needs sender and date) or a Chakshu report (chakshu, fraud attempt: needs summary and date). Returns the text, where to send it and notes. Sends nothing: the visitor sends it.",
+      "Write the text of a 1909 SMS complaint (ucc_1909, unwanted promotional call or SMS: needs sender and date) or a Chakshu report (chakshu, fraud attempt: needs summary and date). Returns the text, where to send it and notes. Call it when the visitor wants the complaint text, and give the text as it is. Sends nothing: the visitor sends it.",
     effect: "read",
     inputSchema: {
       type: "object",
@@ -141,7 +141,7 @@ export async function registerActions(actions) {
         kind: { type: "string", enum: Object.keys(pack.drafts), description: "ucc_1909 or chakshu." },
         sender: { type: "string", maxLength: 40, description: "The number or SMS header the visitor gave." },
         date: { type: "string", maxLength: 20, description: "YYYY-MM-DD the visitor got it." },
-        summary: { type: "string", maxLength: 600, description: "For chakshu: what happened, in a few words from the visitor. No OTPs, PINs or card numbers." },
+        summary: { type: "string", maxLength: 1000, description: "For chakshu: what happened, in a few words from the visitor. No OTPs, PINs or card numbers." },
       },
     },
     execute: wrap((a) => page.draft(a)),
@@ -149,25 +149,30 @@ export async function registerActions(actions) {
   actions.register({
     name: "save_case",
     description:
-      "Save a case in this browser only when the visitor asks: a short title, the date it happened, the situation and up to 5 reference numbers. The site works out its deadlines. Returns the case and the new casesVersion.",
+      "Save a case in this browser only when the visitor asks: a short title, the date it happened, the situation and up to 5 reference numbers. The site works out its deadlines, counted from the date it happened (not from a bank message date). Returns the case without its reference numbers, and the new casesVersion.",
     effect: "write",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       required: ["title", "date", "situation"],
       properties: {
-        title: { type: "string", maxLength: 120, description: "A short title the visitor agrees to." },
+        title: { type: "string", maxLength: 160, description: "A short title the visitor agrees to." },
         date: { type: "string", maxLength: 20, description: "YYYY-MM-DD it happened." },
         situation: { type: "string", enum: Object.keys(pack.situations), description: "As in website_get_report_steps." },
         refs: { type: "array", maxItems: 10, items: { type: "string", maxLength: 80 }, description: "Reference numbers the visitor gave, such as an NCRP acknowledgement." },
       },
     },
-    execute: wrap((a) => page.saveCase(a)),
+    execute: wrap((a) => {
+      const r = page.saveCase(a);
+      if (!r.ok) return r;
+      const { refs, ...saved } = /** @type {any} */ (r).case;
+      return { ...r, case: saved };
+    }),
   });
   actions.register({
     name: "delete_case",
     description:
-      "Delete one saved case. In the turn you call it, first call website_get_desk_state and wait for its result: this needs its current casesVersion, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion.",
+      "Delete one saved case, only when the visitor asks to delete that case. In the turn you call it, first call website_get_desk_state and wait for its result: this needs its current casesVersion, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion.",
     effect: "irreversible",
     inputSchema: {
       type: "object",

@@ -54,7 +54,8 @@ test("save_case stores the case and its deadlines, shows it in the list, and mov
   assert.equal(r.ok, true);
   assert.equal(r.casesVersion, v0 + 1);
   assert.equal(r.case.title, "Spam SMS from XY-OFFERS-P");
-  assert.deepEqual(r.case.refs, ["UCC-1", "UCC-2"]);
+  assert.equal(r.case.refs, undefined, "refs go back to the model only through get_case");
+  assert.deepEqual(App.page.getCase({ id: r.case.id }).case.refs, ["UCC-1", "UCC-2"]);
   assert.deepEqual(r.case.deadlines.map((/** @type {any} */ d) => [d.id, d.date, d.daysLeft]), [["ucc_1909", "2027-01-14", 5]]);
   assert.match(r.case.deadlines[0].source.url, /^https:\/\//u);
   assert.ok(textOf(byId("case-list")).includes("Spam SMS from XY-OFFERS-P"));

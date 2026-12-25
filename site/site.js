@@ -1,9 +1,9 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
-// The page needs the mount markup from assistant-section.html.
+// The page needs the mount markup in index.html#assistant.
 // Adapted from the challenge skill's templates/site.js (commit in docs/SOURCES.md).
 // App.page is imported by the URL the page script uses, so there is one page state.
-import { t } from "./js/i18n.js";
+import { dateText, t } from "./js/i18n.js";
 import { App } from "./js/page/app.js";
 
 /**
@@ -232,7 +232,7 @@ export class AssistantMount {
       }
       return {
         "Case": check.case.title,
-        "Date it happened": check.case.dateLabel,
+        "Date it happened": dateText({date: check.case.date, weekday: check.case.dateWeekday}, "en"),
         "Reference numbers": check.case.refs.length ? check.case.refs.join(", ") : "None",
       };
     }
