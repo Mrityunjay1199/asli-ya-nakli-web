@@ -112,14 +112,15 @@ test("a draft shows its text, where to send it and its notes", () => {
 test("the case list shows titles, dates and deadlines, and no refs", () => {
   const state = {
     casesVersion: 1,
-    cases: [{ id: "case-1", title: "Fake KYC call", date: "2027-01-08", dateWeekday: "Friday", situation: "spam_commercial", deadlines: [{ id: "ucc_1909", date: "2027-01-14", weekday: "Thursday", daysLeft: 4, passed: false }] }],
+    cases: [{ id: "case-1", title: "Fake KYC call", date: "2027-01-08", dateWeekday: "Friday", situation: "spam_commercial", deadlines: [{ id: "ucc_1909", date: "2027-01-14", weekday: "Thursday", daysLeft: 4, passed: false, source: "pib_tcccpr_2025" }] }],
   };
   /** @type {string[]} */
   const asked = [];
-  const out = panel((tg) => renderCases(doc, tg, state, "en", (id) => asked.push(id)));
+  const out = panel((tg) => renderCases(doc, tg, state, "en", rules, (id) => asked.push(id)));
   const text = textOf(out);
   assert.ok(text.includes("Fake KYC call") && text.includes("Friday, 08/01/2027") && text.includes("1909 complaint: Thursday, 14/01/2027 (4 days left)"));
+  assert.ok(all(out, "a").some((a) => a.attributes.href === rules.sources.pib_tcccpr_2025.url), "each case deadline links its source");
   all(out, "button")[0].dispatch("click");
   assert.deepEqual(asked, ["case-1"]);
-  assert.equal(textOf(panel((tg) => renderCases(doc, tg, { casesVersion: 0, cases: [] }, "hi", () => {}))), "कोई केस सेव नहीं है।");
+  assert.equal(textOf(panel((tg) => renderCases(doc, tg, { casesVersion: 0, cases: [] }, "hi", rules, () => {}))), "कोई केस सेव नहीं है।");
 });

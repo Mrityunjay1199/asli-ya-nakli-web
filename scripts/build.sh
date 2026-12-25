@@ -4,9 +4,16 @@
 # Usage: scripts/build.sh [--check] [--dry-run] [--help]
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
-case "${1:-}" in
-  --help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  --dry-run) echo node "$SK/scripts/build_network.mjs" "$NETWORK" --manifest "$MANIFEST"; exit 0 ;;
-esac
+DRY=0
+ARGS=()
+for a in "$@"; do
+  case "$a" in
+    --help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --dry-run) DRY=1 ;;
+    *) ARGS+=("$a") ;;
+  esac
+done
+CMD=(node "$SK/scripts/build_network.mjs" "$NETWORK" --manifest "$MANIFEST" "${ARGS[@]}")
+if [ "$DRY" = 1 ]; then echo "${CMD[*]}"; exit 0; fi
 need_cr
-exec node "$SK/scripts/build_network.mjs" "$NETWORK" --manifest "$MANIFEST" "$@"
+exec "${CMD[@]}"

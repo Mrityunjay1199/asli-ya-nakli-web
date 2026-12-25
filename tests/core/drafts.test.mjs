@@ -72,7 +72,7 @@ test("fields a kind does not use are ignored; sender whitespace is collapsed; a 
   assert.equal(ok({ ...base, sender: "98765\n01234" }).text, "The UCC, 9876501234, 05/01/27");
   assert.equal(ok({ ...base, sender: "+91 98765 01234" }).text, "The UCC, +919876501234, 05/01/27");
   assert.equal(ok({ ...base, sender: "XY OFFERS" }).text, "The UCC, XY OFFERS, 05/01/27");
-  for (const sender of ["a, 01/01/27", "a，b", "a،b"]) assert.deepEqual(draft({ ...base, sender }), { ok: false, reason: "value_invalid", field: "sender" }, sender);
+  for (const sender of ["a, 01/01/27", "a，b", "a،b", "a﹐b", "a‚b", "a、b", "a﹑b", "a⸴b"]) assert.deepEqual(draft({ ...base, sender }), { ok: false, reason: "value_invalid", field: "sender" }, sender);
   const ch = ok({ kind: "chakshu", sender: "XY-\tBNK", summary: "Line one\nLine two", date: "2027-01-05" });
   assert.equal(ch.text, "Suspected fraud communication received on 05/01/2027 from XY- BNK. Line one\nLine two");
   assert.equal(ok({ ...base, sender: "$& $1 $`" }).text, "The UCC, $& $1 $`, 05/01/27");

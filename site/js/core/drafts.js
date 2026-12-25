@@ -54,7 +54,7 @@ export function draftComplaint(input, rules) {
     if ([...v].length > LIMITS[field]) return refuse("field_too_long", field);
     let value = field === "sender" ? v.trim().replace(/\s+/gu, " ") : v.trim();
     if (field === "sender" && kind === "ucc_1909") {
-      if (/[,，،﹐‚]/u.test(value)) return refuse("value_invalid", field);
+      if (/[,،、﹑︐⸴‚]/u.test(value.normalize("NFKC"))) return refuse("value_invalid", field);
       if (/^[\d\s+\-()]+$/u.test(value)) value = value.replace(/\s/gu, "");
     }
     if (value !== "") given[field] = value;

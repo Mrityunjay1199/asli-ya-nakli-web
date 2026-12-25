@@ -49,6 +49,8 @@ test("missing or unreadable data reads as an empty store; storage is read on eac
   storage.setItem(CASES_KEY, JSON.stringify({ version: 7, nextId: 3, cases: [{ ...fields, id: "case-2" }] }));
   assert.equal(store.version(), 7, "a change made in another tab is seen");
   assert.equal(store.list().length, 1);
+  storage.setItem(CASES_KEY, JSON.stringify({ version: 8, nextId: 3, cases: [{ ...fields, id: "case-2", date: "2027-02-30" }] }));
+  assert.deepEqual(store.list(), [], "a stored impossible date is skipped");
 });
 
 test("the storage getter is called only on use, so the module loads under Node", () => {

@@ -100,7 +100,7 @@ export class PageUi {
 
   /** @param {any} state */
   showCases(state) {
-    renderCases(this.doc, this.byId("case-list"), state, this.lang, (id, title) => this.deleteOne(id, title));
+    renderCases(this.doc, this.byId("case-list"), state, this.lang, this.rules, (id, title) => this.deleteOne(id, title));
     this.byId("delete-all").hidden = state.cases.length === 0;
   }
 
@@ -127,6 +127,7 @@ export class PageUi {
     const r = this.page.draft({ kind: this.value("draft-kind"), sender: this.value("draft-sender"), date: this.value("draft-date"), summary: this.value("draft-summary") });
     if (!r.ok) {
       this.byId("draft-copy").hidden = true;
+      this.setCopyStatus(null);
       return this.showError("draft", r);
     }
     this.shown.draft = r;
@@ -241,12 +242,13 @@ export class PageUi {
 /** Load the Rule pack, then wire the page. Runs only in a browser. */
 export async function boot() {
   const ui = { doc: document, page: App.page };
+  // Until the forms are wired (or if the pack fails), a submit must not reload the page.
+  for (const id of ["check-form", "steps-form", "draft-form", "case-form"]) document.getElementById(id)?.addEventListener("submit", (e) => e.preventDefault());
   try {
     const res = await fetch(new URL("../../rules/in.json", import.meta.url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     ui.page.setRules(await res.json());
   } catch (error) {
-    for (const id of ["check-form", "steps-form", "draft-form", "case-form"]) document.getElementById(id)?.addEventListener("submit", (e) => e.preventDefault());
     const status = document.getElementById("load-status");
     if (status) {
       status.textContent = STRINGS.load_failed.en;

@@ -1,7 +1,7 @@
 // @ts-check
 // Renders the saved-cases list with textContent and text nodes only.
 import { dateText, t } from "../i18n.js";
-import { daysText, el } from "./render.js";
+import { daysText, el, sourcesLine } from "./render.js";
 
 /** @typedef {import("../i18n.js").Lang} Lang */
 
@@ -12,9 +12,10 @@ import { daysText, el } from "./render.js";
  * @param {any} target
  * @param {any} state App.page.getState()
  * @param {Lang} lang
+ * @param {any} rules
  * @param {(id: string, title: string) => void} onDelete
  */
-export function renderCases(doc, target, state, lang, onDelete) {
+export function renderCases(doc, target, state, lang, rules, onDelete) {
   if (!state.cases.length) {
     target.replaceChildren(el(doc, "p", t("no_cases", lang), { class: "note" }));
     return;
@@ -25,7 +26,9 @@ export function renderCases(doc, target, state, lang, onDelete) {
     li.append(el(doc, "h3", c.title), el(doc, "p", dateText({ date: c.date, weekday: c.dateWeekday }, lang)));
     const dl = el(doc, "ul", undefined, { class: "case-deadlines" });
     for (const d of c.deadlines) {
-      dl.append(el(doc, "li", `${t(`deadline_${d.id}`, lang)}: ${dateText(d, lang)} (${daysText(d.daysLeft, lang)})`, { class: d.passed ? "passed" : "" }));
+      const item = el(doc, "li", undefined, { class: d.passed ? "passed" : "" });
+      item.append(el(doc, "p", `${t(`deadline_${d.id}`, lang)}: ${dateText(d, lang)} (${daysText(d.daysLeft, lang)})`), sourcesLine(doc, [d.source], lang, rules));
+      dl.append(item);
     }
     if (c.deadlines.length) li.append(dl);
     const del = el(doc, "button", t("delete_button", lang), { type: "button", class: "secondary" });

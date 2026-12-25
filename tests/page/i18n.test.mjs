@@ -107,6 +107,10 @@ test("no script from another origin; no innerHTML in site/js", () => {
   }
 });
 
+test("the case list is not a live region (a language switch would read it all again)", () => {
+  assert.match(html, /<div id="case-list"><\/div>/u);
+});
+
 test("the page works without the runtime: page code never imports runtime/", () => {
   for (const { p, text } of sources) assert.doesNotMatch(text, /runtime\//u, p);
   assert.doesNotMatch(html, /src="[^"]*runtime\//u);

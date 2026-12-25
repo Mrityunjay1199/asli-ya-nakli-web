@@ -195,6 +195,7 @@ test("delete all asks first and removes every case only on confirm", async () =>
   all(openDialog(doc), "button").find((b) => b.textContent === STRINGS.confirm_delete_all.en).dispatch("click");
   await tick();
   assert.deepEqual(page.getState().cases, []);
+  assert.equal(doc.getElementById("cases-heading").focused, true);
 });
 
 test("a shown error and the copy status follow the language toggle", async () => {
@@ -233,6 +234,7 @@ test("draft and case refusals show the reason and focus the field; a refused dra
   assert.equal(doc.getElementById("draft-error").textContent, rules.reasons.field_missing.en);
   assert.equal(doc.getElementById("draft-sender").focused, true);
   assert.equal(doc.getElementById("draft-copy").hidden, true);
+  assert.equal(doc.getElementById("draft-copy-status").textContent, "");
   doc.getElementById("case-title").value = "t".repeat(81);
   submit(doc, "case-form");
   assert.equal(doc.getElementById("case-error").textContent, rules.reasons.field_too_long.en);
