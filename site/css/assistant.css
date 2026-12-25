@@ -1,4 +1,4 @@
-]633;E;echo "/* Assistant styles: from the challenge skill's templates/assistant.css (commit in docs/SOURCES.md),";1446474e-7c36-480f-a223-46eec4974d95]633;C/* Assistant styles: from the challenge skill's templates/assistant.css (commit in docs/SOURCES.md),
+/* Assistant styles: from the challenge skill's templates/assistant.css (commit in docs/SOURCES.md),
    colours set to this page's palette, plus this site's overrides at the end. */
 
 
@@ -13,7 +13,7 @@
   --ns-fg: #1a1a1a;
   --ns-primary: #0b4a8b;
   --ns-accent: #0b4a8b;
-  --ns-border: #d1d5db;
+  --ns-border: #6b7280;
   --ns-panelbg: #ffffff;
   --ns-msgbg: #f3f4f6;
   --ns-muted: #4b5563;

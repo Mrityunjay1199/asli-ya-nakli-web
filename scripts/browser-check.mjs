@@ -3,9 +3,9 @@
 // at 360 CSS px, fills every form, then reports horizontal scroll, body font size and
 // controls smaller than 44x44 px, in English and Hindi. Uses the Chrome DevTools
 // Protocol over Node's built-in WebSocket; no npm dependency.
-// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1280]
+// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1000|1280]
 //          [--screenshot <prefix>] (writes <prefix>-<width>.png) [--block-runtime]
-// One run checks 360x640 and 1280x800: first screen (Check button visible, cards), then the
+// One run checks 360x640, 1000x800 and 1280x800: first screen (Check button visible, cards), then the
 // page filled in, with More details closed and open, in English and Hindi.
 // --block-runtime blocks every request under runtime/, to check the page without the assistant.
 import { writeFile } from "node:fs/promises";
@@ -13,7 +13,7 @@ import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
+  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1000|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
@@ -67,6 +67,8 @@ const FIRST = `(() => {
     assistantBeside: asst.left >= main.right - 0.5,
     assistantBelow: asst.top >= main.bottom - 0.5,
     chatWidth: Math.round(chat.width),
+    nsMuted: getComputedStyle(document.getElementById("agent-app")).getPropertyValue("--ns-muted").trim(),
+    sameColumn: Math.abs(asst.left - main.left) < 1 && Math.abs(asst.width - main.width) < 1,
   };
 })()`;
 
@@ -96,6 +98,7 @@ const FILL = `(async () => {
 const widthArg = args.includes("--width") ? Number(args[args.indexOf("--width") + 1]) : null;
 const SIZES = [
   { width: 360, height: 640, mobile: true },
+  { width: 1000, height: 800, mobile: false },
   { width: 1280, height: 800, mobile: false },
 ].filter((z) => widthArg === null || z.width === widthArg);
 
@@ -113,7 +116,8 @@ try {
       if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
       const f = await run(FIRST);
       console.log(`${lang} first screen at ${size.width}x${size.height}:`, JSON.stringify({ ...f, sections: undefined }));
-      const layoutOk = size.width >= 1200 ? f.assistantBeside && f.chatWidth >= 380 : f.assistantBelow;
+      const layoutOk = size.width >= 1200 ? f.assistantBeside && f.chatWidth >= 380 : f.assistantBelow && f.sameColumn;
+      if (f.nsMuted !== "#4b5563") failed = true;
       if (!f.checkButtonVisible || f.scrollY !== 0 || !f.detailsClosed || f.bodyBg !== "rgb(243, 244, 246)" || !f.cards || !layoutOk) failed = true;
     }
     await run(`document.getElementById("lang-toggle").click()`);

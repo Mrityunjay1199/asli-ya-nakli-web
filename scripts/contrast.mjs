@@ -5,7 +5,13 @@
 import { readFile } from "node:fs/promises";
 
 const css = (await readFile(new URL("../site/css/site.css", import.meta.url), "utf8")) + (await readFile(new URL("../site/css/assistant.css", import.meta.url), "utf8"));
-const vars = Object.fromEntries([...css.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/giu)].map((m) => [m[1], m[2]]));
+const manifest = JSON.parse(await readFile(new URL("../site/agent-manifest.json", import.meta.url), "utf8"));
+const vars = {
+  ...Object.fromEntries([...css.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/giu)].map((m) => [m[1], m[2]])),
+  // Literal colours in assistant.css and the manifest theme (the runtime sets it inline as --ns-primary).
+  "lit-white": "#ffffff", "lit-badge-bg": "#e8eef7", "lit-blue": "#0b4a8b", "lit-consent-bg": "#fffbeb",
+  "theme-primary": manifest.theme.primary,
+};
 
 /** Text colour on background colour, as used in the stylesheet. */
 const PAIRS = [
@@ -34,6 +40,18 @@ const PAIRS = [
   ["medium", "medium-bg", "be-careful banner and icon", 4.5],
   ["none", "none-bg", "no-signs banner and icon", 4.5],
   ["input", "card", "input borders (non-text)", 3],
+  ["ns-fg", "ns-bg", "chat text", 4.5],
+  ["ns-fg", "ns-msgbg", "bot messages", 4.5],
+  ["ns-muted", "ns-bg", "chat muted text", 4.5],
+  ["ns-muted", "ns-panelbg", "agents panel muted text", 4.5],
+  ["ns-muted", "ns-msgbg", "muted text in messages", 4.5],
+  ["lit-white", "ns-primary", "Send button, visitor messages", 4.5],
+  ["lit-white", "ns-accent", "Send while steering", 4.5],
+  ["lit-white", "theme-primary", "manifest theme colour (set inline)", 4.5],
+  ["ns-border", "ns-bg", "chat input borders (non-text)", 3],
+  ["lit-blue", "lit-badge-bg", "model badge", 4.5],
+  ["lit-blue", "lit-consent-bg", "consent card done line", 4.5],
+  ["ns-fg", "lit-consent-bg", "consent card text", 4.5],
 ];
 
 /**

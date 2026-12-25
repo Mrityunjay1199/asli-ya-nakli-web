@@ -1,6 +1,6 @@
 # Status
 
-**Active spec:** `scam-check-site`. Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
+**Active spec:** `ui-redesign` (Tasks 1–2 done, Task 3 next). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
 **Next step:** spec `ui-redesign` Task 3 (final gate and publish); then Task 13 of `scam-check-site` (owner, D-016). Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 

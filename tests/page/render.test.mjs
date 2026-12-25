@@ -154,6 +154,9 @@ test("each Sign is a card; a sender Sign's quote has no mark", () => {
   const out = panel((tg) => renderCheck(doc, tg, r, "en", rules));
   const cards = all(out, "li");
   assert.deepEqual(cards.map((c) => c.attributes.class), r.signs.map((/** @type {any} */ s) => `sign-card sign-${s.severity}`));
+  const senderCard = cards.find((c) => c.attributes.class === "sign-card sign-medium");
+  assert.ok(senderCard, "the 1600 sender Sign is rendered as a card");
+  assert.equal(all(senderCard, "mark").length, 0, "a sender Sign has no mark");
   const sender = { quote: "98765 01234", matched: null, matchedAt: null };
   const q = quoteNode(doc, sender);
   assert.equal(q.textContent, "98765 01234");

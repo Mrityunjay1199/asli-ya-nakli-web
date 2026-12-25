@@ -23,9 +23,33 @@ function hs(hex) {
   return { h: (h * 60 + 360) % 360, s };
 }
 
-test("no green colour and no --ok token in the site's css", () => {
+test("the css files hold no control characters (a stray escape drops a rule)", () => {
   for (const [name, css] of [["site.css", site], ["assistant.css", assistant]]) {
+    assert.doesNotMatch(css, /[\u0000-\u0009\u000B-\u001F\u007F]/u, name);
+    assert.match(css, /^\/\*/u, `${name} starts with a comment`);
+  }
+});
+
+test("the manifest theme colour is the page's primary blue (the runtime sets it inline)", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../../site/agent-manifest.json", import.meta.url), "utf8"));
+  const primary = /--primary:\s*(#[0-9a-f]{6})/u.exec(site)?.[1];
+  assert.equal(manifest.theme.primary, primary);
+});
+
+test("no green colour and no --ok token in the site's css", () => {
+  for (const [name, raw] of [["site.css", site], ["assistant.css", assistant]]) {
+    const css = raw.replace(/\/\*[\s\S]*?\*\//gu, "");
     assert.doesNotMatch(css, /--ok\b/u, name);
+    assert.doesNotMatch(css, /\b(green|lime|teal|seagreen|forestgreen|olive)\b|\bhsla?\(/iu, name);
+    for (const m of css.matchAll(/\brgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/giu)) {
+      const hex = `#${[m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, "0")).join("")}`;
+      const { h, s } = hs(hex);
+      assert.ok(!(h >= 90 && h <= 160 && s > 0.2), `${name}: green ${m[0]}`);
+    }
+    for (const [hex3] of css.matchAll(/#[0-9a-f]{3}\b/giu)) {
+      const { h, s } = hs(`#${[...hex3.slice(1)].map((c) => c + c).join("")}`);
+      assert.ok(!(h >= 90 && h <= 160 && s > 0.2), `${name}: green ${hex3}`);
+    }
     for (const [hex] of css.matchAll(/#[0-9a-f]{6}\b/giu)) {
       const { h, s } = hs(hex);
       assert.ok(!(h >= 90 && h <= 160 && s > 0.2), `${name}: green ${hex}`);

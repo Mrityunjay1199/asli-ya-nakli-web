@@ -47,9 +47,10 @@ body {
 /* Page layout: one column; from 1200 px the assistant is a column on the right. */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; padding-bottom: 24px; }
 main { display: grid; gap: 24px; min-width: 0; max-width: 760px; width: 100%; margin: 0 auto; }
+#assistant { max-width: 760px; width: 100%; margin: 0 auto; }
 @media (min-width: 1200px) {
   .layout { grid-template-columns: minmax(0, 1fr) 460px; align-items: start; }
-  main { max-width: none; }
+  main, #assistant { max-width: none; }
 }
 
 /* Cards */
@@ -103,7 +104,7 @@ summary {
   color: var(--primary);
 }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: "▸"; display: inline-block; transition: transform 0.15s; }
+summary::before { content: "▸" / ""; display: inline-block; transition: transform 0.15s; }
 details[open] > summary::before { transform: rotate(90deg); }
 .more-fields { display: grid; gap: 8px; padding: 0 12px 12px; }
 button {
@@ -128,7 +129,6 @@ button.danger { color: var(--danger-fg); background: var(--danger); border-color
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
 .verdict { display: flex; align-items: flex-start; gap: 12px; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
 .verdict h3 { margin: 0; font-size: 1.35rem; }
-.verdict .note { margin: 4px 0 0; }
 .verdict-icon {
   flex: none;
   width: 32px;
@@ -143,7 +143,7 @@ button.danger { color: var(--danger-fg); background: var(--danger); border-color
 .verdict-do_not_respond { background: var(--high-bg); color: var(--high); }
 .verdict-be_careful { background: var(--medium-bg); color: var(--medium); }
 .verdict-no_signs_found { background: var(--none-bg); color: var(--none); }
-.verdict .note { color: var(--muted); }
+.verdict .note { margin: 4px 0 0; color: var(--muted); }
 .signs, .cases { list-style: none; padding-left: 0; margin: 0; }
 .steps, .caps, .case-deadlines { padding-left: 1.2em; }
 .sign-card { background: var(--card); border: 1px solid var(--line); border-left-width: 5px; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
