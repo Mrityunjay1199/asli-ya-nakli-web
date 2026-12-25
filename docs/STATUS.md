@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** `scam-check-site`. Requirements, design and tasks written and reviewed by fresh agents (6 rounds; HIGH and MEDIUM findings fixed).
-**Next step:** Task 2 (text handling and sender check). Tasks 0–1 done; Task 1 closed after 16 fresh reviews (last: HIGH 0, MEDIUM 1, fixed). The matching rule is design → Checker API → "Text (K-028 …)" plus K-029..K-035; Task 3's quoted negatives and must-fire messages (151) are the acceptance list for the matcher.
+**Next step:** Task 3 (message checker). Tasks 0–2 done. The matcher (`site/js/core/match.js`) already passes all 151 quoted Task 3 cases; Task 3 turns them into tests and builds `checkMessage()`.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner

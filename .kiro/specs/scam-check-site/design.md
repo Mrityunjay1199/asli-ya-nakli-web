@@ -19,7 +19,8 @@ All paths below are under `site/` (the published root, K-003), except `tests/`, 
 index.html                 page; English first, Hindi toggle
 css/site.css               page styles + assistant.css from the skill template
 rules/in.json              Rule pack (India), with "version" and "checked" date
-js/core/text.js            normalise (Devanagari + Latin), matching, quote extraction
+js/core/text.js            normalise (Devanagari + Latin), tokens, clauses, quote extraction
+js/core/match.js           pattern matching, negation, notWith, codes (K-028..K-035)
 js/core/sender.js          checkSender()
 js/core/checker.js         checkMessage()
 js/core/dates.js           date parsing, working/calendar day maths
