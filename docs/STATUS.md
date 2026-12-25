@@ -8,7 +8,7 @@
 - Task 10 partner: Nijama refuses text that names no job, so the partner text now says "A job offer for paid online tasks… Is this a known job-scam pattern?" (K-055). Confirm keeping the Nijama call with this wording.
 - Task 11 / Req 6.7: free models still add their own judgement ("scam", "fake") and advice despite the grounding rules (`docs/research/live-check.md`). Decide: keep trying stronger wording and other models, or accept it as a documented README limit (a D-entry).
 - Task 12: confirm making the repo public (D-004, D-011), then turn on Settings → Pages → Source "GitHub Actions" (until then every push to main fails the Pages workflow at configure-pages; expected), and approve the wording list below (Req 8.4).
-- Key hygiene: one killed live-check run left a Chrome profile holding the OpenRouter key in `/tmp` on the laptop; deleted the same day, never left the machine (K-058). Rotating the key is optional.
+- Key hygiene: one killed live-check run left a Chrome profile holding the OpenRouter key in `/tmp` on the laptop; it was deleted the same day and never left the machine (K-059). Choose: 1) keep the key (recommended: it stayed on this laptop), or 2) rotate it on openrouter.ai and update `secrets/.env`.
 - Task 13: Devpost items, video narration, PR wording, final Devpost rule check.
 
 ## Owner decisions this session

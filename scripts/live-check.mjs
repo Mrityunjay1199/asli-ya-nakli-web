@@ -21,7 +21,15 @@ if (!key) {
   process.exit(2);
 }
 const url = /** @type {string} */ (opt("--url", "http://localhost:8080/"));
-if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) {
+/** @param {string} u */
+const hostOf = (u) => {
+  try {
+    return new URL(u).hostname;
+  } catch {
+    return "";
+  }
+};
+if (!["localhost", "127.0.0.1"].includes(hostOf(url))) {
   console.error("The live check types the key into the page: use a local site only.");
   process.exit(2);
 }

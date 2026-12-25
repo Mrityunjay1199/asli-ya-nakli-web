@@ -3,6 +3,8 @@
 // headless Chrome: the partner consent card for Nijama, and the delete_case dialog.
 // Nothing is sent: the card and the dialog are answered with their decline buttons.
 // Usage: node scripts/console-check.mjs [http://localhost:8080/]   (serve the site first)
+import { readFile } from "node:fs/promises";
+import { partnerText } from "../site/js/core/checker.js";
 import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
@@ -11,6 +13,8 @@ if (args.includes("--help")) {
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
+const rules = JSON.parse(await readFile(new URL("../site/rules/in.json", import.meta.url), "utf8"));
+const request = /** @type {string} */ (partnerText(["job_offer"], rules));
 const { run, navigate, close } = await openChrome({ port: 9334 });
 let failed = false;
 try {
@@ -19,7 +23,7 @@ try {
   // Consent card, as the runtime shows it for a partner call.
   await run(`void window.__nsweb.engine.onConsent({
     kind: "network", peerLabel: "Nijama job-offer checker", peerOrigin: "nijama.tnjobs.site",
-    requestText: "A message offering a job or paid tasks. Is this a known job-scam pattern?",
+    requestText: ${JSON.stringify(request)},
     est: { totalTokens: 200, costText: null },
   }).then((a) => { window.__answer = a; });`, true);
   await sleep(300);
@@ -29,7 +33,7 @@ try {
   const answer = await run("window.__answer");
   console.log("consent card:", JSON.stringify(card));
   console.log("consent answer:", answer);
-  if (!card || !card.includes("Nijama job-offer checker") || answer !== "decline") failed = true;
+  if (!card || !card.includes("Nijama job-offer checker") || !card.includes(request) || answer !== "decline") failed = true;
   // The delete_case dialog, for a case saved through the page's own form.
   await run(`(() => {
     const set = (id, v) => { document.getElementById(id).value = v; };

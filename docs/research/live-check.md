@@ -12,7 +12,7 @@ OPENROUTER_API_KEY="$(grep -E '^OPENROUTER_API_KEY=' ~/Personal/hackathons/secre
   node scripts/live-check.mjs --model <openrouter free model> --queries <requests.json> --out /tmp/live.json
 ```
 
-Only that one key goes into the environment of that one run (AGENTS.md → Secrets). The script refuses a non-local URL, and removes its Chrome profile on every exit, including Ctrl-C (K-058). One early run on 25 Dec was killed before that fix and left its profile, which held the key, in `/tmp`; it was deleted the same day. The key never left the laptop.
+Only that one key goes into the environment of that one run (AGENTS.md → Secrets). The script refuses a non-local URL. Its Chrome profile is removed on close, Ctrl-C, SIGTERM, SIGHUP and uncaught errors (`scripts/cdp-cleanup-check.mjs` checks the signals, K-059); a SIGKILL of node itself cannot be cleaned up, so check `ls -d /tmp/asli-chrome-*` after a forced stop. One early run on 25 Dec was killed before the fix and left its profile, which held the key, in `/tmp`; it was deleted the same day. The key never left the laptop.
 
 ## Status
 

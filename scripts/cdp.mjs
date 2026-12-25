@@ -1,5 +1,10 @@
 // Minimal Chrome DevTools Protocol client for the check scripts: starts headless Chrome
 // with a throwaway profile and talks to its first page over Node's built-in WebSocket.
+// The profile can hold what was typed into the page (the live check types a key), so it
+// is removed on every way out that Node can catch: close(), Ctrl-C, SIGTERM, SIGHUP and
+// uncaught errors. Chrome runs in its own process group, and the whole group is killed
+// and awaited before the profile is removed, because Chrome's child processes would
+// otherwise write the profile again. A SIGKILL of node itself cannot be cleaned up.
 import { spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
@@ -9,40 +14,46 @@ import path from "node:path";
 /** @param {number} ms */
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const SIGNALS = /** @type {const} */ ({ SIGINT: 2, SIGTERM: 15, SIGHUP: 1 });
+
 /**
  * Start Chrome and connect to its page.
  * @param {{chrome?: string, port?: number}} [opts]
  */
 export async function openChrome({ chrome = "google-chrome", port = 9333 } = {}) {
   const profile = await mkdtemp(path.join(tmpdir(), "asli-chrome-"));
-  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
-  // The profile can hold what was typed into the page (such as a key in the live check):
-  // remove it on every way out, including Ctrl-C, a kill and an uncaught error.
-  const cleanup = () => {
+  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore", detached: true });
+  const exited = new Promise((r) => proc.once("exit", r));
+  const killGroup = () => {
     try {
-      proc.kill("SIGKILL");
+      process.kill(-(/** @type {number} */ (proc.pid)), "SIGKILL");
     } catch {
       // Already gone.
     }
+  };
+  /** Kill Chrome's whole group, wait for it (up to 3 s), then remove the profile. */
+  const cleanup = async () => {
+    killGroup();
+    if (proc.exitCode === null && proc.signalCode === null) await Promise.race([exited, sleep(3000)]);
+    await sleep(200);
     rmSync(profile, { recursive: true, force: true });
   };
-  process.once("exit", cleanup);
-  for (const sig of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
-    process.once(sig, () => {
-      cleanup();
-      process.exit(130);
-    });
+  /** Last resort on a plain exit: no waiting is possible here. */
+  const onExit = () => {
+    killGroup();
+    rmSync(profile, { recursive: true, force: true });
+  };
+  /** @type {[string, (...a: any[]) => void][]} */
+  const handlers = [["exit", onExit]];
+  for (const [sig, num] of Object.entries(SIGNALS)) {
+    handlers.push([sig, () => void cleanup().finally(() => process.exit(128 + num))]);
   }
-  process.once("uncaughtException", (e) => {
-    cleanup();
-    console.error(String(e && e.message));
-    process.exit(1);
-  });
-  process.once("unhandledRejection", (e) => {
-    cleanup();
-    console.error(String(e && /** @type {any} */ (e).message));
-    process.exit(1);
-  });
+  const fail = (/** @type {unknown} */ e) => {
+    console.error(e);
+    void cleanup().finally(() => process.exit(1));
+  };
+  handlers.push(["uncaughtException", fail], ["unhandledRejection", fail]);
+  for (const [name, fn] of handlers) process.once(/** @type {any} */ (name), fn);
   let wsUrl = "";
   for (let i = 0; i < 50 && !wsUrl; i++) {
     try {
@@ -97,10 +108,8 @@ export async function openChrome({ chrome = "google-chrome", port = 9333 } = {})
   };
   const close = async () => {
     ws.close();
-    const exited = new Promise((r) => proc.once("exit", r));
-    proc.kill();
-    await Promise.race([exited, sleep(3000)]);
-    cleanup();
+    await cleanup();
+    for (const [name, fn] of handlers) process.off(/** @type {any} */ (name), fn);
   };
   return { send, run, navigate, close };
 }
