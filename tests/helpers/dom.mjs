@@ -23,3 +23,13 @@ export function all(node, tag) {
   return [...(node.tag === tag ? [node] : []), ...node.children.flatMap((c) => all(c, tag))];
 }
 
+
+/**
+ * The text under a node as a browser reads it: own text then children, no separator.
+ * @param {any} node
+ * @returns {string}
+ */
+export function plainText(node) {
+  if (!(node instanceof StubElement)) return String(node);
+  return node.textContent + node.children.map(plainText).join("");
+}

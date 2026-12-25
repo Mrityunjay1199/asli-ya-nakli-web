@@ -3,14 +3,17 @@
 // at 360 CSS px, fills every form, then reports horizontal scroll, body font size and
 // controls smaller than 44x44 px, in English and Hindi. Uses the Chrome DevTools
 // Protocol over Node's built-in WebSocket; no npm dependency.
-// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--screenshot out.png] [--block-runtime]
+// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1280]
+//          [--screenshot <prefix>] (writes <prefix>-<width>.png) [--block-runtime]
+// One run checks 360x640 and 1280x800: first screen (Check button visible, cards), then the
+// page filled in, with More details closed and open, in English and Hindi.
 // --block-runtime blocks every request under runtime/, to check the page without the assistant.
 import { writeFile } from "node:fs/promises";
 import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--screenshot <file.png>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
+  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
@@ -22,7 +25,7 @@ const { send, run, navigate, close } = await openChrome({ chrome });
 const MEASURE = `(() => {
   const vw = document.documentElement.clientWidth;
   const small = [];
-  const sel = "button, select, textarea, input:not([type=checkbox]), label.check, .step-value a";
+  const sel = "button, select, textarea, input:not([type=checkbox]), label.check, .step-value a, summary";
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
     if (el.closest("[hidden]") || r.width === 0) continue;
@@ -39,6 +42,31 @@ const MEASURE = `(() => {
     smallestTextPx: Math.min(...textEls.map((e) => parseFloat(getComputedStyle(e).fontSize))),
     smallText: textEls.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 && e.getBoundingClientRect().width > 0).map((e) => (e.id || e.className || e.tagName) + " " + getComputedStyle(e).fontSize).slice(0, 12),
     smallTargets: small,
+  };
+})()`;
+
+/** Right after load, before any input: the First screen and the card look (ui-redesign Req 1.5, 3.1, 3.2). */
+const FIRST = `(() => {
+  const btn = document.getElementById("check-button").getBoundingClientRect();
+  const sections = ["check-section", "steps-section", "drafts-section", "cases-section", "assistant"].map((id) => {
+    const el = document.getElementById(id);
+    return { id, bg: getComputedStyle(el).backgroundColor, h2: Boolean(el.querySelector(":scope > h2")) };
+  });
+  const main = document.querySelector("main").getBoundingClientRect();
+  const asst = document.getElementById("assistant").getBoundingClientRect();
+  const chat = document.querySelector('#agent-app [data-ns-slot="chat"]').getBoundingClientRect();
+  return {
+    scrollY: window.scrollY,
+    checkButtonBottom: Math.round(btn.bottom),
+    innerHeight: window.innerHeight,
+    checkButtonVisible: btn.top >= 0 && btn.bottom <= window.innerHeight,
+    detailsClosed: !document.getElementById("check-more").open,
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    cards: sections.every((c) => c.bg === "rgb(255, 255, 255)" && c.h2),
+    sections,
+    assistantBeside: asst.left >= main.right - 0.5,
+    assistantBelow: asst.top >= main.bottom - 0.5,
+    chatWidth: Math.round(chat.width),
   };
 })()`;
 
@@ -65,28 +93,47 @@ const FILL = `(async () => {
   };
 })()`;
 
+const widthArg = args.includes("--width") ? Number(args[args.indexOf("--width") + 1]) : null;
+const SIZES = [
+  { width: 360, height: 640, mobile: true },
+  { width: 1280, height: 800, mobile: false },
+].filter((z) => widthArg === null || z.width === widthArg);
+
 let failed = false;
 try {
   if (blockRuntime) {
     await send("Network.enable");
     await send("Network.setBlockedURLs", { urls: ["*/runtime/*"] });
   }
-  await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
-  await navigate(url);
-  await sleep(1500);
-  const usable = await run(FILL);
-  console.log("page usable without the assistant:", JSON.stringify(usable));
-  if (!usable.resultShown || !usable.stepsShown || !usable.draftShown || !usable.casesShown || usable.loadError) failed = true;
-  for (const lang of ["en", "hi"]) {
-    if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
-    const m = await run(MEASURE);
-    console.log(`${lang} at 360px:`, JSON.stringify(m));
-    if (m.horizontalScroll || m.bodyFontPx < 16 || m.smallTargets.length || m.smallText.length) failed = true;
-  }
-  if (shot) {
+  for (const size of SIZES) {
+    await send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
+    await navigate(url);
+    await sleep(1500);
+    for (const lang of ["en", "hi"]) {
+      if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
+      const f = await run(FIRST);
+      console.log(`${lang} first screen at ${size.width}x${size.height}:`, JSON.stringify({ ...f, sections: undefined }));
+      const layoutOk = size.width >= 1200 ? f.assistantBeside && f.chatWidth >= 380 : f.assistantBelow;
+      if (!f.checkButtonVisible || f.scrollY !== 0 || !f.detailsClosed || f.bodyBg !== "rgb(243, 244, 246)" || !f.cards || !layoutOk) failed = true;
+    }
     await run(`document.getElementById("lang-toggle").click()`);
-    const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
-    await writeFile(shot, Buffer.from(r.result.data, "base64"));
+    const usable = await run(FILL);
+    console.log(`page usable at ${size.width}px:`, JSON.stringify(usable));
+    if (!usable.resultShown || !usable.stepsShown || !usable.draftShown || !usable.casesShown || usable.loadError) failed = true;
+    for (const lang of ["en", "hi"]) {
+      if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
+      for (const open of [false, true]) {
+        await run(`document.getElementById("check-more").open = ${open}`);
+        const m = await run(MEASURE);
+        console.log(`${lang} at ${size.width}px, More details ${open ? "open" : "closed"}:`, JSON.stringify(m));
+        if (m.horizontalScroll || m.bodyFontPx < 16 || m.smallTargets.length || m.smallText.length) failed = true;
+      }
+    }
+    if (shot) {
+      await run(`document.getElementById("lang-toggle").click(); document.getElementById("check-more").open = false; window.scrollTo(0, 0)`);
+      const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+      await writeFile(`${shot}-${size.width}.png`, Buffer.from(r.result.data, "base64"));
+    }
   }
 } finally {
   await close();

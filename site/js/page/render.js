@@ -103,6 +103,28 @@ function senderBlock(doc, s, lang, rules) {
 }
 
 /**
+ * The quote, with the Matched words in a <mark> when the Checker gave them.
+ * @param {Doc} doc
+ * @param {{quote: string, matched?: string | null, matchedAt?: number | null}} s
+ * @returns {any}
+ */
+export function quoteNode(doc, s) {
+  const q = el(doc, "q");
+  const at = s.matchedAt;
+  const m = s.matched;
+  if (typeof m !== "string" || m === "" || typeof at !== "number" || s.quote.slice(at, at + m.length) !== m) {
+    q.textContent = s.quote;
+    return q;
+  }
+  const before = s.quote.slice(0, at);
+  const after = s.quote.slice(at + m.length);
+  if (before) q.append(before);
+  q.append(el(doc, "mark", m));
+  if (after) q.append(after);
+  return q;
+}
+
+/**
  * Render a check result: verdict, Signs with quote, explanation and source, senders.
  * @param {Doc} doc
  * @param {any} target
@@ -111,17 +133,21 @@ function senderBlock(doc, s, lang, rules) {
  * @param {any} rules
  */
 export function renderCheck(doc, target, r, lang, rules) {
-  const nodes = [el(doc, "h3", t(`verdict_${r.verdict}`, lang), { class: `verdict verdict-${r.verdict}` })];
-  if (r.note) nodes.push(el(doc, "p", r.note[lang], { class: "note" }));
+  const banner = el(doc, "div", undefined, { class: `verdict verdict-${r.verdict}` });
+  const words = el(doc, "div");
+  words.append(el(doc, "h3", t(`verdict_${r.verdict}`, lang)));
+  if (r.note) words.append(el(doc, "p", r.note[lang], { class: "note" }));
+  banner.append(el(doc, "span", r.verdict === "no_signs_found" ? "ⓘ" : "!", { class: "verdict-icon", "aria-hidden": "true" }), words);
+  const nodes = [banner];
   if (r.signs.length) {
     nodes.push(el(doc, "h4", t("signs_heading", lang)));
     const list = el(doc, "ul", undefined, { class: "signs" });
     for (const s of r.signs) {
-      const li = el(doc, "li", undefined, { class: `sign sign-${s.severity}` });
+      const li = el(doc, "li", undefined, { class: `sign-card sign-${s.severity}` });
       li.append(el(doc, "p", s.explain[lang]));
       if (s.quote !== null) {
         const q = el(doc, "p", undefined, { class: "quote" });
-        q.append(`${t("quote_label", lang)} `, el(doc, "q", s.quote));
+        q.append(`${t("quote_label", lang)} `, quoteNode(doc, s));
         li.append(q);
       }
       if (s.note) li.append(el(doc, "p", s.note[lang], { class: "note" }));

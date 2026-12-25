@@ -7,10 +7,11 @@ import { checkMessage } from "../../site/js/core/checker.js";
 import { draftComplaint } from "../../site/js/core/drafts.js";
 import { getReportSteps } from "../../site/js/core/steps.js";
 import { renderCases } from "../../site/js/page/render-cases.js";
-import { renderCheck, renderDraft, renderSteps } from "../../site/js/page/render.js";
+import { quoteNode, renderCheck, renderDraft, renderSteps } from "../../site/js/page/render.js";
 import { StubDocument } from "../site/stub_document.mjs";
 import { StubElement } from "../site/stub_element.mjs";
-import { all, textOf } from "../helpers/dom.mjs";
+import { STRINGS } from "../../site/js/i18n.js";
+import { all, plainText, textOf } from "../helpers/dom.mjs";
 
 const rules = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
 const doc = new StubDocument();
@@ -34,7 +35,7 @@ test("a rendered Sign shows its quote, its explanation in en and hi, and its sou
     const out = panel((tg) => renderCheck(doc, tg, r, lang, rules));
     assert.equal(out.hidden, false);
     const text = textOf(out);
-    assert.ok(text.includes(sign.quote), "quote");
+    assert.ok(plainText(all(out, "q")[0]) === sign.quote, "quote");
     assert.ok(text.includes(sign.explain[lang]), `explain ${lang}`);
     const links = all(out, "a");
     const src = rules.sources[sign.sources[0]];
@@ -45,13 +46,14 @@ test("a rendered Sign shows its quote, its explanation in en and hi, and its sou
     assert.equal(a.attributes.rel, "noopener noreferrer");
   }
   const q = all(panel((tg) => renderCheck(doc, tg, r, "en", rules)), "q")[0];
-  assert.equal(q.textContent, sign.quote, "the quote is text, never markup");
+  assert.equal(plainText(q), sign.quote, "the quote is text, never markup");
+  assert.equal(all(q, "mark")[0].textContent, sign.matched, "the matched words are marked");
 });
 
 test("visitor text with markup is shown as text", () => {
   const r = /** @type {any} */ (checkMessage({ text: "<img src=x onerror=alert(1)> share the OTP now <b>x</b>" }, rules));
   const out = panel((tg) => renderCheck(doc, tg, r, "en", rules));
-  assert.ok(all(out, "q")[0].textContent.includes("<img src=x onerror=alert(1)>"));
+  assert.ok(plainText(all(out, "q")[0]).includes("<img src=x onerror=alert(1)>"));
   assert.equal(all(out, "img").length, 0);
 });
 
@@ -123,4 +125,45 @@ test("the case list shows titles, dates and deadlines, and no refs", () => {
   all(out, "button")[0].dispatch("click");
   assert.deepEqual(asked, ["case-1"]);
   assert.equal(textOf(panel((tg) => renderCases(doc, tg, { casesVersion: 0, cases: [] }, "hi", rules, () => {}))), "कोई केस सेव नहीं है।");
+});
+
+test("the verdict banner shows the verdict words, an aria-hidden icon and a class per verdict", () => {
+  const cases = [
+    ["Share the OTP now", "do_not_respond", "!"],
+    ["Congratulations, you have won a lottery", "be_careful", "!"],
+    ["See you at the station at 6.", "no_signs_found", "ⓘ"],
+  ];
+  for (const [text, verdict, icon] of cases) {
+    const r = /** @type {any} */ (checkMessage({ text }, rules));
+    assert.equal(r.verdict, verdict);
+    for (const lang of /** @type {const} */ (["en", "hi"])) {
+      const out = panel((tg) => renderCheck(doc, tg, r, lang, rules));
+      const banner = out.children[0];
+      assert.equal(banner.attributes.class, `verdict verdict-${verdict}`);
+      const iconEl = all(banner, "span")[0];
+      assert.equal(iconEl.textContent, icon);
+      assert.equal(iconEl.attributes["aria-hidden"], "true");
+      assert.equal(all(banner, "h3")[0].textContent, STRINGS[`verdict_${verdict}`][lang]);
+      if (verdict === "no_signs_found") assert.ok(textOf(banner).includes(rules.notes.noSigns[lang]));
+    }
+  }
+});
+
+test("each Sign is a card; a sender Sign's quote has no mark", () => {
+  const r = /** @type {any} */ (checkMessage({ text: "I am calling from SBI bank, share the OTP", numberKind: "ten_digit", channel: "call" }, rules));
+  const out = panel((tg) => renderCheck(doc, tg, r, "en", rules));
+  const cards = all(out, "li");
+  assert.deepEqual(cards.map((c) => c.attributes.class), r.signs.map((/** @type {any} */ s) => `sign-card sign-${s.severity}`));
+  const sender = { quote: "98765 01234", matched: null, matchedAt: null };
+  const q = quoteNode(doc, sender);
+  assert.equal(q.textContent, "98765 01234");
+  assert.equal(all(q, "mark").length, 0);
+  const wrong = quoteNode(doc, { quote: "abc def", matched: "xyz", matchedAt: 0 });
+  assert.equal(all(wrong, "mark").length, 0);
+  assert.equal(plainText(wrong), "abc def");
+  const repeated = /** @type {any} */ (checkMessage({ text: "don't share OTP. ok, share OTP now" }, rules)).signs[0];
+  const rq = quoteNode(doc, repeated);
+  assert.equal(plainText(rq), repeated.quote);
+  assert.equal(rq.children.length, 3);
+  assert.equal(rq.children[0], repeated.quote.slice(0, repeated.matchedAt));
 });

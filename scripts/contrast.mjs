@@ -1,26 +1,39 @@
 #!/usr/bin/env node
 // Checks that every text/background colour pair used by site/css/site.css has a WCAG
-// contrast ratio of at least 4.5:1 (Req 8.2). Usage: node scripts/contrast.mjs
+// contrast ratio of at least 4.5:1, and input borders at least 3:1 (Req 8.2, ui-redesign Req 3.3).
+// Usage: node scripts/contrast.mjs
 import { readFile } from "node:fs/promises";
 
-const css = await readFile(new URL("../site/css/site.css", import.meta.url), "utf8");
+const css = (await readFile(new URL("../site/css/site.css", import.meta.url), "utf8")) + (await readFile(new URL("../site/css/assistant.css", import.meta.url), "utf8"));
 const vars = Object.fromEntries([...css.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/giu)].map((m) => [m[1], m[2]]));
 
 /** Text colour on background colour, as used in the stylesheet. */
 const PAIRS = [
-  ["fg", "bg", "body text"],
-  ["muted", "bg", "notes, privacy line, footer"],
-  ["fg", "panel", "text in result panels"],
-  ["muted", "panel", "notes in result panels"],
-  ["primary", "bg", "links, secondary buttons, language toggle"],
-  ["primary", "panel", "links in result panels"],
-  ["primary-fg", "primary", "buttons, header"],
-  ["danger-fg", "danger", "delete buttons"],
-  ["danger", "bg", "errors, passed deadlines"],
-  ["danger", "panel", "passed deadlines in panels"],
-  ["high", "panel", "do-not-respond verdict"],
-  ["medium", "panel", "be-careful verdict"],
-  ["ok", "panel", "no-signs verdict"],
+  ["fg", "card", "text", 4.5],
+  ["fg", "page", "text", 4.5],
+  ["fg", "panel", "text", 4.5],
+  ["fg", "mark", "text", 4.5],
+  ["fg", "high-bg", "text", 4.5],
+  ["fg", "medium-bg", "text", 4.5],
+  ["fg", "none-bg", "text", 4.5],
+  ["muted", "card", "notes", 4.5],
+  ["muted", "page", "notes", 4.5],
+  ["muted", "panel", "notes", 4.5],
+  ["muted", "high-bg", "notes", 4.5],
+  ["muted", "medium-bg", "notes", 4.5],
+  ["muted", "none-bg", "notes", 4.5],
+  ["primary", "card", "links, secondary buttons", 4.5],
+  ["primary", "page", "links, secondary buttons", 4.5],
+  ["primary", "panel", "links, secondary buttons", 4.5],
+  ["primary-fg", "primary", "buttons, header", 4.5],
+  ["danger", "card", "errors", 4.5],
+  ["danger", "panel", "passed deadlines in panels", 4.5],
+  ["danger", "page", "load status", 4.5],
+  ["danger-fg", "danger", "delete buttons", 4.5],
+  ["high", "high-bg", "do-not-respond banner and icon", 4.5],
+  ["medium", "medium-bg", "be-careful banner and icon", 4.5],
+  ["none", "none-bg", "no-signs banner and icon", 4.5],
+  ["input", "card", "input borders (non-text)", 3],
 ];
 
 /**
@@ -34,11 +47,11 @@ function luminance(hex) {
 }
 
 let failed = 0;
-for (const [fg, bg, use] of PAIRS) {
+for (const [fg, bg, use, min] of PAIRS) {
   if (!vars[fg] || !vars[bg]) throw new Error(`Missing colour --${fg} or --${bg}`);
   const [a, b] = [luminance(vars[fg]), luminance(vars[bg])].sort((x, y) => y - x);
   const ratio = (a + 0.05) / (b + 0.05);
-  const ok = ratio >= 4.5;
+  const ok = ratio >= /** @type {number} */ (min);
   if (!ok) failed++;
   console.log(`${ok ? "ok  " : "FAIL"} ${ratio.toFixed(2)}:1  --${fg} on --${bg}  (${use})`);
 }

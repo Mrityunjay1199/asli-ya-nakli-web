@@ -5,46 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title id="page-title" data-i18n="page_title">Asli ya Nakli? Check a suspicious call or message</title>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/assistant.css">
   <script type="module" src="js/page/main.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap">
-      <h1 id="site-name" data-i18n="site_name">Asli ya Nakli?</h1>
+    <div class="wrap-wide header-bar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false"><path d="M16 2 28 6.5V15c0 7.4-5.1 12.8-12 15C9.1 27.8 4 22.4 4 15V6.5Z" fill="#ffffff"/><circle cx="14.5" cy="14.5" r="5" fill="none" stroke="#0b4a8b" stroke-width="2.6"/><path d="m18.3 18.3 4 4" stroke="#0b4a8b" stroke-width="2.8" stroke-linecap="round"/></svg>
+        <div>
+          <h1 id="site-name" data-i18n="site_name">Asli ya Nakli?</h1>
+          <p id="tagline" data-i18n="tagline">Check a suspicious call, SMS or WhatsApp message against official Indian rules, and see where to report it.</p>
+        </div>
+      </div>
       <button type="button" id="lang-toggle" class="secondary" lang="hi" data-i18n="lang_toggle">हिंदी</button>
     </div>
-    <p id="tagline" class="wrap" data-i18n="tagline">Check a suspicious call, SMS or WhatsApp message against official Indian rules, and see where to report it.</p>
   </header>
 
-  <main class="wrap">
-    <p id="privacy" class="privacy" data-i18n="privacy">Checks on this page run in your browser. If you chat with the assistant, your messages and the page data it reads (your case list, a case's details when you ask about it, your last check) go to the AI provider you chose, on your own key.</p>
+  <div class="layout wrap-wide">
+  <main>
     <p id="load-status" class="error" role="status" hidden></p>
 
-    <section id="check-section" aria-labelledby="check-heading">
+    <section id="check-section" class="card" aria-labelledby="check-heading">
       <h2 id="check-heading" data-i18n="check_heading">Check a message</h2>
       <form id="check-form" novalidate>
         <label for="check-text" data-i18n="text_label">Message text, or what the caller said</label>
         <textarea id="check-text" rows="5" maxlength="4000" required></textarea>
-        <label for="check-channel" data-i18n="channel_label">How did it reach you?</label>
-        <select id="check-channel">
-          <option value="" data-i18n="channel_none">Not sure</option>
-          <option value="call" data-i18n="channel_call">Phone call</option>
-          <option value="sms" data-i18n="channel_sms">SMS</option>
-          <option value="whatsapp" data-i18n="channel_whatsapp">WhatsApp</option>
-        </select>
-        <label for="check-number" data-i18n="number_label">Sender's phone number (optional)</label>
-        <input id="check-number" type="text" inputmode="tel" maxlength="20" autocomplete="off">
-        <label class="check" for="check-number-kind"><input id="check-number-kind" type="checkbox"> <span id="number-kind-text" data-i18n="number_kind_label">No number to enter: it was an ordinary 10-digit number</span></label>
-        <label for="check-header" data-i18n="header_label">SMS header, such as XY-ABCDEF-S (optional)</label>
-        <input id="check-header" type="text" maxlength="15" autocomplete="off">
+        <details id="check-more">
+          <summary data-i18n="more_details">More details (optional)</summary>
+          <div class="more-fields">
+            <label for="check-channel" data-i18n="channel_label">How did it reach you?</label>
+            <select id="check-channel">
+              <option value="" data-i18n="channel_none">Not sure</option>
+              <option value="call" data-i18n="channel_call">Phone call</option>
+              <option value="sms" data-i18n="channel_sms">SMS</option>
+              <option value="whatsapp" data-i18n="channel_whatsapp">WhatsApp</option>
+            </select>
+            <label for="check-number" data-i18n="number_label">Sender's phone number (optional)</label>
+            <input id="check-number" type="text" inputmode="tel" maxlength="20" autocomplete="off">
+            <label class="check" for="check-number-kind"><input id="check-number-kind" type="checkbox"> <span id="number-kind-text" data-i18n="number_kind_label">No number to enter: it was an ordinary 10-digit number</span></label>
+            <label for="check-header" data-i18n="header_label">SMS header, such as XY-ABCDEF-S (optional)</label>
+            <input id="check-header" type="text" maxlength="15" autocomplete="off">
+          </div>
+        </details>
         <button type="submit" id="check-button" data-i18n="check_button">Check</button>
         <p id="check-error" class="error" role="alert" hidden></p>
       </form>
+      <p id="privacy" class="privacy note" data-i18n="privacy">Checks on this page run in your browser. If you chat with the assistant, your messages and the page data it reads (your case list, a case's details when you ask about it, your last check) go to the AI provider you chose, on your own key.</p>
       <div id="check-result" class="panel" aria-live="polite" hidden></div>
     </section>
 
-    <section id="steps-section" aria-labelledby="steps-heading">
+    <section id="steps-section" class="card" aria-labelledby="steps-heading">
       <h2 id="steps-heading" data-i18n="steps_heading">Where to report, and by when</h2>
       <form id="steps-form" novalidate>
         <label for="steps-situation" data-i18n="situation_label">What happened?</label>
@@ -65,7 +77,7 @@
       <div id="steps-result" class="panel" aria-live="polite" hidden></div>
     </section>
 
-    <section id="drafts-section" aria-labelledby="drafts-heading">
+    <section id="drafts-section" class="card" aria-labelledby="drafts-heading">
       <h2 id="drafts-heading" data-i18n="drafts_heading">Write the complaint text</h2>
       <form id="draft-form" novalidate>
         <label for="draft-kind" data-i18n="kind_label">Complaint</label>
@@ -87,7 +99,7 @@
       <p id="draft-copy-status" role="status"></p>
     </section>
 
-    <section id="cases-section" aria-labelledby="cases-heading">
+    <section id="cases-section" class="card" aria-labelledby="cases-heading">
       <h2 id="cases-heading" tabindex="-1" data-i18n="cases_heading">Your saved cases</h2>
       <p id="cases-note" class="note" data-i18n="cases_note">Saved only in this browser, on no server. Reference numbers stay out of what the assistant reads unless you ask it about a case.</p>
       <form id="case-form" novalidate>
@@ -112,7 +124,8 @@
       <button type="button" id="delete-all" class="danger" data-i18n="delete_all_button" hidden>Delete all cases</button>
     </section>
 
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  </main>
+    <section id="assistant" class="card assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading" data-i18n="assistant_heading">Ask the assistant</h2>
       <p id="assistant-sentence" data-i18n="assistant_sentence">Tell it what happened in English, Hindi or Hinglish. It uses this page's own checks, steps and drafts, and can save or delete a case for you.</p>
       <p id="assistant-note" class="assistant-note" data-i18n="assistant_note">Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat and settings are in English.</p>
@@ -126,9 +139,9 @@
         <div data-ns-slot="settings"></div>
       </div>
     </section>
-  </main>
+  </div>
 
-  <footer class="wrap">
+  <footer class="wrap-wide">
     <p id="related-checker"><span id="related-label" data-i18n="related_label">Related checker for job offers in Tamil Nadu:</span> <a id="nijama-link" href="https://nijama.tnjobs.site/" target="_blank" rel="noopener noreferrer" data-i18n="nijama_link">Nijama job-offer checker</a></p>
     <p id="rules-checked"></p>
   </footer>

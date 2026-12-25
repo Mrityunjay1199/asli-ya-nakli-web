@@ -24,6 +24,7 @@ export const STRINGS = {
   number_label: { en: "Sender's phone number (optional)", hi: "भेजने वाले का फ़ोन नंबर (ज़रूरी नहीं)" },
   number_kind_label: { en: "No number to enter: it was an ordinary 10-digit number", hi: "नंबर नहीं लिख रहे: वह एक आम 10 अंकों का नंबर था" },
   header_label: { en: "SMS header, such as XY-ABCDEF-S (optional)", hi: "SMS हेडर, जैसे XY-ABCDEF-S (ज़रूरी नहीं)" },
+  more_details: { en: "More details (optional)", hi: "और जानकारी (ज़रूरी नहीं)" },
   check_button: { en: "Check", hi: "जाँचें" },
   verdict_do_not_respond: { en: "Do not respond", hi: "जवाब न दें" },
   verdict_be_careful: { en: "Be careful", hi: "सावधान रहें" },

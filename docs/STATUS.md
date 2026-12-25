@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** `scam-check-site`. Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** Task 13 (owner, D-016). Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
+**Next step:** spec `ui-redesign` Task 3 (final gate and publish); then Task 13 of `scam-check-site` (owner, D-016). Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
@@ -18,6 +18,7 @@
   - `rbiLiability[rbi_2027].oneTimeRelief.conditions`: "45 calendar days" / "45 कैलेंडर दिनों में" (K-044).
   - New reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"
   - `partner.nijama` template and extras (K-055), English only, sent to Nijama.
+- UI redesign (ui-redesign spec): new string `more_details` en "More details (optional)" / hi "और जानकारी (ज़रूरी नहीं)"; the privacy line moved under the check form; the new look itself (screenshots in the Task 2 hand-over).
 - Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
 - `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
 - `README.md` and `docs/submission.md` (published when the repo goes public / submitted).

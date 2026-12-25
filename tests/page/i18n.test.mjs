@@ -115,3 +115,25 @@ test("the page works without the runtime: page code never imports runtime/", () 
   for (const { p, text } of sources) assert.doesNotMatch(text, /runtime\//u, p);
   assert.doesNotMatch(html, /src="[^"]*runtime\//u);
 });
+
+test("first screen: message box, closed More details with the optional fields, then Check; privacy note after the form", () => {
+  const form = /<form id="check-form"[\s\S]*?<\/form>/u.exec(html)?.[0] ?? "";
+  const details = /<details id="check-more">([\s\S]*?)<\/details>/u.exec(form)?.[1] ?? "";
+  assert.ok(details, "check-more details");
+  assert.match(details, /<summary data-i18n="more_details">/u);
+  for (const id of ["check-channel", "check-number", "check-number-kind", "check-header"]) assert.ok(details.includes(`id="${id}"`), id);
+  for (const id of ["check-text", "check-button"]) assert.ok(!details.includes(`id="${id}"`), id);
+  assert.ok(form.indexOf('id="check-text"') < form.indexOf('<details id="check-more"'));
+  assert.ok(form.indexOf("</details>") < form.indexOf('id="check-button"'));
+  assert.doesNotMatch(form, /<details id="check-more" open/u);
+  const section = /<section id="check-section"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
+  const iPriv = section.indexOf('id="privacy"');
+  assert.ok(iPriv > section.indexOf("</form>") && iPriv < section.indexOf('id="check-result"'));
+});
+
+test("the logo is an inline aria-hidden SVG with no text, link or external source", () => {
+  const svg = /<svg[\s\S]*?<\/svg>/u.exec(html)?.[0] ?? "";
+  assert.match(svg, /^<svg[^>]*aria-hidden="true"[^>]*focusable="false"/u);
+  assert.doesNotMatch(svg, /<(title|desc|text|use|image)\b|\shref=|\ssrc=/u);
+  assert.equal(svg.replace(/<[^>]+>/gu, "").trim(), "");
+});

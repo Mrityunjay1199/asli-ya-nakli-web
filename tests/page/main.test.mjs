@@ -253,3 +253,23 @@ test("focus goes to the cases heading after a delete", async () => {
   await tick();
   assert.equal(doc.getElementById("cases-heading").focused, true);
 });
+
+test("a refused field inside More details opens it before focusing the field", () => {
+  const { doc } = setup();
+  const more = doc.getElementById("check-more");
+  const number = doc.getElementById("check-number");
+  /** @type {boolean[]} */
+  const openWhenFocused = [];
+  number.focus = () => openWhenFocused.push(more.open === true);
+  more.open = false;
+  doc.getElementById("check-text").value = "hello";
+  number.value = "98765abc10";
+  submit(doc, "check-form");
+  assert.equal(doc.getElementById("check-error").textContent, rules.reasons.number_invalid.en);
+  assert.deepEqual(openWhenFocused, [true]);
+  more.open = false;
+  doc.getElementById("check-text").value = "";
+  number.value = "";
+  submit(doc, "check-form");
+  assert.equal(more.open, false, "a refused message text does not open More details");
+});

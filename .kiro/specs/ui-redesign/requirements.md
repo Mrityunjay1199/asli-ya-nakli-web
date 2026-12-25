@@ -14,7 +14,7 @@ The owner judged the live page "childish": one long column of plain form fields 
 ## Requirement 1: Header and first screen
 
 1. THE page header SHALL show an inline SVG logo (no text, title, link or external request inside it), the site name, the tagline and the language toggle.
-2. THE check form SHALL show the message box and the Check button first; the channel, phone number, "ordinary 10-digit number" option and SMS header SHALL be inside a `<details id="check-more">` element whose `<summary>` reads "More details (optional)" (Hindi in `js/i18n.js`), closed by default.
+2. THE check form SHALL show, in this order, the message box, a `<details id="check-more">` element closed by default, and the Check button; the channel, phone number, "ordinary 10-digit number" option and SMS header SHALL be inside `#check-more`, whose `<summary>` reads "More details (optional)" (Hindi in `js/i18n.js`).
 3. WHEN a check is refused for a field inside `#check-more`, THE page SHALL open it before focusing the field.
 4. THE privacy line (parent Req 8.5) SHALL stay on the page in English and Hindi, as a note inside the check section after the check form and before the result panel.
 5. AT 360×640 and 1280×800 CSS px, right after load and before any input, THE Check button SHALL be fully inside the viewport, in English and Hindi.

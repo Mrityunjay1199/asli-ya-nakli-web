@@ -8,6 +8,9 @@ import { el, renderCheck, renderDraft, renderSteps } from "./render.js";
 
 /** @typedef {import("../i18n.js").Lang} Lang */
 
+/** Check-form fields that sit inside the closed "More details" box (#check-more). */
+const OPTIONAL = new Set(["channel", "number", "numberKind", "header"]);
+
 /** The input element for each refused field, per form, so the handler can focus it. */
 const FIELDS = {
   check: { text: "check-text", number: "check-number", header: "check-header", channel: "check-channel", numberKind: "check-number-kind" },
@@ -90,6 +93,7 @@ export class PageUi {
     e.textContent = this.rules.reasons[r.reason][this.lang];
     e.hidden = false;
     const fieldId = /** @type {Record<string, string>} */ (FIELDS[form])[r.field];
+    if (form === "check" && OPTIONAL.has(r.field)) this.byId("check-more").open = true;
     if (fieldId) this.byId(fieldId).focus();
   }
 
