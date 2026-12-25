@@ -181,14 +181,19 @@ export function answerDialog(item, label) {
   assert.equal(title.textContent, AssistantMount.DIALOGS[item.action].title);
   assert.equal(title.autofocus, true);
   assert.equal(title.tabIndex, -1);
+  // The closed dialog is removed from the page.
+  const removed = answer.then((v) => {
+    assert.equal(dialog.removed, true, "the closed dialog was not removed");
+    return v;
+  });
   if (label === null) {
     dialog.pressEscape();
-    return answer;
+    return removed;
   }
   for (const button of dialog.querySelectorAll("button")) {
     if (button.textContent === label) {
       button.dispatch("click");
-      return answer;
+      return removed;
     }
   }
   throw new Error(`The dialog has no "${label}" button.`);

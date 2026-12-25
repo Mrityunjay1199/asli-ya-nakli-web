@@ -66,4 +66,3 @@ export function finishDialog(dialog, resolve) {
   dialog.remove();
   resolve(dialog.returnValue === "confirm");
 }
-
