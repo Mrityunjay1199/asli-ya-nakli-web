@@ -11,6 +11,8 @@ import { formatDate, parseIso } from "./dates.js";
 export const SENDER_MAX = 20;
 export const SUMMARY_MAX = 500;
 const REQUIRED = { ucc_1909: ["sender", "date"], chakshu: ["summary", "date"] };
+/** @type {Record<string, ("sender" | "summary")[]>} */
+const USED = { ucc_1909: ["sender"], chakshu: ["sender", "summary"] };
 const LIMITS = { sender: SENDER_MAX, summary: SUMMARY_MAX };
 
 /**
@@ -45,12 +47,14 @@ export function draftComplaint(input, rules) {
   if (parseIso(input.today) === null) return refuse("date_invalid", "today");
   /** @type {Record<string, string>} */
   const given = {};
-  for (const field of /** @type {const} */ (["sender", "summary"])) {
+  for (const field of USED[kind]) {
     const v = input[field];
     if (v === null || v === undefined) continue;
     if (typeof v !== "string") return refuse("value_invalid", field);
     if ([...v].length > LIMITS[field]) return refuse("field_too_long", field);
-    if (v.trim() !== "") given[field] = v.trim();
+    const value = field === "sender" ? v.trim().replace(/\s+/gu, " ") : v.trim();
+    if (field === "sender" && kind === "ucc_1909" && value.includes(",")) return refuse("value_invalid", field);
+    if (value !== "") given[field] = value;
   }
   for (const field of REQUIRED[kind]) {
     if (field === "date" ? input.date === null || input.date === undefined || input.date === "" : !(field in given)) return refuse("field_missing", field);

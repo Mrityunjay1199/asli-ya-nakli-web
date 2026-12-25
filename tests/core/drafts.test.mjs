@@ -66,6 +66,16 @@ test("visitor text holding slot names stays as typed", () => {
   assert.equal(ok({ kind: "ucc_1909", sender: "{date}", date: "2027-01-05" }).text, "The UCC, {date}, 05/01/27");
 });
 
+test("fields a kind does not use are ignored; sender whitespace is collapsed; a 1909 sender with a comma is refused", () => {
+  const base = { kind: "ucc_1909", sender: "9876501234", date: "2027-01-05" };
+  for (const summary of ["a".repeat(501), 5]) assert.equal(ok({ ...base, summary }).text, "The UCC, 9876501234, 05/01/27");
+  assert.equal(ok({ ...base, sender: "98765\n01234" }).text, "The UCC, 98765 01234, 05/01/27");
+  assert.deepEqual(draft({ ...base, sender: "a, 01/01/27" }), { ok: false, reason: "value_invalid", field: "sender" });
+  const ch = ok({ kind: "chakshu", sender: "XY-\tBNK", summary: "Line one\nLine two", date: "2027-01-05" });
+  assert.equal(ch.text, "Suspected fraud communication received on 05/01/2027 from XY- BNK. Line one\nLine two");
+  assert.equal(ok({ ...base, sender: "$& $1 $`" }).text, "The UCC, $& $1 $`, 05/01/27");
+});
+
 test("each missing required field is refused with its field", () => {
   assert.deepEqual(draft({ kind: "ucc_1909", date: "2027-01-05" }), { ok: false, reason: "field_missing", field: "sender" });
   assert.deepEqual(draft({ kind: "ucc_1909", sender: "   ", date: "2027-01-05" }), { ok: false, reason: "field_missing", field: "sender" });
@@ -79,6 +89,7 @@ test("invalid and future dates are refused with field date", () => {
     assert.deepEqual(draft({ kind: "ucc_1909", sender: "9876501234", date }), { ok: false, reason: "date_invalid", field: "date" }, String(date));
   }
   assert.deepEqual(draft({ kind: "chakshu", summary: "x", date: "2027-01-11" }), { ok: false, reason: "date_future", field: "date" });
+  assert.deepEqual(draft({ kind: "ucc_1909", sender: "9876501234", date: "2027-01-11" }), { ok: false, reason: "date_future", field: "date" });
   assert.equal(ok({ kind: "chakshu", summary: "x", date: TODAY }).text.includes("10/01/2027"), true);
 });
 
@@ -89,6 +100,9 @@ test("over-limit fields refused; values at the limit accepted", () => {
   assert.deepEqual(draft({ kind: "chakshu", summary: "a".repeat(501), date: "2027-01-05" }), { ok: false, reason: "field_too_long", field: "summary" });
   assert.deepEqual(draft({ kind: "chakshu", summary: "x", sender: "9".repeat(21), date: "2027-01-05" }), { ok: false, reason: "field_too_long", field: "sender" });
   assert.ok(ok({ kind: "chakshu", summary: "😀".repeat(500), date: "2027-01-05" }).ok);
+  assert.deepEqual(draft({ kind: "chakshu", summary: "😀".repeat(501), date: "2027-01-05" }), { ok: false, reason: "field_too_long", field: "summary" });
+  assert.ok(ok({ kind: "chakshu", summary: "x", sender: "9".repeat(20), date: "2027-01-05" }).text.includes(`from ${"9".repeat(20)}.`));
+  assert.deepEqual(draft({ kind: "ucc_1909", sender: `${"9".repeat(20)}\n`, date: "2027-01-05" }), { ok: false, reason: "field_too_long", field: "sender" });
 });
 
 test("bad kind, input, today and field types are refused; each reason is a pack key", () => {

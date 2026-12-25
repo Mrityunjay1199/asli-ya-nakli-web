@@ -86,7 +86,7 @@ docs/research/official-facts.md, docs/SOURCES.md
                          "extra": {"request_credentials": " that also asks for an OTP or PIN", "suspicious_link": " that also has a link"}}},
   "channels": [
     {"id": "cyber_1930", "kind": "phone", "value": "1930", "label": {...}, "source": "..."},
-    {"id": "chakshu", "kind": "url", "value": "https://sancharsaathi.gov.in/sfc/", "windowDays": 30, "source": "..."}
+    {"id": "chakshu", "kind": "url", "value": "https://sancharsaathi.gov.in/sfc/", "windowDays": 30, "windowSource": "chakshu", "sources": ["..."]}   // deadline.source = windowSource (K-044)
   ],
   "situations": {
     "money_lost": ["cyber_1930", "ncrp_portal", "bank_helpline"],
@@ -166,7 +166,8 @@ getReportSteps({ situation, incidentDate?, bankMessageDate?, today }, rules)
 draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, rules)   // date YYYY-MM-DD, valid and not after today
                 // required: ucc_1909 → sender, date; chakshu → summary, date (sender optional)
   -> { ok: true, kind, text, sendTo, note, notes, source } | { ok: false, reason, field }
-                // K-045: notes = [{id, en, hi}] (dndUnregistered on ucc_1909); values trimmed; limits in code points
+                // K-045, K-046: notes = [{id, en, hi}] (dndUnregistered on ucc_1909); only the kind's own fields are read;
+                // limits on the raw value in code points, then trimmed; sender whitespace collapsed; a 1909 sender with "," refused
 
 ```
 
