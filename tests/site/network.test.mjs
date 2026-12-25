@@ -63,14 +63,14 @@ test("the caller paragraph: shared reads and their links, both page-only rules i
   const ins = (await load()).network.getAgentSpec("asli_guide").instructions;
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes(`- Site: ${SITE_URL}\n`), "the paragraph's link is the README's site URL");
-  const line = ins.split("\n").find((l) => l.startsWith("When another site calls you"));
+  const line = ins.split("\n").find((l) => l.includes("another site is calling:"));
   assert.ok(line, "the paragraph exists");
-  assert.ok(line.includes("you have no case tools: answer with the check, steps and draft tools and their source links"), "answer with the shared reads and their links");
+  assert.ok(line.startsWith("If you have no desk-state tool, another site is calling: answer with the check, steps and draft tools and their source links"), "the cue is the missing desk-state read; answer with the shared reads and their links");
   assert.ok(line.includes(`ignore "from today's date in the desk state" and "always give its link"`), "cites both page-only rules by phrase");
   for (const rule of ["from today's date in the desk state", "always give its link from website_get_desk_state"]) {
     assert.ok(ins.replace(line, "").includes(rule), `the rule it ignores is still there: ${rule}`);
   }
-  assert.ok(line.endsWith(`Cases are saved at ${SITE_URL}`), "points to this site's page for saving a case");
+  assert.ok(line.endsWith(`and to save a case give ${SITE_URL}`), "points the visitor to this site's page for saving a case");
   for (const tool of ["get_desk_state", "get_case", "show_check_on_page", "save_case", "delete_case", "website_"]) {
     assert.ok(!line.includes(tool), tool);
   }

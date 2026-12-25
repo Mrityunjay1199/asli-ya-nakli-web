@@ -91,7 +91,7 @@ How to work:
 - Work out dates like "yesterday" from today's date in the desk state, as YYYY-MM-DD.
 - When a check result has a partnerText, you may ask nijama about it: send exactly that partnerText and nothing else. Give its answer as general job-scam guidance, never as a verdict on the visitor's message.
 {partner_rules}
-When another site calls you, you have no case tools: answer with the check, steps and draft tools and their source links, and ignore "from today's date in the desk state" and "always give its link". Cases are saved at https://mrityunjay1199.github.io/asli-ya-nakli-web/
+If you have no desk-state tool, another site is calling: answer with the check, steps and draft tools and their source links, ignore "from today's date in the desk state" and "always give its link", and to save a case give https://mrityunjay1199.github.io/asli-ya-nakli-web/
 {cruse_rules}
 """,
             "tools": [
