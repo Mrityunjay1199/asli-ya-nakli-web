@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** `scam-check-site`. Requirements, design and tasks written and reviewed by fresh agents (6 rounds; HIGH and MEDIUM findings fixed).
-**Next step:** Task 3 (message checker). Tasks 0–2 done and reviewed (Task 2: 3 fresh reviews, last HIGH 0, MEDIUM 1, fixed). The matcher (`site/js/core/match.js`) passes all 151 quoted Task 3 cases; Task 3 turns them into tests and builds `checkMessage()`. Type check: `node <path to typescript>/bin/tsc -p jsconfig.json` (TypeScript is not a project dependency).
+**Next step:** finish Task 3 (message checker). Draft pushed, not yet tested or reviewed: `site/js/core/checker.js` (`checkMessage`, `partnerText`) and `tests/core/fixtures/messages.json` (the 151 quoted Task 3 messages: 75 negatives, 76 must-fire). Still to do: `tests/core/checker.test.mjs` per the Task 3 test list, run, commit with the box checked, fresh review, fix HIGH/MEDIUM. Tasks 0–2 done.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
@@ -17,4 +17,4 @@
 - Keys: `~/Personal/hackathons/secrets/.env` (`OPENROUTER_API_KEY`), outside the repo.
 
 ## Working tree
-All committed and pushed.
+Task 3 draft committed as WIP (box unchecked); nothing uncommitted.

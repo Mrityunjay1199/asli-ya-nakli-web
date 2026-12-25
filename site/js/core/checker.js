@@ -1,0 +1,130 @@
+// @ts-check
+// Message checker: Signs, verdict, senders and partner text (design → Checker API).
+// Pure: no DOM, no network, no clock.
+import { findAll } from "./match.js";
+import { checkSender } from "./sender.js";
+import { normalise, quote } from "./text.js";
+
+/** @typedef {{en: string, hi: string}} Text */
+/** @typedef {{id: string, severity: string, quote: string | null, explain: Text, sources: string[], note?: Text}} Sign */
+/**
+ * @typedef {object} CheckResult
+ * @property {true} ok
+ * @property {"do_not_respond" | "be_careful" | "no_signs_found"} verdict
+ * @property {Sign[]} signs
+ * @property {string[]} claims
+ * @property {any[]} senders
+ * @property {string | null} partnerText
+ * @property {Text | null} note
+ */
+/** @typedef {{ok: false, reason: string, field: string}} Refusal */
+
+export const TEXT_MAX = 4000;
+export const PARTNER_MAX = 140;
+const CHANNELS = new Set(["call", "sms", "whatsapp"]);
+
+/**
+ * @param {string} reason
+ * @param {string} field
+ * @returns {Refusal}
+ */
+function refuse(reason, field) {
+  return { ok: false, reason, field };
+}
+
+/**
+ * Claim keys whose words appear in the text (no negation: "not from the bank" still names a bank).
+ * @param {import("./text.js").Normalised} n
+ * @param {any} rules
+ * @returns {string[]}
+ */
+function findClaims(n, rules) {
+  return Object.entries(rules.claims)
+    .filter(([, words]) => findAll(n, /** @type {string[]} */ (words), rules, { negate: false }).length > 0)
+    .map(([key]) => key);
+}
+
+/**
+ * Build the partner text for Nijama from pack text only (K-013).
+ * @param {string[]} signIds
+ * @param {any} rules
+ * @returns {string | null}
+ */
+export function partnerText(signIds, rules) {
+  const p = rules.partner.nijama;
+  if (!signIds.includes(p.sign)) return null;
+  const extras = Object.entries(p.extra)
+    .filter(([id]) => signIds.includes(id))
+    .map(([, text]) => /** @type {string} */ (text));
+  let out = p.template.en.replace("{extra}", extras.join(p.join));
+  while (out.length > PARTNER_MAX && extras.length) {
+    extras.pop();
+    out = p.template.en.replace("{extra}", extras.join(p.join));
+  }
+  return out;
+}
+
+/**
+ * Check a message and its sender.
+ * @param {{text?: unknown, number?: string | null, numberKind?: string | null, header?: string | null, channel?: string | null}} input
+ * @param {any} rules
+ * @returns {CheckResult | Refusal}
+ */
+export function checkMessage(input, rules) {
+  if (input === null || typeof input !== "object") return refuse("text_empty", "text");
+  const { text } = input;
+  if (typeof text !== "string" || text.trim() === "") return refuse("text_empty", "text");
+  if (text.length > TEXT_MAX) return refuse("text_too_long", "text");
+  const channel = input.channel ?? undefined;
+  if (channel !== undefined && !CHANNELS.has(channel)) return refuse("value_invalid", "channel");
+
+  const n = normalise(text);
+  /** @type {Sign[]} */
+  const signs = [];
+  for (const s of rules.signs) {
+    const found = findAll(n, [...s.patterns.en, ...s.patterns.hi, ...s.patterns.hinglish], rules, {
+      notWith: s.notWith,
+      notWithScope: s.notWithScope,
+      notWithCode: s.notWithCode,
+    });
+    if (!found.length) continue;
+    const first = found.reduce((a, b) => (b.start < a.start ? b : a));
+    signs.push({ id: s.id, severity: s.severity, quote: quote(n, first.start, first.end), explain: s.explain, sources: s.sources });
+  }
+
+  const claims = findClaims(n, rules);
+  const alert = findAll(n, rules.alertWords, rules).length > 0;
+  const shared = { channel, claims, alert };
+  const number = input.number === null || input.number === "" ? undefined : input.number;
+  const header = input.header === null || input.header === "" ? undefined : input.header;
+  const numberKind = number === undefined && input.numberKind ? input.numberKind : undefined;
+  /** @type {{given: string | null, input: object}[]} */
+  const asks = [];
+  if (number !== undefined) asks.push({ given: number, input: { number, ...shared } });
+  else if (numberKind !== undefined) asks.push({ given: null, input: { numberKind, ...shared } });
+  if (header !== undefined) asks.push({ given: header, input: { header, ...shared } });
+
+  const senders = [];
+  for (const ask of asks) {
+    const r = /** @type {any} */ (checkSender(ask.input, rules));
+    if (!r.ok) return r;
+    senders.push(r);
+    for (const s of r.signs) {
+      /** @type {Sign} */
+      const sign = { id: s.id, severity: s.severity, quote: ask.given, explain: s.explain, sources: s.sources };
+      if (ask.given === null) sign.note = rules.notes.fromWhatYouSaid;
+      signs.push(sign);
+    }
+  }
+
+  const verdict = signs.some((s) => s.severity === "high") ? "do_not_respond" : signs.length ? "be_careful" : "no_signs_found";
+  return {
+    ok: true,
+    verdict,
+    signs,
+    claims,
+    senders,
+    partnerText: partnerText(signs.map((s) => s.id), rules),
+    note: verdict === "no_signs_found" ? rules.notes.noSigns : null,
+  };
+}
