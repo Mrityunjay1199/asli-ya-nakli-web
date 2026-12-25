@@ -4,7 +4,7 @@
 import { STRINGS, t } from "../i18n.js";
 import { App } from "./app.js";
 import { renderCases } from "./render-cases.js";
-import { el, renderCheck, renderDraft, renderRefusal, renderSteps } from "./render.js";
+import { el, renderCheck, renderDraft, renderSteps } from "./render.js";
 
 /** @typedef {import("../i18n.js").Lang} Lang */
 
@@ -29,6 +29,11 @@ export class PageUi {
     this.lang = lang;
     /** @type {{check: any, steps: any, draft: any}} last accepted result shown in each panel */
     this.shown = { check: null, steps: null, draft: null };
+    /** @type {Record<string, string | null>} pack reason key of the refusal shown under each form */
+    this.errors = { check: null, steps: null, draft: null, case: null };
+    /** @type {string | null} i18n key of the copy status line */
+    this.copyStatus = null;
+    this.dialogs = 0;
   }
 
   /** @param {string} id */
@@ -44,14 +49,16 @@ export class PageUi {
         this.clearError("check-error");
         renderCheck(this.doc, this.byId("check-result"), r, this.lang, this.rules);
       },
-      cases: (/** @type {any} */ state) => this.showCases(state),
+      cases: (/** @type {any} */ state) => {
+        this.clearError("case-error");
+        this.showCases(state);
+      },
     };
   }
 
   /** Put every data-i18n string, the footer and the shown panels in the current language. */
   applyStrings() {
     for (const node of this.doc.querySelectorAll("[data-i18n]")) node.textContent = t(node.getAttribute("data-i18n"), this.lang);
-    for (const node of this.doc.querySelectorAll("[data-i18n-aria-label]")) node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria-label"), this.lang));
     this.byId("page-root").setAttribute("lang", this.lang);
     this.byId("lang-toggle").setAttribute("lang", this.lang === "en" ? "hi" : "en");
     const [y, m, d] = this.rules.checked.split("-");
@@ -60,10 +67,13 @@ export class PageUi {
     if (this.shown.steps) renderSteps(this.doc, this.byId("steps-result"), this.shown.steps, this.lang, this.rules);
     if (this.shown.draft) renderDraft(this.doc, this.byId("draft-result"), this.shown.draft, this.lang, this.rules);
     this.showCases(this.page.getState());
+    for (const [form, reason] of Object.entries(this.errors)) if (reason) this.byId(`${form}-error`).textContent = this.rules.reasons[reason][this.lang];
+    this.byId("draft-copy-status").textContent = this.copyStatus ? t(this.copyStatus, this.lang) : "";
   }
 
-  /** @param {string} id */
+  /** @param {string} id the error element, "<form>-error" */
   clearError(id) {
+    this.errors[id.replace(/-error$/u, "")] = null;
     const e = this.byId(id);
     e.textContent = "";
     e.hidden = true;
@@ -76,6 +86,7 @@ export class PageUi {
    */
   showError(form, r) {
     const e = this.byId(`${form}-error`);
+    this.errors[form] = r.reason;
     e.textContent = this.rules.reasons[r.reason][this.lang];
     e.hidden = false;
     const fieldId = /** @type {Record<string, string>} */ (FIELDS[form])[r.field];
@@ -114,23 +125,31 @@ export class PageUi {
 
   onDraft() {
     const r = this.page.draft({ kind: this.value("draft-kind"), sender: this.value("draft-sender"), date: this.value("draft-date"), summary: this.value("draft-summary") });
-    if (!r.ok) return this.showError("draft", r);
+    if (!r.ok) {
+      this.byId("draft-copy").hidden = true;
+      return this.showError("draft", r);
+    }
     this.shown.draft = r;
     this.clearError("draft-error");
     renderDraft(this.doc, this.byId("draft-result"), r, this.lang, this.rules);
     this.byId("draft-copy").hidden = false;
-    this.byId("draft-copy-status").textContent = "";
+    this.setCopyStatus(null);
   }
 
   async onCopy() {
-    const status = this.byId("draft-copy-status");
     try {
       if (!this.clipboard) throw new Error("No clipboard");
       await this.clipboard.writeText(this.shown.draft.text);
-      status.textContent = t("copied", this.lang);
+      this.setCopyStatus("copied");
     } catch {
-      status.textContent = t("copy_failed", this.lang);
+      this.setCopyStatus("copy_failed");
     }
+  }
+
+  /** @param {string | null} key */
+  setCopyStatus(key) {
+    this.copyStatus = key;
+    this.byId("draft-copy-status").textContent = key ? t(key, this.lang) : "";
   }
 
   onSaveCase() {
@@ -151,11 +170,14 @@ export class PageUi {
   confirm(titleKey, confirmKey, detail) {
     return new Promise((resolve) => {
       const dialog = this.doc.createElement("dialog");
-      dialog.setAttribute("aria-labelledby", "page-confirm-title");
-      const heading = el(this.doc, "h2", t(titleKey, this.lang), { id: "page-confirm-title", tabindex: "-1" });
-      dialog.append(heading);
-      if (detail) dialog.append(el(this.doc, "p", detail, { class: "confirm-detail" }));
-      dialog.append(el(this.doc, "p", t("confirm_sentence", this.lang)));
+      const n = ++this.dialogs;
+      dialog.setAttribute("aria-labelledby", `page-confirm-title-${n}`);
+      dialog.setAttribute("aria-describedby", `page-confirm-text-${n}`);
+      const heading = el(this.doc, "h2", t(titleKey, this.lang), { id: `page-confirm-title-${n}`, tabindex: "-1" });
+      const text = el(this.doc, "div", undefined, { id: `page-confirm-text-${n}` });
+      if (detail) text.append(el(this.doc, "p", detail, { class: "confirm-detail" }));
+      text.append(el(this.doc, "p", t("confirm_sentence", this.lang)));
+      dialog.append(heading, text);
       const yes = el(this.doc, "button", t(confirmKey, this.lang), { type: "button", class: "danger" });
       const no = el(this.doc, "button", t("confirm_keep", this.lang), { type: "button", class: "secondary" });
       yes.addEventListener("click", () => dialog.close("confirm"));
@@ -179,14 +201,16 @@ export class PageUi {
     const expectedVersion = this.page.getState().casesVersion;
     if (!(await this.confirm("confirm_delete_title", "confirm_delete", title))) return;
     const r = this.page.deleteCase({ id, expectedVersion });
-    if (!r.ok) this.showError("case", r);
+    if (!r.ok) return this.showError("case", r);
+    this.byId("cases-heading").focus();
   }
 
   async deleteAll() {
     const expectedVersion = this.page.getState().casesVersion;
     if (!(await this.confirm("confirm_delete_all_title", "confirm_delete_all"))) return;
     const r = this.page.deleteAllCases({ expectedVersion });
-    if (!r.ok) this.showError("case", r);
+    if (!r.ok) return this.showError("case", r);
+    this.byId("cases-heading").focus();
   }
 
   toggleLang() {
@@ -222,6 +246,7 @@ export async function boot() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     ui.page.setRules(await res.json());
   } catch (error) {
+    for (const id of ["check-form", "steps-form", "draft-form", "case-form"]) document.getElementById(id)?.addEventListener("submit", (e) => e.preventDefault());
     const status = document.getElementById("load-status");
     if (status) {
       status.textContent = STRINGS.load_failed.en;

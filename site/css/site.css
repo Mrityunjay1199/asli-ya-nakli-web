@@ -30,6 +30,7 @@ body {
 .site-header .wrap:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .site-header h1 { margin: 0; font-size: 1.6rem; }
 .site-header p { margin: 8px auto 0; }
+.site-header :focus-visible { outline-color: var(--primary-fg); }
 .site-header #lang-toggle { background: var(--bg); color: var(--primary); border-color: var(--bg); }
 h2 { font-size: 1.35rem; margin: 32px 0 12px; }
 h3 { font-size: 1.2rem; margin: 12px 0 8px; }

@@ -7,7 +7,7 @@ import { checkMessage } from "../../site/js/core/checker.js";
 import { draftComplaint } from "../../site/js/core/drafts.js";
 import { getReportSteps } from "../../site/js/core/steps.js";
 import { renderCases } from "../../site/js/page/render-cases.js";
-import { renderCheck, renderDraft, renderRefusal, renderSteps } from "../../site/js/page/render.js";
+import { renderCheck, renderDraft, renderSteps } from "../../site/js/page/render.js";
 import { StubDocument } from "../site/stub_document.mjs";
 import { StubElement } from "../site/stub_element.mjs";
 import { all, textOf } from "../helpers/dom.mjs";
@@ -93,16 +93,9 @@ test("each step shows its URL or phone, and its deadline date, weekday and days 
   const passed = /** @type {any} */ (getReportSteps({ situation: "attempted_fraud", incidentDate: "2026-12-02", today: "2027-01-10" }, rules));
   const ptext = textOf(panel((tg) => renderSteps(doc, tg, passed, "en", rules)));
   assert.ok(ptext.includes("passed 10 days ago") && ptext.includes(rules.notes.passed.en));
+  const one = /** @type {any} */ (getReportSteps({ situation: "attempted_fraud", incidentDate: "2026-12-11", today: "2027-01-10" }, rules));
+  assert.ok(textOf(panel((tg) => renderSteps(doc, tg, one, "en", rules))).includes("passed 1 day ago"));
   assert.ok(textOf(panel((tg) => renderSteps(doc, tg, /** @type {any} */ (getReportSteps({ situation: "attempted_fraud", incidentDate: "2026-12-12", today: "2027-01-10" }, rules)), "en", rules))).includes("Today is the last day"));
-});
-
-test("refusal reasons come from the pack in en and hi", () => {
-  for (const reason of Object.keys(rules.reasons)) {
-    for (const lang of /** @type {const} */ (["en", "hi"])) {
-      const out = panel((tg) => renderRefusal(doc, tg, { reason }, lang, rules));
-      assert.equal(textOf(out), rules.reasons[reason][lang]);
-    }
-  }
 });
 
 test("a draft shows its text, where to send it and its notes", () => {

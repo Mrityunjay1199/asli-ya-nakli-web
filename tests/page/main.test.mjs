@@ -20,26 +20,16 @@ function setup() {
   const doc = StubDocument.fromHtml(html);
   /** @type {any[]} */
   const nodes = [];
-  /** @type {any[]} */
-  const ariaNodes = [];
   for (const m of html.matchAll(/<[a-z0-9]+\s([^>]*)>/gu)) {
     const attrs = m[1];
     const key = /data-i18n="([^"]+)"/u.exec(attrs)?.[1];
-    const aria = /data-i18n-aria-label="([^"]+)"/u.exec(attrs)?.[1];
-    if (!key && !aria) continue;
+    if (!key) continue;
     const id = /\sid="([^"]+)"/u.exec(` ${attrs}`)?.[1];
     const node = id ? doc.getElementById(id) : new StubElement("node");
-    if (key) {
-      node.setAttribute("data-i18n", key);
-      nodes.push(node);
-    }
-    if (aria) {
-      node.setAttribute("data-i18n-aria-label", aria);
-      ariaNodes.push(node);
-    }
+    node.setAttribute("data-i18n", key);
+    nodes.push(node);
   }
   doc.provide("[data-i18n]", nodes);
-  doc.provide("[data-i18n-aria-label]", ariaNodes);
   const storage = new MemoryStorage();
   const page = new Page({ now: () => NOON, storage: () => storage });
   page.setRules(rules);
@@ -49,7 +39,7 @@ function setup() {
   const ui = new PageUi({ doc, page, rules, clipboard });
   page.setView(ui.view());
   ui.wire();
-  return { doc, page, ui, nodes, ariaNodes, copied, storage };
+  return { doc, page, ui, nodes, copied, storage };
 }
 
 /**
@@ -74,12 +64,17 @@ test("wire shows every i18n string in English and the pack date in the footer", 
   assert.ok(nodes.length > 40);
   for (const n of nodes) assert.equal(n.textContent, STRINGS[n.getAttribute("data-i18n")].en);
   const checked = rules.checked.split("-").reverse().join("/");
-  assert.equal(doc.getElementById("rules-checked").textContent, `Rules checked on ${checked} (Rule pack ${rules.version}). Every result links to its official source.`);
+  assert.equal(doc.getElementById("rules-checked").textContent, `Rules checked on ${checked} (Rule pack ${rules.version}). Each rule shown links to its official source.`);
   assert.equal(doc.getElementById("steps-incident").getAttribute("max"), "2027-01-09");
 });
 
 test("the Hindi toggle changes every i18n string and the shown Rule pack text", () => {
-  const { doc, nodes, ariaNodes } = setup();
+  const { doc, page, nodes } = setup();
+  page.saveCase({ title: "Lost money", date: "2027-01-05", situation: "money_lost" });
+  doc.getElementById("draft-kind").value = "ucc_1909";
+  doc.getElementById("draft-sender").value = "XY-OFFERS-P";
+  doc.getElementById("draft-date").value = "2027-01-08";
+  submit(doc, "draft-form");
   doc.getElementById("check-text").value = "Your KYC has expired. Your account will be blocked today";
   submit(doc, "check-form");
   doc.getElementById("steps-situation").value = "spam_commercial";
@@ -88,7 +83,9 @@ test("the Hindi toggle changes every i18n string and the shown Rule pack text", 
   assert.ok(textOf(doc.getElementById("check-result")).includes(sign.explain.en));
   doc.getElementById("lang-toggle").dispatch("click");
   for (const n of nodes) assert.equal(n.textContent, STRINGS[n.getAttribute("data-i18n")].hi);
-  for (const n of ariaNodes) assert.equal(n.getAttribute("aria-label"), STRINGS[n.getAttribute("data-i18n-aria-label")].hi);
+  assert.ok(textOf(doc.getElementById("draft-result")).includes(rules.drafts.ucc_1909.note.hi));
+  assert.ok(textOf(doc.getElementById("case-list")).includes(STRINGS.deadline_rbi_zero_liability.hi));
+  assert.equal(doc.getElementById("lang-toggle").getAttribute("lang"), "en");
   assert.equal(doc.getElementById("page-root").getAttribute("lang"), "hi");
   assert.ok(textOf(doc.getElementById("check-result")).includes(sign.explain.hi));
   assert.ok(!textOf(doc.getElementById("check-result")).includes(sign.explain.en));
@@ -198,4 +195,59 @@ test("delete all asks first and removes every case only on confirm", async () =>
   all(openDialog(doc), "button").find((b) => b.textContent === STRINGS.confirm_delete_all.en).dispatch("click");
   await tick();
   assert.deepEqual(page.getState().cases, []);
+});
+
+test("a shown error and the copy status follow the language toggle", async () => {
+  const { doc } = setup();
+  submit(doc, "check-form");
+  doc.getElementById("draft-kind").value = "chakshu";
+  doc.getElementById("draft-summary").value = "x";
+  doc.getElementById("draft-date").value = "2027-01-08";
+  submit(doc, "draft-form");
+  doc.getElementById("draft-copy").dispatch("click");
+  await tick();
+  doc.getElementById("lang-toggle").dispatch("click");
+  assert.equal(doc.getElementById("check-error").textContent, rules.reasons.text_empty.hi);
+  assert.equal(doc.getElementById("draft-copy-status").textContent, STRINGS.copied.hi);
+});
+
+test("showError gives every pack reason in en and hi", () => {
+  const { ui, doc } = setup();
+  for (const lang of /** @type {const} */ (["en", "hi"])) {
+    ui.lang = lang;
+    for (const reason of Object.keys(rules.reasons)) {
+      ui.showError("check", { reason, field: "text" });
+      assert.equal(doc.getElementById("check-error").textContent, rules.reasons[reason][lang], `${reason} ${lang}`);
+    }
+  }
+});
+
+test("draft and case refusals show the reason and focus the field; a refused draft hides the copy button", () => {
+  const { doc, page } = setup();
+  doc.getElementById("draft-kind").value = "ucc_1909";
+  doc.getElementById("draft-sender").value = "XY-OFFERS-P";
+  doc.getElementById("draft-date").value = "2027-01-08";
+  submit(doc, "draft-form");
+  doc.getElementById("draft-sender").value = "";
+  submit(doc, "draft-form");
+  assert.equal(doc.getElementById("draft-error").textContent, rules.reasons.field_missing.en);
+  assert.equal(doc.getElementById("draft-sender").focused, true);
+  assert.equal(doc.getElementById("draft-copy").hidden, true);
+  doc.getElementById("case-title").value = "t".repeat(81);
+  submit(doc, "case-form");
+  assert.equal(doc.getElementById("case-error").textContent, rules.reasons.field_too_long.en);
+  assert.equal(doc.getElementById("case-title").focused, true);
+  page.saveCase({ title: "From the assistant", date: "2027-01-08", situation: "attempted_fraud" });
+  assert.equal(doc.getElementById("case-error").hidden, true, "a case change from the assistant clears the old error");
+});
+
+test("focus goes to the cases heading after a delete", async () => {
+  const { doc, page } = setup();
+  page.saveCase({ title: "a", date: "2027-01-08", situation: "attempted_fraud" });
+  all(doc.getElementById("case-list"), "button")[0].dispatch("click");
+  const dialog = openDialog(doc);
+  assert.ok(dialog.getAttribute("aria-describedby"));
+  all(dialog, "button").find((b) => b.textContent === STRINGS.confirm_delete.en).dispatch("click");
+  await tick();
+  assert.equal(doc.getElementById("cases-heading").focused, true);
 });

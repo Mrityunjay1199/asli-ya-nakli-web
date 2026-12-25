@@ -1,6 +1,7 @@
 // @ts-check
 // Case store over a Storage-like object (design → Page, K-008). Cases live under one
 // key only. The storage is read on every call, so a change made in another tab counts.
+import { parseIso } from "../core/dates.js";
 
 export const CASES_KEY = "asli-ya-nakli.cases.v1";
 
@@ -16,8 +17,6 @@ export const CASES_KEY = "asli-ya-nakli.cases.v1";
  */
 /** @typedef {{version: number, nextId: number, cases: StoredCase[]}} StoreData */
 /** @typedef {{getItem(key: string): string | null, setItem(key: string, value: string): void}} StorageLike */
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
  * Is this a well-formed stored record (cases checked one by one in `cleanCase`)?
@@ -43,11 +42,11 @@ function cleanCase(c) {
     str(c.title) &&
     str(c.situation) &&
     str(c.date) &&
-    ISO.test(c.date) &&
+    parseIso(c.date) !== null &&
     Array.isArray(c.refs) &&
     c.refs.every(str) &&
     Array.isArray(c.deadlines) &&
-    c.deadlines.every((/** @type {any} */ d) => d && str(d.id) && str(d.date) && ISO.test(d.date) && str(d.rule) && str(d.source))
+    c.deadlines.every((/** @type {any} */ d) => d && str(d.id) && parseIso(d.date) !== null && str(d.rule) && str(d.source))
   );
 }
 

@@ -53,7 +53,6 @@ test("every data-i18n element in index.html names a key and holds its English te
     assert.ok(STRINGS[key], key);
     assert.equal(text, STRINGS[key].en, key);
   }
-  for (const [, key] of html.matchAll(/data-i18n-aria-label="([^"]+)"/gu)) assert.ok(STRINGS[key], key);
 });
 
 test("every page string comes from i18n: no other text in the HTML", () => {
@@ -63,12 +62,7 @@ test("every page string comes from i18n: no other text in the HTML", () => {
     .replace(/<[^>]+>/gu, "")
     .replace(/<!doctype html>/iu, "");
   assert.equal(body.trim(), "");
-  const attrs = [...html.matchAll(/\s(aria-label|placeholder|title|alt)="([^"]*)"/gu)];
-  for (const [whole, name] of attrs) {
-    if (name === "aria-label") continue;
-    assert.fail(`untranslated attribute ${whole}`);
-  }
-  for (const tag of html.matchAll(/<[^>]*\saria-label="[^"]*"[^>]*>/gu)) assert.match(tag[0], /data-i18n-aria-label=/u);
+  for (const [whole] of html.matchAll(/\s(aria-label|placeholder|title|alt)="[^"]*"/gu)) assert.fail(`untranslated attribute ${whole}`);
 });
 
 test("every i18n key the page code uses exists, including the built ones", () => {

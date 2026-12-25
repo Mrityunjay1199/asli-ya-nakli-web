@@ -62,7 +62,7 @@ export function daysText(daysLeft, lang) {
   if (daysLeft > 1) return t("days_left", lang, { n: daysLeft });
   if (daysLeft === 1) return t("day_left", lang);
   if (daysLeft === 0) return t("last_day", lang);
-  return t("days_ago", lang, { n: -daysLeft });
+  return daysLeft === -1 ? t("day_ago", lang) : t("days_ago", lang, { n: -daysLeft });
 }
 
 /**
@@ -75,19 +75,6 @@ export function daysText(daysLeft, lang) {
  */
 export function deadlineLine(doc, key, d, lang) {
   return el(doc, "p", `${t(key, lang, { date: dateText(d, lang) })} (${daysText(d.daysLeft, lang)})`, { class: d.passed ? "deadline passed" : "deadline" });
-}
-
-/**
- * Show a refusal from its pack reason.
- * @param {Doc} doc
- * @param {any} target
- * @param {{reason: string}} refusal
- * @param {Lang} lang
- * @param {any} rules
- */
-export function renderRefusal(doc, target, refusal, lang, rules) {
-  target.replaceChildren(el(doc, "p", rules.reasons[refusal.reason][lang], { class: "refusal" }));
-  target.hidden = false;
 }
 
 /**
