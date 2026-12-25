@@ -17,7 +17,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: a click fills, checks and puts focus on the result (R1.2); the sentence of R1.6 shows in both languages; the page works with the assistant absent (R1.7); `scripts/browser-check.mjs` and `scripts/console-check.mjs` pass on desktop and at 390 px width; screenshots are in the hand-over for the owner.
   - Requirements: R1.1, R1.2, R1.6, R1.7.
 
-- [ ] 3. Move `forModel` and the action schemas into shared modules
+- [x] 3. Move `forModel` and the action schemas into shared modules
   - Files: `site/js/model-result.js`, `site/js/action-schemas.js`, `site/site-actions.js`, `tests/site/actions.test.mjs`.
   - Done when: schemas are functions of the pack with a date-hint parameter; no behaviour change for the page's actions (the page keeps its own date-hint wording); the existing action tests pass unchanged; `site-actions.js` imports both modules.
   - Requirements: R2.1, R2.5 (groundwork).

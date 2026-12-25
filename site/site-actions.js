@@ -8,9 +8,12 @@
 // put the reason in the visitor's language. Source ids become {title, url}, so every
 // rule the model states has its link. js/page/app.js is imported by the same URL the page
 // uses (through js/page/main.js), so there is one page state.
+import { checkSchema, draftDescription, draftSchema, stepsDescription, stepsSchema } from "./js/action-schemas.js";
+import { forModel } from "./js/model-result.js";
 import { App } from "./js/page/app.js";
-
-const TEXT = "The message text, or what the caller said, in the visitor's own words.";
+export { forModel };
+/** The page's actions find today's date in website_get_desk_state. */
+const DATE_HINT = { inDescription: "work dates out from today in website_get_desk_state", inField: "Work it out from today in website_get_desk_state." };
 
 /**
  * Load the Rule pack once, unless the page script already did.
@@ -23,49 +26,6 @@ async function rules() {
     App.page.setRules(await res.json());
   }
   return App.page.pack();
-}
-
-/**
- * Prepare a result for the model: refusal codes become pack English text, source ids
- * become {title, url}.
- * @param {any} value
- * @param {any} pack
- * @returns {any}
- */
-export function forModel(value, pack) {
-  if (value && value.ok === false && typeof value.reason === "string" && pack.reasons[value.reason]) {
-    return { ok: false, reason: pack.reasons[value.reason].en, code: value.reason, field: value.field };
-  }
-  const link = (/** @type {string} */ id) => (pack.sources[id] ? { title: pack.sources[id].title.en, url: pack.sources[id].url } : id);
-  /** @param {any} v @param {string} [key] @returns {any} */
-  const walk = (v, key) => {
-    if (key === "sources" && Array.isArray(v) && v.every((x) => typeof x === "string")) return v.map(link);
-    if (key === "source" && typeof v === "string") return link(v);
-    if (Array.isArray(v)) return v.map((x) => walk(x));
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
-    return v;
-  };
-  return walk(value);
-}
-
-/**
- * The shared check arguments of check_message and show_check_on_page. Bounds are looser
- * than the site's own limits, so the site gives its own message.
- * @returns {object}
- */
-function checkSchema() {
-  return {
-    type: "object",
-    additionalProperties: false,
-    required: ["text"],
-    properties: {
-      text: { type: "string", maxLength: 8000, description: TEXT },
-      channel: { type: "string", enum: ["call", "sms", "whatsapp"], description: "How it came. Use call for a phone call." },
-      number: { type: "string", maxLength: 40, description: "The sender's phone number exactly as the visitor gave it." },
-      numberKind: { type: "string", enum: ["ten_digit"], description: "Set ten_digit when the visitor says it was an ordinary 10-digit number but does not give the number." },
-      header: { type: "string", maxLength: 30, description: "The SMS header as the visitor gave it, such as XY-ABCDEF-S." },
-    },
-  };
 }
 
 /**
@@ -109,41 +69,16 @@ export async function registerActions(actions) {
   });
   actions.register({
     name: "get_report_steps",
-    description:
-      "Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates (daysLeft counts calendar days). Call it when the visitor asks what to do, or where or by when to report; work dates out from today in website_get_desk_state. Changes nothing.",
+    description: stepsDescription(DATE_HINT),
     effect: "read",
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["situation"],
-      properties: {
-        situation: {
-          type: "string",
-          enum: Object.keys(pack.situations),
-          description: "money_lost, attempted_fraud (no money lost), spam_commercial (unwanted promotional call or SMS), intl_call_plus91 (international call showing +91), unknown_connection (a mobile connection in the visitor's name they do not know).",
-        },
-        incidentDate: { type: "string", maxLength: 20, description: "YYYY-MM-DD the incident happened; for money lost, the transaction date. Work it out from today in website_get_desk_state." },
-        bankMessageDate: { type: "string", maxLength: 20, description: "YYYY-MM-DD the visitor got the bank's message about the transaction, if they say." },
-      },
-    },
+    inputSchema: stepsSchema(pack, DATE_HINT),
     execute: wrap((a) => page.steps(a)),
   });
   actions.register({
     name: "draft_complaint",
-    description:
-      "Write the text of a 1909 SMS complaint (ucc_1909, unwanted promotional call or SMS: needs sender and date) or a Chakshu report (chakshu, fraud attempt: needs summary and date). Returns the text, where to send it and notes. Call it when the visitor wants the complaint text, and give the text as it is. Sends nothing: the visitor sends it.",
+    description: draftDescription(),
     effect: "read",
-    inputSchema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["kind"],
-      properties: {
-        kind: { type: "string", enum: Object.keys(pack.drafts), description: "ucc_1909 or chakshu." },
-        sender: { type: "string", maxLength: 40, description: "The number or SMS header the visitor gave." },
-        date: { type: "string", maxLength: 20, description: "YYYY-MM-DD the visitor got it." },
-        summary: { type: "string", maxLength: 1000, description: "For chakshu: what happened, in a few words from the visitor. No OTPs, PINs or card numbers." },
-      },
-    },
+    inputSchema: draftSchema(pack),
     execute: wrap((a) => page.draft(a)),
   });
   actions.register({
