@@ -116,3 +116,26 @@ test("every result says the site cannot tell the owner, and has a sourced meanin
     assert.ok(r.source in rules.sources, JSON.stringify(input));
   }
 });
+
+test("odd input is refused, never thrown", () => {
+  for (const input of [null, undefined, 5, "9876501234"]) {
+    const r = /** @type {any} */ (checkSender(/** @type {any} */ (input), rules));
+    assert.equal(r.ok, false, String(input));
+  }
+  assert.equal(/** @type {any} */ (checkSender({ number: /** @type {any} */ (9876501234) }, rules)).reason, "number_invalid");
+  assert.deepEqual(/** @type {any} */ (checkSender({ number: "9876501234", channel: "call", claims: /** @type {any} */ ("xbfsix") }, rules)).signs, []);
+  assert.equal(checkSender({ number: "9876501234", claims: /** @type {any} */ (5) }, rules).ok, true);
+  assert.equal(checkSender({ number: null, header: "VM-HDFCBK-T" }, rules).ok, true);
+  assert.equal(checkSender({ number: "", header: "VM-HDFCBK-T" }, rules).ok, true);
+});
+
+test("number edge cases", () => {
+  for (const n of ["+91", "0091", "+0 1234567890", "0000000000"]) assert.equal(classifyNumber(n, rules).ok, false, n);
+  assert.equal(kindOf("९८७६५०१२३४"), "ten_digit");
+  assert.equal(kindOf("+91 1800 123 456"), "other_number");
+  assert.equal(kindOf("16001"), "other_number");
+  const r21 = /** @type {any} */ (classifyNumber("98765 01234          ", rules));
+  assert.equal(r21.field, "number");
+  const h16 = /** @type {any} */ (parseHeader("AD-SBIBNK-P     "));
+  assert.deepEqual([h16.reason, h16.field], ["header_too_long", "header"]);
+});

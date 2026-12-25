@@ -16,14 +16,20 @@ import { clauses, isWordChar, normPattern, tokens } from "./text.js";
  * @property {string[]} inGap
  */
 /**
+ * The Rule pack fields matching reads.
  * @typedef {object} MatchRules
  * @property {Negations} negations
  * @property {string[]} codeWords
- * @property {{value: string}[]} shortCodes
+ * @property {{shortCodes: {value: string}[]}} sender
  */
 
 const GAP = "…";
 const MAX_GAP = 4;
+/** Characters scanned after a part to find the next one: 4 gap words plus the next part. */
+const GAP_WINDOW = 400;
+
+/** @type {Map<string, string[]>} */
+const PARTS = new Map();
 
 /**
  * Split a normalised pattern into its parts around `…`.
@@ -31,7 +37,12 @@ const MAX_GAP = 4;
  * @returns {string[]}
  */
 function parts(pattern) {
-  return normPattern(pattern).split(GAP).map((p) => p.trim()).filter(Boolean);
+  let ps = PARTS.get(pattern);
+  if (!ps) {
+    ps = normPattern(pattern).split(GAP).map((p) => p.trim()).filter(Boolean);
+    PARTS.set(pattern, ps);
+  }
+  return ps;
 }
 
 /**
@@ -64,7 +75,7 @@ function matchParts(text, pos, ps, inGap, wholeEnd) {
     return end;
   }
   if (isWordChar(text[end])) return -1;
-  const after = tokens(text.slice(end), end);
+  const after = tokens(text.slice(end, end + GAP_WINDOW), end);
   for (let skip = 0; skip <= MAX_GAP && skip < after.length; skip++) {
     if (after.slice(0, skip).some((t) => inGap.has(t.w))) break;
     const next = after[skip].start;
@@ -106,24 +117,44 @@ function phraseAt(words, i, phrase) {
 }
 
 /**
+ * Index of the first token that starts at or after `pos` (tokens are sorted).
+ * @param {import("./text.js").Token[]} toks
+ * @param {number} pos
+ * @returns {number}
+ */
+function firstAtOrAfter(toks, pos) {
+  let lo = 0;
+  let hi = toks.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (toks[mid].start < pos) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/**
  * Is the match [start, end) in clause text negated (K-028 rules a, b, c)?
  * @param {string} text clause text
  * @param {number} start
  * @param {number} end
  * @param {Negations} neg
+ * @param {import("./text.js").Token[]} [toks] tokens of `text`, if already computed
  * @returns {boolean}
  */
-export function isNegated(text, start, end, neg) {
-  const before = tokens(text.slice(0, start)).map((t) => t.w).slice(-5);
-  const allowed = new Set(neg.betweenAllowed);
+export function isNegated(text, start, end, neg, toks = tokens(text)) {
+  const firstAfter = firstAtOrAfter(toks, start);
+  const before = toks.slice(Math.max(0, firstAfter - 5), firstAfter).filter((t) => t.end <= start).map((t) => t.w);
+  const allowed = new Set(neg.betweenAllowed.map(normPattern));
   for (const raw of neg.before) {
     const ph = normPattern(raw).split(" ");
     for (let i = 0; i + ph.length <= before.length; i++) {
       if (phraseAt(before, i, ph) && before.slice(i + ph.length).every((w) => allowed.has(w))) return true;
     }
   }
-  const after = tokens(text.slice(end)).map((t) => t.w);
-  const notAfter = new Set(neg.notAfterAfter);
+  const fromEnd = firstAtOrAfter(toks, end);
+  const after = toks.slice(fromEnd, fromEnd + 12).map((t) => t.w);
+  const notAfter = new Set(neg.notAfterAfter.map(normPattern));
   for (const raw of neg.after) {
     const ph = normPattern(raw).split(" ");
     for (let i = 0; i < 2; i++) {
@@ -147,7 +178,7 @@ export function isNegated(text, start, end, neg) {
  * @returns {boolean}
  */
 export function hasCode(text, rules) {
-  const short = new Set(rules.shortCodes.map((c) => c.value));
+  const short = new Set(rules.sender.shortCodes.map((c) => c.value));
   const codeWords = new Set(rules.codeWords.map(normPattern));
   const re = /[0-9\u0966-\u096F]+/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
@@ -157,8 +188,8 @@ export function hasCode(text, rules) {
     const post = text.slice(m.index + run.length);
     if (/[/:\-.]$/u.test(pre) || /^[/:-]/u.test(post) || /^\.[0-9\u0966-\u096F]/u.test(post)) continue;
     if (/[0-9\u0966-\u096F] $/u.test(pre) || /^ [0-9\u0966-\u096F]/u.test(post)) continue;
-    if (/(^|[^\p{L}\p{M}\p{N}])(rs\.?|inr|₹|रु)\s?$/u.test(pre) || /₹\s?$/u.test(pre)) continue;
-    if (/^\s?(rupees|rupaye|rs|रुपये|रु)(?![\p{L}\p{M}\p{N}])/u.test(post)) continue;
+    if (/(^|[^\p{L}\p{M}\p{N}])(rs\.?|inr|रु\.?)\s?$/u.test(pre) || /₹\s?$/u.test(pre)) continue;
+    if (/^\s?(rupees|rupaye|rs|रुपये|रुपए|रु)(?![\p{L}\p{M}\p{N}])/u.test(post)) continue;
     const near = [...tokens(pre).slice(-2), ...tokens(post).slice(0, 3)].map((t) => t.w);
     if (near.some((w) => codeWords.has(w))) return true;
   }
@@ -189,20 +220,22 @@ export function findAll(n, patterns, rules, opts = {}) {
   const inGap = new Set(neg.inGap.map(normPattern));
   const negate = opts.negate ?? true;
   const notWith = opts.notWith ?? [];
-  const messageBlocked = opts.notWithScope === "message" && notWithHit(n.norm, notWith, inGap);
-  if (messageBlocked) return [];
+  const spans = clauses(n.norm, neg.continuers.map(normPattern));
+  const texts = spans.map((cl) => n.norm.slice(cl.start, cl.end));
+  if (opts.notWithScope === "message" && texts.some((t) => notWithHit(t, notWith, inGap))) return [];
   /** @type {{start: number, end: number, pattern: string}[]} */
   const out = [];
-  for (const cl of clauses(n.norm, neg.continuers.map(normPattern))) {
-    const text = n.norm.slice(cl.start, cl.end);
-    if (opts.notWithScope !== "message" && notWith.length && notWithHit(text, notWith, inGap)) continue;
-    if (opts.notWithCode && hasCode(text, rules)) continue;
+  spans.forEach((cl, k) => {
+    const text = texts[k];
+    if (opts.notWithScope !== "message" && notWith.length && notWithHit(text, notWith, inGap)) return;
+    if (opts.notWithCode && hasCode(text, rules)) return;
+    const toks = tokens(text);
     for (const pattern of patterns) {
       for (const m of findPattern(text, pattern, inGap)) {
-        if (negate && isNegated(text, m.start, m.end, neg)) continue;
+        if (negate && isNegated(text, m.start, m.end, neg, toks)) continue;
         out.push({ start: cl.start + m.start, end: cl.start + m.end, pattern });
       }
     }
-  }
+  });
   return out;
 }

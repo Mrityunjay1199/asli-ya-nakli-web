@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { findAll, findPattern, hasCode } from "../../site/js/core/match.js";
+import { findAll, findPattern, hasCode, notWithHit } from "../../site/js/core/match.js";
 import { clauses, normalise, normPattern, quote, tokens } from "../../site/js/core/text.js";
 
 const pack = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
-const rules = { negations: pack.negations, codeWords: pack.codeWords, shortCodes: pack.sender.shortCodes };
+const rules = pack;
 const NO_GAP_STOP = new Set();
 
 /**
@@ -147,4 +147,51 @@ test("Task 2 sample of the Task 3 list behaves", () => {
   for (const [pos, id] of [["Sir OTP bata do na, refund process ho jayega", "request_credentials"], ["आपकी बिजली आज रात 9 बजे काट दी जाएगी", "disconnection"], ["Aapka beta police ki custody mein hai", "relative_emergency"], ["Sir aapke phone par ek OTP aaya hai, woh bata dijiye", "request_credentials"]]) {
     assert.ok(signIds(pos).includes(id), pos);
   }
+});
+
+test("boundaries of each K-028 rule (each case fails if its rule is removed)", () => {
+  assert.ok(hits("never ask you to us we share otp", "share otp"), "before-window is 5 words");
+  assert.equal(hits("OTP bata do mat", "otp bata"), false, "after-window includes word 2");
+  assert.ok(hits("otp bata do jaldi nahi", "otp bata"), "after-window stops at word 2");
+  assert.equal(hits("बलोन मिलेगा", "लोन मिलेगा"), false, "Devanagari start anchor");
+  assert.ok(hits("OTP bata do\nmat", "otp bata"), "newline ends the clause");
+  assert.equal(hits("tell me; the otp", "tell me the otp"), false, "; ends a clause");
+  assert.equal(hits("tell me! the otp", "tell me the otp"), false, "! ends a clause");
+  assert.equal(hits("tell me? the otp", "tell me the otp"), false, "? ends a clause");
+  assert.equal(hits("your electricityx will be disconnected", "your electricity … will be disconnected"), false, "part before … ends at a word end");
+  assert.ok(hits("share\u00A0the otp", "share the otp"), "no-break space folds to a space");
+  assert.ok(hits("ce\u0301 share the otp", "share the otp") && hits("café", "café") && hits("cafe\u0301", "café"), "precomposed and decomposed forms match");
+  assert.ok(hits("आपका पार्सल \u095Bब्त", "पार्सल जब्त"), "precomposed nukta letter folds");
+});
+
+test("notWith ends at a word end, and message scope reaches other clauses", () => {
+  const inGap = new Set(pack.negations.inGap);
+  assert.equal(notWithHit("visit our stores", ["store"], inGap), false);
+  assert.ok(notWithHit("visit our store", ["store"], inGap));
+  assert.deepEqual(signIds("Your SIM card will be deactivated in 2 hours. Please recharge to continue."), []);
+});
+
+test("each code exclusion on its own", () => {
+  const code = (/** @type {string} */ t) => hasCode(normalise(t).norm, rules);
+  for (const t of ["otp 25/12/2026", "otp 98765 43210", "otp rs 4999", "otp rs. 4999", "otp ₹4999", "otp रु. 4999", "otp 4999 rupaye", "otp 4999 रुपए", "otp 4999.50", "otp 12:3045", "otp १९०९"]) {
+    assert.equal(code(t), false, t);
+  }
+  assert.ok(code("otp ४५२१"), "Devanagari digits count as a code");
+});
+
+test("quotes are cut from the raw text, through removed and folded characters", () => {
+  for (const text of ["Dear  Cust\u200Bomer your account will be BLOCKED today", "आपका पार्सल \u095Bब्त हो गया"]) {
+    const n = normalise(text);
+    const [m] = findAll(n, ["account will be blocked", "पार्सल जब्त"], rules);
+    const q = quote(n, m.start, m.end);
+    assert.ok(text.includes(q), q);
+  }
+  const n = normalise("- - - - - share the otp");
+  const [m] = findAll(n, ["share the otp"], rules);
+  assert.equal(quote(n, m.start, m.end), "- - - - - share the otp");
+});
+
+test("non-string input normalises to empty text", () => {
+  assert.equal(normalise(null).norm, "");
+  assert.equal(normalise(5).norm, "");
 });

@@ -12,6 +12,7 @@ const NUKTA = "\u093C";
 const CHANDRABINDU = "\u0901";
 const ANUSVARA = "\u0902";
 const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
+const DEV_DIGITS = "०१२३४५६७८९";
 
 /**
  * Is this character a word character (Unicode letter, mark or digit)?
@@ -23,34 +24,45 @@ export function isWordChar(ch) {
 }
 
 /**
- * Normalise text for matching and keep a map from each normalised character
- * back to its index in the original (NFC) text.
- * @param {string} text
+ * Normalise text for matching and keep a map from each normalised character back
+ * to its index in the raw text, so quotes are cut from exactly what was typed.
+ * Each raw code point is decomposed (NFD), so precomposed and decomposed forms match.
+ * Non-strings normalise to empty text.
+ * @param {unknown} text
  * @returns {Normalised}
  */
 export function normalise(text) {
-  const original = text.normalize("NFC");
+  const original = typeof text === "string" ? text : "";
   /** @type {string[]} */
   const out = [];
   /** @type {number[]} */
   const map = [];
   let lastWasSpace = false;
-  for (let i = 0; i < original.length; i++) {
-    let ch = original[i];
-    if (ZERO_WIDTH.test(ch) || ch === NUKTA) continue;
-    if (ch === " " || ch === "\t") {
-      if (lastWasSpace) continue;
-      out.push(" ");
-      map.push(i);
+  for (let i = 0; i < original.length; ) {
+    const cp = /** @type {number} */ (original.codePointAt(i));
+    const raw = String.fromCodePoint(cp);
+    const at = i;
+    i += raw.length;
+    if (ZERO_WIDTH.test(raw)) continue;
+    if (raw !== "\n" && /\s/u.test(raw)) {
+      if (!lastWasSpace) {
+        out.push(" ");
+        map.push(at);
+      }
       lastWasSpace = true;
       continue;
     }
-    lastWasSpace = false;
-    if (CURLY.test(ch)) ch = "'";
-    else if (ch === CHANDRABINDU) ch = ANUSVARA;
-    for (const c of ch.toLowerCase()) {
-      out.push(c);
-      map.push(i);
+    for (let ch of raw.normalize("NFD")) {
+      if (ZERO_WIDTH.test(ch) || ch === NUKTA) continue;
+      if (CURLY.test(ch)) ch = "'";
+      else if (ch === CHANDRABINDU) ch = ANUSVARA;
+      const d = DEV_DIGITS.indexOf(ch);
+      if (d !== -1) ch = String(d);
+      for (const c of ch.toLowerCase()) {
+        out.push(c);
+        map.push(at);
+      }
+      lastWasSpace = false;
     }
   }
   return { norm: out.join(""), map, original };
@@ -114,7 +126,7 @@ export function clauses(norm, continuers) {
     else if (ch === ",") ends = !continuers.includes(nextWord(norm, i + 1));
     else if (ch === ".") {
       const rest = norm.slice(i + 1);
-      ends = /^\s*$/u.test(rest) || /^\s+[^\d\s]/u.test(rest);
+      ends = /^\s*$/u.test(rest) || /^\s+[^\p{Nd}\s]/u.test(rest);
     }
     if (ends) {
       out.push({ start, end: i });
@@ -137,20 +149,26 @@ export function clauses(norm, continuers) {
 export function quote(n, normStart, normEnd, around = 4) {
   const { original, map } = n;
   let s = map[normStart];
-  let e = map[normEnd - 1] + 1;
-  for (let k = 0; k < around; k++) {
+  const last = map[normEnd - 1];
+  let e = last + String.fromCodePoint(/** @type {number} */ (original.codePointAt(last))).length;
+  const isSpace = (/** @type {string} */ c) => /\s/u.test(c);
+  for (let k = 0; k < around; ) {
     let p = s;
-    while (p > 0 && /\s/u.test(original[p - 1])) p--;
+    while (p > 0 && isSpace(original[p - 1])) p--;
     if (p === 0) break;
-    while (p > 0 && !/\s/u.test(original[p - 1])) p--;
+    const tokEnd = p;
+    while (p > 0 && !isSpace(original[p - 1])) p--;
     s = p;
+    if ([...original.slice(p, tokEnd)].some(isWordChar)) k++;
   }
-  for (let k = 0; k < around; k++) {
+  for (let k = 0; k < around; ) {
     let p = e;
-    while (p < original.length && /\s/u.test(original[p])) p++;
+    while (p < original.length && isSpace(original[p])) p++;
     if (p === original.length) break;
-    while (p < original.length && !/\s/u.test(original[p])) p++;
+    const tokStart = p;
+    while (p < original.length && !isSpace(original[p])) p++;
     e = p;
+    if ([...original.slice(tokStart, p)].some(isWordChar)) k++;
   }
   return original.slice(s, e).trim();
 }

@@ -50,19 +50,21 @@ function senderSign(rules, id) {
  * @returns {{ok: true, kind: string, national: string} | Refusal}
  */
 export function classifyNumber(raw, rules) {
-  if (typeof raw !== "string" || raw.trim() === "") return refuse("field_missing", "number");
+  if (typeof raw !== "string") return refuse("number_invalid", "number");
+  if (raw.trim() === "") return refuse("field_missing", "number");
   if (raw.length > NUMBER_MAX) return refuse("number_too_long", "number");
-  const stripped = raw.replace(/[\s\-().]/gu, "");
+  const stripped = raw.replace(/[०-९]/gu, (d) => String("०१२३४५६७८९".indexOf(d))).replace(/[\s\-().]/gu, "");
   if (!/^\+?\d+$/u.test(stripped)) return refuse("number_invalid", "number");
   let digits = stripped;
   let national;
   let prefixed = false;
   if (digits.startsWith("+") || digits.startsWith("00")) {
     const rest = digits.startsWith("+") ? digits.slice(1) : digits.slice(2);
-    if (rest === "") return refuse("number_invalid", "number");
+    if (rest === "" || rest.startsWith("0")) return refuse("number_invalid", "number");
     if (!rest.startsWith("91")) return { ok: true, kind: "international", national: rest };
     national = rest.slice(2);
     if (national.startsWith("0")) national = national.slice(1);
+    if (national === "") return refuse("number_invalid", "number");
     prefixed = true;
   } else if (digits.length === 12 && digits.startsWith("91")) {
     national = digits.slice(2);
@@ -75,13 +77,14 @@ export function classifyNumber(raw, rules) {
   }
   const shortCodes = rules.sender.shortCodes.map((/** @type {{value: string}} */ c) => c.value);
   if (shortCodes.includes(national)) return { ok: true, kind: "short_code", national };
-  if (national.length === 10) {
+  const len = rules.sender.tenDigit.digits;
+  if (national.length === len) {
     for (const s of rules.sender.series) {
       if (national.startsWith(s.prefix)) return { ok: true, kind: s.id, national };
     }
   }
   if (national.startsWith("1800")) return { ok: true, kind: "other_number", national };
-  if (national.length === 10 && (prefixed || !/^[01]/u.test(national))) return { ok: true, kind: "ten_digit", national };
+  if (national.length === len && (prefixed || !/^[01]/u.test(national))) return { ok: true, kind: "ten_digit", national };
   return { ok: true, kind: "other_number", national };
 }
 
@@ -124,11 +127,13 @@ export function parseHeader(raw) {
  * @returns {SenderResult | Refusal}
  */
 export function checkSender(input, rules) {
+  if (input === null || typeof input !== "object") return refuse("sender_missing", "number");
+  input = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== null && v !== undefined && v !== ""));
   const given = ["number", "header", "numberKind"].filter((k) => input[/** @type {"number"} */ (k)] !== undefined);
   if (given.length === 0) return refuse("sender_missing", "number");
   if (given.length > 1) return refuse("sender_one_only", given[1]);
   if (input.channel !== undefined && !CHANNELS.has(input.channel)) return refuse("value_invalid", "channel");
-  const claims = input.claims ?? [];
+  const claims = Array.isArray(input.claims) ? input.claims : [];
   /** @type {SenderSign[]} */
   const signs = [];
   const base = { ok: /** @type {true} */ (true), cannotTellOwner: rules.sender.cannotTellOwner };

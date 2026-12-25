@@ -136,8 +136,8 @@ checkMessage({ text, number?, numberKind?: "ten_digit", header?, channel?: "call
                 // numberKind: the visitor says "an ordinary 10-digit number" without giving it; ignored when number is given
   -> { ok: true,
        verdict: "do_not_respond"|"be_careful"|"no_signs_found",
-       signs: [{ id, severity, quote, explain: {en, hi}, source }],
-       claims: ["bank"|"government"...],          // from the pack's claim words
+       signs: [{ id, severity, quote, explain: {en, hi}, sources: [...] }],   // first source is the link shown first (K-024, K-038)
+       claims: ["bfsi"|"government"...],          // keys of the pack's claim words
        senders: [checkSender(...)],                 // one for the number, one for the header, each if given
        partnerText: string | null,  // only when the job_offer Sign is found: pack template + an "extra" per other found Sign that has one, no visitor text, ≤ 140 chars
        note: {en, hi} }  // for no signs: "No scam signs found. This does not prove who sent it."
@@ -167,13 +167,13 @@ draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, 
 ```
 
 - `checkMessage` passes its `claims`, `channel` and whether an alert word was found to `checkSender`. The 1600-series Sign fires only for `channel: "call"`, a BFSI claim (K-017) and `ten_digit`. The -P Sign fires only for an alert word and a -P suffix. A header without a suffix parses with "no suffix shown" and no suffix Sign.
-- Sender Signs: `checkSender` emits them; `checkMessage` copies them into `signs` with `quote` = the number or header as given, or `null` plus the `fromWhatYouSaid` note when only `numberKind` was given. `numberKind` alone gives a sender result with `kind: "ten_digit"` and no number.
+- `checkSender` treats `null`, `undefined` and `""` fields as absent, refuses a non-object input, and ignores a `claims` value that is not an array. Sender Signs: `checkSender` emits them; `checkMessage` copies them into `signs` with `quote` = the number or header as given, or `null` plus the `fromWhatYouSaid` note when only `numberKind` was given. `numberKind` alone gives a sender result with `kind: "ten_digit"` and no number.
 - Verdict: computed over the message Signs plus every sender Sign (both sender Signs are `medium`, so alone they give `be_careful`): any `high` sign → `do_not_respond`; else any sign → `be_careful`; else `no_signs_found` with the note.
 - Refusals from core and `App.page`: `{ok:false, reason, field}` (AGENTS.md) with `reason` a key of the pack's `reasons`. The page shows the pack text in the chosen language. `site-actions.js` and `reviewDetails` turn the key into the pack English text: `{ok:false, reason: <text>, code: <key>, field}` (or `{refusal: <text>}`), and the model puts it in the visitor's language.
 - `partnerText` joins several extras with "and".
 - Quote: the matched words plus up to 4 words on each side, cut from the visitor's original text.
 - Text (K-028, superseding the matching parts of K-022/K-025/K-027): matching runs on normalised text with an offset map back to the original, so quotes are cut from the original.
-  - Normalise text and patterns alike: NFC; lower-case; zero-width characters removed; curly quotes `’ ‘ ʼ` → `'`; Devanagari nukta removed and chandrabindu → anusvara; runs of spaces and tabs → one space. A newline is kept as a clause end.
+  - Normalise text and patterns alike (K-036): each raw code point is decomposed (NFD), so precomposed and decomposed forms match and the offset map points into the raw text; lower-case; zero-width characters removed; curly quotes `’ ‘ ʼ` → `'`; Devanagari nukta removed and chandrabindu → anusvara; Devanagari digits → ASCII digits; runs of any Unicode space except newline → one space. A newline is kept as a clause end. Non-strings normalise to empty text.
   - Clauses end at a newline (the ending character belongs to no clause), at a `,` unless the next word is in `negations.continuers` ("OTP aaya hai, woh bata dijiye" stays one clause), `।`, `!`, `?`, `;`, at a `.` at the end of the text, or at a `.` followed by whitespace and then a character that is not a digit ("OTP. OTP शेयर" splits; "Rs. 500" and "9.30" do not).
   - A pattern matches at a word start (Latin after `\b`; Devanagari after whitespace, punctuation or the clause start); a pattern starting with punctuation (`.apk`) has no start anchor. A pattern may end inside a word; the rest of that word belongs to the match ("otp bata" matches "otp batao"). `…` inside a pattern stands for 0 to 4 whole words of the same clause ("your electricity … will be disconnected"); the part before `…` must end at a word end and the part after it must start at a word start; the gap counts only tokens that hold a word character, and fails if it holds a `negations.inGap` word ("OTP kisi ko mat batana" does not match `otp … bata`).
   - Word characters are Unicode letters, marks and digits (`\p{L}\p{M}\p{N}`, so Devanagari vowel signs stay in the word). Words are whitespace-separated tokens with leading and trailing non-word characters removed; tokens that become empty are dropped and not counted. Negation phrases and `notWith` compare whole words.
