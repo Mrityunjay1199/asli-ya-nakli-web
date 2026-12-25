@@ -1,21 +1,29 @@
 # Status
 
-**Active spec:** `scam-check-site`. Requirements, design and tasks written and reviewed by fresh agents (6 rounds; HIGH and MEDIUM findings fixed).
-**Next step:** finish Task 3 (message checker). Draft pushed, not yet tested or reviewed: `site/js/core/checker.js` (`checkMessage`, `partnerText`) and `tests/core/fixtures/messages.json` (the 151 quoted Task 3 messages: 75 negatives, 76 must-fire). Still to do: `tests/core/checker.test.mjs` per the Task 3 test list, run, commit with the box checked, fresh review, fix HIGH/MEDIUM. Tasks 0–2 done.
+**Active spec:** `scam-check-site`. Tasks 0–10 done, each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
+**Next step:** Task 11 (live model check on OpenRouter, D-010), then Task 12 (owner step: repo public) and Task 13. See Needs owner.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- Coming later: confirm making the repo public at Task 12 (D-011); approve wording written after D-009 (page, network, dialogs) before Task 12; Devpost items and video at Task 13.
+- Task 10 partner: Nijama refuses text that names no job, so the partner text now says "A job offer for paid online tasks… Is this a known job-scam pattern?" (K-055). Confirm keeping the Nijama call with this wording.
+- Task 12: confirm making the repo public (D-004, D-011) and approve the wording list below (Req 8.4).
+- Task 13: Devpost items, video narration, PR wording, final Devpost rule check.
+
 ## Owner decisions this session
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
+
 ## Wording review list (owner approves before hosting, Req 8.4)
-- Rule pack text (`site/rules/in.json`): approved by the owner (D-009). New page, network and dialog text is added here as it is written.
-- Changed after D-009: `rbiLiability[rbi_2027].oneTimeRelief.conditions` now says "45 calendar days" / "45 कैलेंडर दिनों में" (was "45 days" / "45 दिन में"), to match the RBI text (K-044).
-- `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant): "Identify who owns a phone number or SMS header.", "File a complaint or a police report for the visitor.", "Recover lost money.", "Give legal advice."
-- Assistant text (Task 9): `site/site.js` GREETING and DIALOGS.delete_case; the `assistant_*` strings in `site/js/i18n.js`; the network instructions and the six sample queries in `site/asli_ya_nakli.hocon`; action descriptions in `site/site-actions.js` (read by the model).
-- Partner text (Task 10): link text `related_label`, `nijama_link` (en, hi); consent-card label "Nijama job-offer checker"; the how-to-work line on partnerText in `site/asli_ya_nakli.hocon`; the added GREETING sentence about Nijama.
-- Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Task 7).
-- New pack reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"
+- Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:
+  - `rbiLiability[rbi_2027].oneTimeRelief.conditions`: "45 calendar days" / "45 कैलेंडर दिनों में" (K-044).
+  - New reason `storage_unavailable` (K-048): en "This browser cannot save cases right now: its storage is blocked or full." / hi "यह ब्राउज़र अभी केस सेव नहीं कर सकता: इसका स्टोरेज बंद है या भर गया है।"
+  - `partner.nijama` template and extras (K-055), English only, sent to Nijama.
+- Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
+- `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
+- Assistant: `site/site.js` GREETING (with the Nijama sentence) and DIALOGS.delete_case; the network instructions, the Nijama how-to line, the consent label "Nijama job-offer checker" and the six sample queries in `site/asli_ya_nakli.hocon`; action descriptions in `site/site-actions.js` (read by the model).
+
+## Checks
+- `npm test`; type check `node ~/Personal/SuperTools/node_modules/typescript/bin/tsc -p jsconfig.json`; `scripts/build.sh --check`.
+- With `scripts/serve.sh` running: `scripts/check.sh` (also conformance), `node scripts/browser-check.mjs [--block-runtime]`, `node scripts/console-check.mjs`.
 
 ## Machines
 - Laptop: `~/Personal/asli-ya-nakli-web`. PC: WSL `~/Personal/asli-ya-nakli-web` (to set up when the PC is back online).
@@ -23,4 +31,4 @@
 - Keys: `~/Personal/hackathons/secrets/.env` (`OPENROUTER_API_KEY`), outside the repo.
 
 ## Working tree
-Task 3 draft committed as WIP (box unchecked); nothing uncommitted.
+Everything committed and pushed.

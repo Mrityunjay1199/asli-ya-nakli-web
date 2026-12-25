@@ -25,7 +25,7 @@ test("the network is valid, has one front agent and no demo mode, and keeps the 
   ]) assert.ok(ins.includes(line), line);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   for (const line of [
-    "Partner tools ask another site's assistant",
+    "Partner tools ask another site's assistant after the visitor agrees on a card that shows the first 140 characters of your request",
     "the first 140 characters of your request, so keep it shorter",
     "Never put names, emails, phone numbers or booking codes in a request.",
     "Call each partner at most once per visitor message.",

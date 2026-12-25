@@ -1245,11 +1245,11 @@
     "nijama": {
       "sign": "job_offer",
       "template": {
-        "en": "A message offering a job or paid tasks{extra}. Is this a known job-scam pattern?"
+        "en": "A job offer for paid online tasks{extra}. Is this a known job-scam pattern?"
       },
       "extra": {
-        "request_credentials": " that also asks for an OTP or PIN",
-        "suspicious_link": " that also has a link"
+        "request_credentials": " that asks you to share an OTP or PIN",
+        "suspicious_link": " that has a link"
       },
       "join": " and"
     }
