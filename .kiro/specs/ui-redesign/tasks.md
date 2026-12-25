@@ -23,6 +23,6 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Files: `site/js/i18n.js`, `site/js/page/first-message.js` (new), `site/js/page/review-dialog.js` (new), `site/site.js`, `site/js/page/main.js`, `tests/page/first-message.test.mjs` (new), `tests/helpers/page-ui.mjs` (new), `tests/page/main.test.mjs`, `tests/site/readme.test.mjs`, `README.md`, `scripts/browser-check.mjs`, `docs/STATUS.md` (wording list; remove the Hindi-greeting item from Needs owner).
   - Tests: as in design → First chat message; `npm test`; type check; browser-check PASS (also `--block-runtime`); console-check PASS; screenshot of the Hindi chat at 1280 px.
   - Covers: Req 5.2, 5.3.
-- [ ] 6. Final gate for Tasks 4–5 and publish
+- [x] 6. Final gate for Tasks 4–5 and publish
   - Checks: as Task 3, plus a fresh full review of the Tasks 4–5 commit range with HIGH and MEDIUM fixed; STATUS updated.
   - Covers: Req 4.1, 5.1–5.3.

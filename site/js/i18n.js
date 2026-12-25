@@ -97,8 +97,8 @@ export const STRINGS = {
     hi: "जो हुआ वह अंग्रेज़ी, हिंदी या हिंग्लिश में बताएँ। यह इसी पेज की जाँच, क़दम और शिकायत के टेक्स्ट का इस्तेमाल करता है, और आपके लिए केस सेव कर सकता है या हटा सकता है।",
   },
   assistant_note: {
-    en: "Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat and settings are in English.",
-    hi: "आपके संदेश और पेज का जो डेटा यह पढ़ता है, वह नीचे की सेटिंग में चुनी गई AI कंपनी को, आपकी अपनी key से, जाता है। कुछ भी हटाने से पहले यह आपसे पूछता है। चैट और सेटिंग अंग्रेज़ी में हैं।",
+    en: "Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat's buttons, settings and status messages are in English.",
+    hi: "आपके संदेश और पेज का जो डेटा यह पढ़ता है, वह नीचे की सेटिंग में चुनी गई AI कंपनी को, आपकी अपनी key से, जाता है। कुछ भी हटाने से पहले यह आपसे पूछता है। चैट के बटन, सेटिंग और स्थिति संदेश अंग्रेज़ी में हैं।",
   },
   assistant_connecting: {
     en: "Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.",

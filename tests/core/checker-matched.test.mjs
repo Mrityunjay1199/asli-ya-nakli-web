@@ -54,6 +54,8 @@ const LINKS = [
   ["visit www.\uFEFFevil.in today", "www.\uFEFFevil.in"],
   ["http://x.in.\u0301 now", "http://x.in"],
   ["get x.apk\u093C now", "x.apk\u093C"],
+  ["download किसान.apk now", "किसान.apk"],
+  ["download cafe\u0301.apk now", "cafe\u0301.apk"],
 ];
 
 /**
