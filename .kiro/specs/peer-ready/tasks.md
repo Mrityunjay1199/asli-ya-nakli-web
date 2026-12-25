@@ -7,7 +7,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: after `git pull`, D-021 (owner chat 25 Dec 2026: examples; shared reads open to every site; save_case asks first; a second agent owns the case actions; discoverability; decision D answered yes; Owed declined by Kiro with the reason of this spec, owner may reverse; a page CSP meta tag considered and not added) and K-rows for these choices are added: bridge shares three reads and supersedes K-014; reads run `Page` methods with throwing storage; examples are invented and pinned; `save_case` is marked `irreversible` so the runtime asks; the split into two agents is measured and reversible; Owed not added; CSP not added. STATUS names this spec as active and lists the owner items below.
   - Requirements: all (record).
 
-- [ ] 1. Examples data and pins
+- [x] 1. Examples data and pins
   - Files: `site/js/page/examples.js`, `site/js/i18n.js` (labels, en + hi), `tests/page/examples.test.mjs`.
   - Done when: the 5 examples of R1.3 exist, are invented (R1.4), each verdict and sign ids pinned by a test against the real Rule pack (R1.5), labels exist in both languages, no copy says safe.
   - Requirements: R1.3, R1.4, R1.5.
