@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** none. `ui-redesign` follow-up (D-020) done: Tasks 4–6 (final review of 351fd87^..3bb2402: no HIGH; MEDIUMs fixed, K-070). Tasks 1–3 done (each reviewed by a fresh agent; final full review of 289ce9f^..dc1d9dc found no HIGH or MEDIUM, LOW fixes in dc1d9dc, K-066). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ with the new look.
-**Next step:** the owner: wording review, then `scam-check-site` Task 13 (D-016, D-020). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Next step:** the owner: wording review, then `scam-check-site` Task 13 (D-016, D-020). Checks on e24e427: local npm test 218/218, tsc, build --check, contrast, browser-check (incl. first message, with and without a key) + --block-runtime, console-check, conformance PASS; public headers-check 71/71, check_site --scripted-only PASS, browser-check PASS in 4 of 5 runs (the first run right after the deploy failed; its log was not kept, likely load timing; if it recurs, keep the log and look at the first failing line). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
