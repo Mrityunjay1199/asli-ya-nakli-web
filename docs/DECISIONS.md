@@ -28,6 +28,7 @@ Entries shared by all three repos (web, helpline, radar) carry the same id in ea
 | D-015 | Keep the current OpenRouter key; no rotation | The leaked profile copy stayed on this laptop and was deleted (K-059) | 2026-12-25 | Accepted |
 | D-016 | The owner edits `docs/submission.md`, records the video and checks the Devpost rules page himself (Task 13) | Owner choice | 2026-12-25 | Accepted |
 | D-017 | Run the Task 11 live check also on Vertex AI Gemini (`gemini-3.5-flash-lite`, asia-south1, the helpline GCP project), one run, expected under ₹10. Supersedes D-010's "OpenRouter only" for the live check; the default model stays Otari | OpenRouter's daily free-model limit stopped the second model; Gemini is a fairer tool-calling test | 2026-12-25 | Accepted |
+| D-018 | D-013 covers every model, Gemini on Vertex included: replies that add their own judgement, reword a rule's conditions or add generic advice are a documented README limit (Req 6.7). Task 11 is closed | Owner chose the recommendation; site code still decides verdicts, steps, dates and drafts | 2026-12-25 | Accepted |
 
 ## Kiro decisions (review pending)
 

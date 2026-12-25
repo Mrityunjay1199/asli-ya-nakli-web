@@ -1,17 +1,16 @@
 # Status
 
-**Active spec:** `scam-check-site`. Tasks 0–10 and 12 done, Task 11 runs done (waits for one owner answer); site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** owner answers on Task 11 below, then check its box; Task 13 (owner, D-016). Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
+**Active spec:** `scam-check-site`. Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ (public conformance PASS, 25 Dec 2026); each task reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
+**Next step:** Task 13 (owner, D-016). Until 18 Jan 2027 17:00 PT, run `node scripts/headers-check.mjs` daily (Req 7.2).
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
-- Task 11 / Req 6.7: Gemini on Vertex also slips: it reworded the RBI zero-liability condition (sample 4), added its own advice in Hinglish, and Nijama's answer can read as a verdict (`docs/research/live-check.md`). Choose: 1) accept under D-013 for every model, as a README limit (recommended); 2) keep working on the instructions and re-run (small Vertex cost each run); 3) Other.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
 ## Owner decisions this session
 - D-008 keep relative_emergency high; D-009 Rule pack Hindi approved; D-010 no Otari key, live check on OpenRouter; D-011 GitHub Pages hosting.
-- D-012 keep Nijama with the new partner text; D-013 Req 6.7 gap accepted as a README limit; D-014 repo public and Pages on now, wording review after; D-015 keep the key; D-016 owner does the Devpost items; D-017 live check also on Vertex Gemini.
+- D-012 keep Nijama with the new partner text; D-013 Req 6.7 gap accepted as a README limit; D-014 repo public and Pages on now, wording review after; D-015 keep the key; D-016 owner does the Devpost items; D-017 live check also on Vertex Gemini; D-018 Req 6.7 misses of every model accepted as a README limit.
 
 ## Wording review list (owner reviews after hosting, D-014; changes are pushed; approval before submission, Req 8.4)
 - Rule pack text (`site/rules/in.json`): approved by the owner (D-009). Changed or added after D-009:

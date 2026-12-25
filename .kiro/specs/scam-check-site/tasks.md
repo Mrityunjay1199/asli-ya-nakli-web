@@ -77,7 +77,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Owner: the link text (en and hi), the `link_labels` label and the how-to-work line added to the wording review list.
   - Covers: Req 6.5.
 
-- [ ] 11. Live model check (D-010: no Otari key; OpenRouter, and Vertex Gemini per D-017; keys stay in `secrets/.env`)
+- [x] 11. Live model check (D-010: no Otari key; OpenRouter, and Vertex Gemini per D-017; keys stay in `secrets/.env`)
   - Files: `docs/research/live-check.md` (results only, no key, no personal data).
   - Run `check_site.mjs http://localhost:8080/ --local-site --scripted-only` (no Otari key, D-010). Then run each sample query in a browser on an OpenRouter free model, chosen in ⚙ AI model settings with the key from `~/Personal/hackathons/secrets/.env` (never printed or committed). If no agent-driven browser is available, give the owner one query at a time to type, with the localhost key-cookie warning from the skill.
   - Also run one job-offer message (not a sample query): the consent card names Nijama and its request text equals `check_message`'s `partnerText`; decline gives an answer without the partner; one `save_case` request and one `delete_case` request reaching its dialog; the reply never presents a partner "no signs" answer as a verdict on the visitor's message; a second consent card for TNJobs Pay, if shown, is noted.

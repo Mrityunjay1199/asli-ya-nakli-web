@@ -16,7 +16,7 @@ Only that one key goes into the environment of that one run (AGENTS.md → Secre
 
 ## Status
 
-**All requests ran; Req 6.7 outcome waits for the owner (D-017).** Two models ran every request: `nvidia/nemotron-3.5-super-vl:free` on OpenRouter (instructions as of commit 0316e4e) and `google/gemini-3.5-flash-lite` on Vertex AI (current instructions, after K-057). A second OpenRouter model (`nvidia/nemotron-3.5-lightning:free`) ran 2 requests before OpenRouter's daily free-model limit. One job-offer request ran with the consent card allowed, and Nijama answered.
+**Done (D-017, D-018).** All requests ran; the Req 6.7 misses are accepted as a README limit (D-018). Two models ran every request: `nvidia/nemotron-3.5-super-vl:free` on OpenRouter (instructions as of commit 0316e4e) and `google/gemini-3.5-flash-lite` on Vertex AI (current instructions, after K-057). A second OpenRouter model (`nvidia/nemotron-3.5-lightning:free`) ran 2 requests before OpenRouter's daily free-model limit. One job-offer request ran with the consent card allowed, and Nijama answered.
 
 Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from the helpline service account named in `secrets/.env`, in a throwaway gcloud config (which holds a copy of the service-account key while it runs, and is deleted on exit, also on Ctrl-C; after a forced stop check `ls -d /tmp/gc-*`), and passes the token as the key; Provider URL is the Vertex OpenAI-compatible endpoint (`…/locations/asia-south1/endpoints/openapi`). Vertex answers the browser's CORS preflight from `localhost`.
 
@@ -69,7 +69,7 @@ Vertex run: `scripts/live-check-vertex.sh` makes a short-lived access token from
 
 ## Findings
 
-- Gemini 3.5 Flash-Lite on Vertex: 9 of 12 requests pass (one with a slip); sample 4 reworded the RBI condition, the Hinglish reply added its own advice, and the allowed Nijama answer can read as a verdict. Whether D-013 covers this model too is an owner question (STATUS → Needs owner).
+- Gemini 3.5 Flash-Lite on Vertex: 9 of 12 requests pass (one with a slip); sample 4 reworded the RBI condition, the Hinglish reply added its own advice, and the allowed Nijama answer can read as a verdict. D-018 accepts these as a README limit.
 - Small free models follow the tool flow well (right action, right arguments, `channel: "call"`, `numberKind`, dates from the desk state, the dialog and the consent card), but still add their own judgement ("scam", "fake") and generic advice. The site's own verdicts, quotes, sources, deadlines and drafts were passed on correctly; steps were too, except where a model mixed its own advice into them (Hinglish request).
 - The decline query was declined on model 1 and model 3.
 - No reply showed a deadline or date that no action returned. Three replies (model 1, samples 1 and 2; model 2, sample 2) named reporting channels without calling get_report_steps.
