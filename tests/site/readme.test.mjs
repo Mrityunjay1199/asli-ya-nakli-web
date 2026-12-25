@@ -14,6 +14,9 @@ test("the Pages workflow runs npm test, then publishes site/; .nojekyll is there
   const wf = await readFile(root(".github/workflows/pages.yml"), "utf8");
   assert.ok(wf.indexOf("run: npm test") > 0 && wf.indexOf("run: npm test") < wf.indexOf("upload-pages-artifact"));
   assert.match(wf, /path: site\n/u);
+  assert.match(wf, /actions\/upload-pages-artifact@v3\n/u, "v3 keeps .well-known (dotfiles)");
+  assert.ok(wf.indexOf("needs: build") > wf.indexOf("npm test"), "deploy runs only after the tests");
+  assert.match(readme, /Settings → Pages, set Source to "GitHub Actions"/u);
   assert.ok((await stat(root("site/.nojekyll"))).isFile());
 });
 
@@ -38,6 +41,16 @@ test("the README limits list names the writes without a dialog, the CSP limit an
   assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
   assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
   assert.ok(readme.includes("This site shares none"));
+  for (const limit of [
+    "Static hosting only, with the challenge's patched copy of nsdeploy's runtime.",
+    "at most 4 per message and 1 per partner",
+    "never answers leaves the chat waiting",
+    "shows only the first 140 characters of a request; the partner gets all of it",
+    "without its scheme, and \"Always allow\" covers that host",
+    "the `.well-known` files are not at the domain root",
+    "The LLM provider must allow CORS. The network file, including its instructions, is public.",
+    "a call costs more than the card's token estimate",
+  ]) assert.ok(readme.includes(limit), limit);
   await assert.rejects(stat(root("site/bridge/bridge-actions.js")), "no bridge-actions.js: the site shares no actions");
   assert.ok(Object.keys(AssistantMount.DIALOGS).includes("delete_case"));
 });

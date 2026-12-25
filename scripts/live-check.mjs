@@ -20,7 +20,11 @@ if (!key) {
   console.error("OPENROUTER_API_KEY is not set.");
   process.exit(2);
 }
-const url = opt("--url", "http://localhost:8080/");
+const url = /** @type {string} */ (opt("--url", "http://localhost:8080/"));
+if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) {
+  console.error("The live check types the key into the page: use a local site only.");
+  process.exit(2);
+}
 const model = opt("--model");
 const allowPartner = args.includes("--allow-partner");
 const manifest = JSON.parse(await readFile(new URL("../site/agent-manifest.json", import.meta.url), "utf8"));
@@ -33,6 +37,7 @@ const results = [];
 try {
   await navigate(/** @type {string} */ (url));
   for (let i = 0; i < 40 && !(await run("Boolean(window.__nsweb && window.__nsweb.engine)")); i++) await sleep(250);
+  if (!(await run("Boolean(window.__nsweb && window.__nsweb.engine)"))) throw new Error("The assistant did not boot; the key was not entered.");
   await run(`(() => {
     const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
     set("ns-key", ${JSON.stringify(key)});

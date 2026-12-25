@@ -1,7 +1,8 @@
 // Minimal Chrome DevTools Protocol client for the check scripts: starts headless Chrome
 // with a throwaway profile and talks to its first page over Node's built-in WebSocket.
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -15,6 +16,33 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function openChrome({ chrome = "google-chrome", port = 9333 } = {}) {
   const profile = await mkdtemp(path.join(tmpdir(), "asli-chrome-"));
   const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
+  // The profile can hold what was typed into the page (such as a key in the live check):
+  // remove it on every way out, including Ctrl-C, a kill and an uncaught error.
+  const cleanup = () => {
+    try {
+      proc.kill("SIGKILL");
+    } catch {
+      // Already gone.
+    }
+    rmSync(profile, { recursive: true, force: true });
+  };
+  process.once("exit", cleanup);
+  for (const sig of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
+    process.once(sig, () => {
+      cleanup();
+      process.exit(130);
+    });
+  }
+  process.once("uncaughtException", (e) => {
+    cleanup();
+    console.error(String(e && e.message));
+    process.exit(1);
+  });
+  process.once("unhandledRejection", (e) => {
+    cleanup();
+    console.error(String(e && /** @type {any} */ (e).message));
+    process.exit(1);
+  });
   let wsUrl = "";
   for (let i = 0; i < 50 && !wsUrl; i++) {
     try {
@@ -69,9 +97,10 @@ export async function openChrome({ chrome = "google-chrome", port = 9333 } = {})
   };
   const close = async () => {
     ws.close();
+    const exited = new Promise((r) => proc.once("exit", r));
     proc.kill();
-    await sleep(300);
-    await rm(profile, { recursive: true, force: true });
+    await Promise.race([exited, sleep(3000)]);
+    cleanup();
   };
   return { send, run, navigate, close };
 }

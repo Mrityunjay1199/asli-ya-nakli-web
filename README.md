@@ -2,8 +2,8 @@
 
 An open agentic website for people in India who got a suspicious call, SMS or WhatsApp message. It checks the message and the sender against official Indian rules (TRAI, DoT, RBI, MHA/I4C), gives the official reporting steps with their deadlines, and writes the complaint text. An assistant runs in the visitor's browser on the visitor's own LLM key and calls the site's own functions. Entry for the Open Agentic Web Challenge (Cognizant).
 
-- Site: https://mrityunjay1199.github.io/asli-ya-nakli-web/
-- Network URL: https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli
+- Site (live once the repo is public and Pages is on): https://mrityunjay1199.github.io/asli-ya-nakli-web/
+- Network URL (same): https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli
 
 ## What it does
 
@@ -41,7 +41,13 @@ The type check uses TypeScript, which is not a project dependency: `TSC=<path to
 
 ## Hosting
 
-GitHub Pages, published by `.github/workflows/pages.yml` from `site/` after `npm test` passes. `site/.nojekyll` keeps the `.well-known` files. GitHub Pages sends `Access-Control-Allow-Origin: *` on every file, so other agent sites can read the manifest and the network.
+GitHub Pages, published by `.github/workflows/pages.yml` from `site/` after `npm test` passes:
+
+1. Make the repo public.
+2. In the repo's Settings → Pages, set Source to "GitHub Actions". Until then each push to `main` fails at the "configure-pages" step.
+3. Push to `main` (or run the workflow by hand).
+
+The workflow pins `actions/upload-pages-artifact@v3`, which keeps dotfiles, so `site/.well-known/` is published (`site/.nojekyll` is there for other ways of publishing). Other agent sites must be able to read the manifest and the network, which needs `Access-Control-Allow-Origin: *`; check it with `curl -sI <url>/agent-manifest.json` after the first deploy.
 
 ## How it is built
 
@@ -59,7 +65,7 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 ### The Rule pack as a reusable component
 
-`site/rules/in.json` and `site/js/core/` are a self-contained scam checker that other countries can copy: replace the pack (sender number series, header rules, sign patterns in each language, reporting channels and windows, liability rules, every source with its URL) and keep the code. The core has no browser-only code, so the same files run in Node (the sibling repos copy them) and in the browser. Every rule, number and link in the pack names a source id, and a test checks each one against `docs/research/official-facts.md`.
+`site/rules/in.json` and `site/js/core/` are a self-contained scam checker that other countries can copy: replace the pack (sender number series, header rules, sign patterns in each language, reporting channels and windows, liability rules, every source with its URL) and keep the code. The core has no browser-only code, so the same files run in Node (the sibling repos copy them) and in the browser. Every rule, number and link in the pack names a source id; a test checks that each source's URL is in `docs/research/official-facts.md` and is named in its Rule pack map, and checks the windows and RBI values against it.
 
 ## Assistant actions
 
@@ -100,7 +106,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 - GitHub Pages cannot set response headers, so `runtime/sandbox-worker.js` is served without the Content-Security-Policy the challenge skill recommends.
 - The LLM provider must allow CORS. The network file, including its instructions, is public.
 - The runtime's own chat and settings are in English; the assistant replies in English, Hindi or Hinglish.
-- The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models (`docs/research/live-check.md`). Small free models pass on the site's results correctly but sometimes add their own judgement ("scam", "fake") or generic advice.
+- The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models (`docs/research/live-check.md`). Small free models pass on the site's verdicts, sources, deadlines and drafts, but sometimes add their own judgement ("scam", "fake") or generic advice.
 - Bank holidays are not known to the site; working days are counted Monday to Saturday, so a deadline is never shown later than the branch's own.
 
 ## Licence

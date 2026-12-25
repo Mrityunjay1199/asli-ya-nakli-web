@@ -1,12 +1,14 @@
 # Status
 
 **Active spec:** `scam-check-site`. Tasks 0–10 done, each reviewed by a fresh agent with HIGH and MEDIUM findings fixed.
-**Next step:** finish Task 11: re-run `scripts/live-check.mjs` on a second OpenRouter free model once the daily free-model limit resets (results so far in `docs/research/live-check.md`; command in its header), then check the box. Task 12 files (workflow, README) are prepared; going public waits for the owner.
+**Next step:** finish Task 11 when OpenRouter's daily free-model limit resets: run every request on two free models with the current instructions, plus one job-offer run with `--allow-partner` (to-do list and command in `docs/research/live-check.md`), then check the box. Task 12 files (workflow, README) are prepared; going public waits for the owner.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 10 Jan.
 
 ## Needs owner
 - Task 10 partner: Nijama refuses text that names no job, so the partner text now says "A job offer for paid online tasks… Is this a known job-scam pattern?" (K-055). Confirm keeping the Nijama call with this wording.
-- Task 12: confirm making the repo public (D-004, D-011) and approve the wording list below (Req 8.4).
+- Task 11 / Req 6.7: free models still add their own judgement ("scam", "fake") and advice despite the grounding rules (`docs/research/live-check.md`). Decide: keep trying stronger wording and other models, or accept it as a documented README limit (a D-entry).
+- Task 12: confirm making the repo public (D-004, D-011), then turn on Settings → Pages → Source "GitHub Actions" (until then every push to main fails the Pages workflow at configure-pages; expected), and approve the wording list below (Req 8.4).
+- Key hygiene: one killed live-check run left a Chrome profile holding the OpenRouter key in `/tmp` on the laptop; deleted the same day, never left the machine (K-058). Rotating the key is optional.
 - Task 13: Devpost items, video narration, PR wording, final Devpost rule check.
 
 ## Owner decisions this session
@@ -19,6 +21,7 @@
   - `partner.nijama` template and extras (K-055), English only, sent to Nijama.
 - Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
 - `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
+- `README.md` and `docs/submission.md` (published when the repo goes public / submitted).
 - Assistant: `site/site.js` GREETING (with the Nijama sentence) and DIALOGS.delete_case; the network instructions, the Nijama how-to line, the consent label "Nijama job-offer checker" and the six sample queries in `site/asli_ya_nakli.hocon`; action descriptions in `site/site-actions.js` (read by the model).
 
 ## Checks

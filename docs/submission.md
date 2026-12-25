@@ -14,15 +14,15 @@ PR title: "Add Asli ya Nakli? (Indian scam-message checker)". Body: one line on 
 
 **Asli ya Nakli? ("Real or Fake?")**
 
-Every day people in India get calls from "CBI officers" announcing a digital arrest, SMS saying their KYC expires today, and WhatsApp offers of easy money for liking videos. Older people are hit hardest, and the official help (1930, cybercrime.gov.in, Chakshu, 1909, the RBI's liability window) is spread over many sites with deadlines most people never hear about.
+People in India get calls from "CBI officers" announcing a digital arrest, SMS saying their KYC expires today, and WhatsApp offers of easy money for liking videos. The official help (1930, cybercrime.gov.in, Chakshu, 1909, the RBI's liability window) is spread over many sites, each with its own deadline.
 
 Asli ya Nakli? is an open agentic website. Paste the message, the number or the SMS header, and the site's own code checks it against official rules: impersonation and digital arrest, KYC and account-block threats, disconnection threats, seized parcels, OTP and PIN requests, investment groups, task jobs, lotteries, loans, sextortion, fake family emergencies and suspicious links, in English, Hindi and Hinglish. It reads the number (140, 1600, 1601, ordinary 10-digit, international) and the header suffix (-P, -S, -T, -G), so a "bank" calling from an ordinary mobile number or a KYC alert from a promotional header is flagged. Every sign quotes the words that raised it and links its official source. The site never calls a message safe.
 
 It then gives the official steps in order with real dates: for money lost, 1930, then cybercrime.gov.in, then the bank, and the RBI rule that applies by transaction date (the 2017 rule's working days, or the 2027 rule's five calendar days and one-time relief). It writes the 1909 SMS or the Chakshu report for the visitor to send, and keeps cases with their deadlines in the browser.
 
-An assistant built with the challenge's runtime runs in the visitor's browser on their own key. It calls the same functions as the page, so verdicts, deadlines and drafts come from code, not from the model. Deleting a case needs a confirmation dialog. For job-offer scams it can ask a partner agentic site, Nijama, after the visitor agrees; the request is built from fixed text and carries none of the visitor's words.
+An assistant built with the challenge's runtime runs in the visitor's browser on their own key. It calls the same functions as the page, so verdicts, deadlines and drafts come from code, not from the model. Deleting a case needs a confirmation dialog. For job-offer scams it can ask a partner agentic site, Nijama, after the visitor agrees; the request is built from fixed text and carries none of the visitor's words (the runtime itself does not filter partner requests, so the visitor sees the text on the consent card first).
 
-Built with plain JavaScript modules, no build step and no dependencies; 190 automated tests (count on 25 Dec 2026); Stage 1 conformance PASS on the local site (re-check on the public URL before submitting). The Rule pack (`rules/in.json`) holds every India-specific rule with its source, so another country can reuse the checker by replacing one file.
+Built with plain JavaScript modules, no bundler or compile step and no dependencies; 190 automated tests (count on 25 Dec 2026); Stage 1 conformance PASS on the local site (re-check on the public URL before submitting). The Rule pack (`rules/in.json`) holds every India-specific rule with its source, so another country can reuse the checker by replacing one file.
 
 ## Screenshots to take (owner)
 
@@ -31,7 +31,7 @@ Built with plain JavaScript modules, no build step and no dependencies; 190 auto
 3. Money-lost steps with the RBI dates.
 4. The 1909 draft with its copy button.
 5. The page in Hindi.
-6. The assistant answering the Hinglish "beta police custody" message.
+6. The assistant answering a Hinglish message (take it after the Task 11 re-run, from a reply that passed).
 7. The Nijama consent card.
 8. The delete-case confirmation dialog.
 
