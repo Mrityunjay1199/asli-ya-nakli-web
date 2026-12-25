@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
-import { partnerText } from "../../site/js/core/checker.js";
-import { AssistantMount, load, registry, rules } from "./harness.mjs";
+import { checkMessage, partnerText } from "../../site/js/core/checker.js";
+import { AssistantMount, load, readState, registry, rules } from "./harness.mjs";
 
 const root = (/** @type {string} */ p) => new URL(`../../${p}`, import.meta.url);
 const readme = await readFile(root("README.md"), "utf8");
@@ -100,4 +100,87 @@ test("the caller section's runtime note and tool-name line are true", async () =
   assert.ok(readme.includes("an older runtime stops with \"Duplicate website tool\""));
   assert.ok(readme.includes("Tool name the model sees: asli_ya_nakli_web_asli_ya_nakli"));
   assert.ok(readme.includes("node scripts/peer-check.mjs") && (await stat(root("scripts/peer-check.mjs"))).isFile());
+});
+// india-depth Task 7: the bank-link rule, "How we decide" and the case summary.
+const linkRule = rules.linkSigns[0];
+/**
+ * The Sign ids the Checker gives a message.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function signIds(text) {
+  const r = /** @type {any} */ (checkMessage({ text }, rules));
+  assert.equal(r.ok, true, text);
+  return r.signs.map((/** @type {{id: string}} */ s) => s.id);
+}
+test("the README's bank-link line matches the pack: label, domain, severity, source and its circular (india-depth R3)", async () => {
+  assert.equal(rules.linkSigns.length, 1);
+  assert.equal(linkRule.id, "bank_link_not_bank_in");
+  assert.equal(linkRule.domain, "bank.in");
+  assert.equal(linkRule.severity, "medium");
+  assert.deepEqual(linkRule.sources, ["rbi_bank_in_2025"]);
+  assert.equal(rules.sources.rbi_bank_in_2025.date, "2025-04-22");
+  assert.ok(readme.includes(`the check adds the ${linkRule.severity} Sign "${linkRule.label.en}".`), "label and severity");
+  assert.ok(readme.includes("a link whose host is not `bank.in` or under it"));
+  const facts = await readFile(root("docs/research/official-facts.md"), "utf8");
+  assert.ok(facts.includes(`RBI/2025-26/28, CO.DIT.DCD.No.S81/01-71-110/2025-26, 22 April 2025`));
+  assert.ok(facts.includes("not later than October 31, 2025"));
+  assert.ok(readme.includes("RBI's circular RBI/2025-26/28 of 22 April 2025, which asked banks to move their websites to the `.bank.in` domain by 31 October 2025."));
+  assert.ok(linkRule.explain.en.includes("by 31 October 2025"));
+  assert.ok(readme.includes("The Sign never says a link is fake and says nothing about whether banks have moved."));
+  assert.ok(linkRule.explain.en.includes("does not show the link is fake"));
+  assert.ok(!/fake/u.test(linkRule.explain.en.replace("does not show the link is fake", "")), "fake only in the denial");
+  assert.ok(!/\b(have|has|not yet) moved\b/u.test(linkRule.explain.en), "says nothing about moves");
+  assert.equal(facts.includes("Whether banks have moved, or which have not: secondary sources only. **Not stated** by the site."), true);
+});
+test("the README's bank-link limits are what the Checker does (india-depth R3.3 to R3.5, K-093)", async () => {
+  const facts = await readFile(root("docs/research/official-facts.md"), "utf8");
+  assert.ok(facts.includes("addressed to all commercial banks, all primary (urban) co-operative banks, all state co-operative banks and district central co-operative banks"));
+  assert.ok(readme.includes("\n- The bank-link Sign follows RBI's circular, which names commercial, primary (urban) co-operative, state co-operative and district central co-operative banks. Banks it does not name, such as regional rural banks, are outside it, but the check cannot tell which bank a message means, so their links get the Sign too.\n"));
+  assert.ok(signIds("Your regional rural bank: https://rrb.example/kyc").includes(linkRule.id), "an unnamed bank's link gets the Sign");
+  assert.ok(readme.includes('\n- Any bank word counts, so a message about a "power bank" or a "blood bank" with a link gets the bank-link Sign (K-093).'));
+  assert.ok(linkRule.claimWords.includes("bank"));
+  for (const t of ["Power bank sale: https://shop.example/deal", "Blood bank camp: https://camp.example"]) assert.ok(signIds(t).includes(linkRule.id), t);
+  const advice = "Your bank will never ask for your OTP. Report fraud at https://cybercrime.gov.in";
+  assert.ok(readme.includes(`An official link inside advice in a message that names a bank gets it too, as in "${advice}".`));
+  assert.ok(signIds(advice).includes(linkRule.id), "advice with an official link");
+  assert.ok(readme.includes('\n- A link on `.bank.in` is not called safe: the `suspicious_link` Sign ("A link in the message") still applies as before, also to a link on `.bank.in`. `bank.in` itself counts as on the domain.\n'));
+  assert.equal(rules.signs.find((/** @type {{id: string}} */ s) => s.id === "suspicious_link").label.en, "A link in the message");
+  assert.deepEqual(signIds("Your bank account: https://sbi.bank.in/kyc"), ["suspicious_link"]);
+  assert.deepEqual(signIds("Your bank: https://bank.in/kyc"), ["suspicious_link"]);
+  assert.ok(readme.includes("\n- The bank-link check finds a link only when it starts with `http://`, `https://`, `hxxp://`, `hxxps://` or `www.`. A tab or newline ends a link (K-093), and a link the site cannot parse gives no bank-link Sign.\n"));
+  for (const t of ["Your bank: hxxp://evil.example/kyc", "Your bank: hxxps://evil[.]example/kyc", "Your bank: www.evil.example", "Your bank: http://evil.example", "Your bank: https://evil.example"]) assert.ok(signIds(t).includes(linkRule.id), t);
+  assert.ok(!signIds("Your bank: evil.example/kyc").includes(linkRule.id), "no scheme, no www.: not a link");
+  for (const t of ["Your bank: https://sbi.bank.in\tevil.example", "Your bank: https://sbi.bank.in\nevil.example"]) assert.ok(!signIds(t).includes(linkRule.id), JSON.stringify(t));
+  for (const t of ["Your bank: https://[x/kyc", "Your bank: http://"]) assert.ok(!signIds(t).includes(linkRule.id), t);
+  assert.ok(readme.includes("Its limits are in [Limits](#limits).") && readme.includes("\n## Limits\n"));
+});
+test("the README's \"How we decide\" counts match the pack and CANNOT_DO, and it says the section needs no assistant (india-depth R2)", async () => {
+  const { CANNOT_DO } = await import("../../site/js/page/app.js");
+  const { STRINGS } = await import("../../site/js/i18n.js");
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  const total = rules.signs.length + rules.linkSigns.length + rules.senderSigns.length;
+  const line = `- **How we decide.** A page section generated from the Rule pack: all ${total} rules (${rules.signs.length} message Signs, the bank-link Sign and ${rules.senderSigns.length} sender rules), each with its label, explanation and official source links, and the site's ${words[CANNOT_DO.length]} limits ("${STRINGS.how_limits_heading.en}") from the same \`CANNOT_DO\` list that \`get_desk_state\` gives the assistant. It works without the assistant.`;
+  assert.ok(readme.includes(`\n${line}\n`), line);
+  assert.equal(STRINGS.how_heading.en, "How we decide");
+  CANNOT_DO.forEach((item, i) => assert.equal(STRINGS[/** @type {keyof typeof STRINGS} */ (`cannot_${i + 1}`)].en, item));
+  assert.equal(`cannot_${CANNOT_DO.length + 1}` in STRINGS, false);
+  const desk = /** @type {any} */ (await readState(await registry()));
+  assert.deepEqual(desk.cannotDo, [...CANNOT_DO], "get_desk_state gives the same list");
+});
+test("the README's case summary and \"New here?\" lines are true: page-only, never an action or shared read (india-depth R1.1, R4)", async () => {
+  const { STRINGS } = await import("../../site/js/i18n.js");
+  const { EXAMPLES } = await import("../../site/js/page/examples.js");
+  assert.ok(readme.includes(`Each case has a **${STRINGS.summary_button.en}** button: plain text in the page language with the title, date, what happened, each deadline with its date, days left as of today and its source link, and the reference numbers. If the browser blocks the clipboard, a text box shows the summary to copy by hand.`));
+  assert.ok(readme.includes(`"Delete all cases" and "${STRINGS.summary_button.en}" are page-only buttons. The case summary is not an action or a shared read, so the reference numbers in it never go to the assistant through it.`));
+  const reg = await registry();
+  const names = reg.catalog({ base: "http://localhost:8080", network: "asli_ya_nakli" }).map((/** @type {{name: string}} */ e) => e.name);
+  assert.ok(names.length > 0 && names.every((n) => !/summary/iu.test(n)), names.join());
+  for (const file of ["site/site-actions.js", "site/bridge/bridge-actions.js"]) {
+    assert.ok(!(await readFile(root(file), "utf8")).includes("caseSummary"), file);
+  }
+  assert.ok(readme.includes(`A "${STRINGS.intro_new.en}" line above the check form links to the five one-click examples.`));
+  assert.equal(EXAMPLES.length, 5);
+  const html = await readFile(root("site/index.html"), "utf8");
+  assert.ok(html.indexOf('<a href="#examples" data-i18n="intro_link">') > 0 && html.indexOf('id="intro"') < html.indexOf('id="check-section"'));
 });

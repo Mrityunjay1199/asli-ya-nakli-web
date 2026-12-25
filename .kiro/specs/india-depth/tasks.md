@@ -39,7 +39,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: R4.1 to R4.3 hold; the summary has the "as of" date; the blocked-clipboard path shows a selected text box (test); refs are in the summary and in no `getState`, new action or shared read (tests); `app.js` (302 lines now) is split in this commit by moving a coherent part into its own module, and `main.js` stays at or under 300 lines.
   - Requirements: R4.
 
-- [ ] 7. README, submission text and wording list
+- [x] 7. README, submission text and wording list
   - Files: `README.md`, `docs/submission.md`, `docs/STATUS.md`, `tests/site/readme.test.mjs`.
   - Done when: the README describes the link rule with its limits (addressee banks, `suspicious_link` still applies, unparseable links, `bank.in` itself, and that an official link inside advice in a message that names a bank also gets the Sign) and "How we decide", without clashing with `peer-ready`'s three-reads section; `docs/submission.md` mentions them; every new or changed string, including the new Sign's Hindi text, is on the wording list; nothing is submitted.
   - Requirements: R3 (docs), wording.
