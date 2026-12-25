@@ -1,7 +1,9 @@
 // @ts-check
-// The write actions show_check_on_page and save_case (tasks.md → Task 9; skill "Test
-// every action"): each changes state and the visible page, refuses without changing
-// anything, moves no focus, and stores what the page's own form stores.
+// The actions that change the page, show_check_on_page (write) and save_case
+// (irreversible since peer-ready R4.1; its dialog is tested in dialog.test.mjs) (tasks.md
+// → Task 9; skill "Test every action"): each changes state and the visible page, refuses
+// without changing anything, moves no focus, and stores what the page's own form stores.
+// The calls here approve the confirmation, as a visitor pressing "Save the case" does.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dispatchToolCall } from "../../site/runtime/runner.js";
@@ -98,4 +100,20 @@ test("save_case stores the same record as the page's own form", async () => {
   const b = stored.at(-1);
   assert.notEqual(a.id, b.id);
   assert.deepEqual({ ...a, id: "" }, { ...b, id: "" });
+});
+
+test("show_check_on_page runs without asking; save_case asks once, with its own arguments", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  /** @type {any[]} */
+  const asked = [];
+  const ctx = context(loaded, reg, new ScriptedModel([]), async (/** @type {any[]} */ items) => (asked.push(items), true));
+  await dispatchToolCall(ctx, await tool(loaded, ctx, "show_check_on_page"), { text: "Share the OTP now" }, null, []);
+  assert.equal(asked.length, 0);
+  const args = { title: "Asked first", date: TODAY, situation: "attempted_fraud" };
+  const receipt = await dispatchToolCall(ctx, await tool(loaded, ctx, "save_case"), args, null, []);
+  assert.equal(receipt.status, "succeeded");
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].length, 1);
+  assert.deepEqual({ action: asked[0][0].action, effect: asked[0][0].effect, arguments: asked[0][0].arguments }, { action: "save_case", effect: "irreversible", arguments: args });
 });

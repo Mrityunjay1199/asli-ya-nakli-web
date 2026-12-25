@@ -83,8 +83,8 @@ export async function registerActions(actions) {
   actions.register({
     name: "save_case",
     description:
-      "Save a case in this browser only when the visitor asks: a short title, the date it happened, the situation and up to 5 reference numbers. The site works out its deadlines, counted from the date it happened (not from a bank message date). Returns the case without its reference numbers, and the new casesVersion.",
-    effect: "write",
+      "Save a case in this browser only when the visitor asks: a short title, the date it happened, the situation and up to 5 reference numbers. The site works out its deadlines, counted from the date it happened (not from a bank message date). The browser asks the visitor to confirm. Returns the case without its reference numbers, and the new casesVersion.",
+    effect: "irreversible",
     inputSchema: {
       type: "object",
       additionalProperties: false,

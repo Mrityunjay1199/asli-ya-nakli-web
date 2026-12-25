@@ -283,3 +283,16 @@ test("deleteAllCases refuses a stale version and otherwise removes every case", 
   assert.deepEqual(s.page.getState().cases, []);
   assert.deepEqual([...s.storage.keysWritten], [CASES_KEY]);
 });
+test("checkSaveCase gives what saveCase stores, refuses as saveCase does, and writes nothing", () => {
+  const s = setup();
+  const before = snapshot(s);
+  const check = /** @type {any} */ (s.page.checkSaveCase({ ...CASE, title: ` ${CASE.title} `, refs: [...CASE.refs, " "], extra: 1 }));
+  for (const bad of [{ ...CASE, title: "" }, { ...CASE, date: "2027-01-10" }, { ...CASE, refs: Array(6).fill("r") }]) assert.deepEqual(s.page.checkSaveCase(bad), s.page.saveCase(bad));
+  assert.equal(snapshot(s), before);
+  assert.equal(s.page.saveCase(CASE).ok, true);
+  const { id, ...stored } = JSON.parse(/** @type {string} */ (s.storage.getItem(CASES_KEY))).cases[0];
+  assert.deepEqual(check, { ok: true, case: stored });
+  const blocked = new Page({ now: () => NOON, storage: () => { throw new Error("SecurityError"); } });
+  blocked.setRules(rules);
+  assert.deepEqual(blocked.checkSaveCase(CASE), { ok: false, reason: "storage_unavailable", field: "cases" });
+});

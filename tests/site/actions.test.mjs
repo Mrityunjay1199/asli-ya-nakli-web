@@ -7,7 +7,7 @@ import { dispatchToolCall, runAgent } from "../../site/runtime/runner.js";
 import { App, CALL_BUDGET, approve, arrangeCase, clearFocus, context, focusedIds, load, pageSnapshot, registry, rules, run, TODAY, tool } from "./harness.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 
-test("every agentTools name is a registered local-only action with no TODO; writes say to run only when asked", async () => {
+test("every agentTools name is a registered local-only action with no TODO; writes and irreversible actions say to run only when asked", async () => {
   const loaded = await load();
   const reg = await registry();
   const byName = new Map(reg.catalog({ base: "http://localhost:8080", network: "asli_ya_nakli" }).map((/** @type {any} */ e) => [e.name, e]));
@@ -15,15 +15,15 @@ test("every agentTools name is a registered local-only action with no TODO; writ
   const effects = Object.fromEntries([...byName].map(([n, e]) => [n, e.effect]));
   assert.deepEqual(effects, {
     get_desk_state: "read", get_case: "read", check_message: "read", show_check_on_page: "write",
-    get_report_steps: "read", draft_complaint: "read", save_case: "write", delete_case: "irreversible",
+    get_report_steps: "read", draft_complaint: "read", save_case: "irreversible", delete_case: "irreversible",
   });
   for (const [name, e] of byName) {
     assert.equal(e.availability, "local-only", name);
     assert.ok(!JSON.stringify([e.description, e.inputSchema]).includes("TODO"), name);
-    if (e.effect === "write") assert.ok(e.description.includes("only when the visitor asks"), name);
+    if (e.effect !== "read") assert.ok(e.description.includes("only when the visitor asks"), name);
   }
   assert.match(byName.get("delete_case").description, /first call website_get_desk_state and wait for its result/u);
-  assert.match(byName.get("delete_case").description, /only when the visitor asks/u);
+  for (const n of ["save_case", "delete_case"]) assert.match(byName.get(n).description, /The browser asks the visitor to confirm\./u, n);
   for (const n of ["get_report_steps", "draft_complaint", "check_message", "get_case", "get_desk_state"]) assert.match(byName.get(n).description, /Call it/u, n);
   assert.match(byName.get("check_message").inputSchema.properties.channel.description, /call for a phone call/u);
   assert.match(byName.get("check_message").inputSchema.properties.numberKind.description, /does not give the number/u);

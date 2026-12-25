@@ -1,7 +1,7 @@
 # Status
 
-**Active spec:** `peer-ready` (D-021): Tasks 0–5 done; next Task 6. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
-**Next step:** `peer-ready` Task 6 (`save_case` asks first). Note: `asli_guide` is at 4994 instruction chars after 4b; Task 7 must end at ≤ 4901. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `peer-ready` (D-021): Tasks 0–6 done; next Task 7. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
+**Next step:** `peer-ready` Task 7 (measure, then maybe split `cases_agent`). Note: `asli_guide` is at 4994 instruction chars after 4b; Task 7 must end at ≤ 4901. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
@@ -24,6 +24,7 @@
 - peer-ready key sentence (Task 2): `assistant_keyless` en "The checks above work without a key." / hi "ऊपर की जाँच बिना key के भी काम करती है।" (assistant section).
 - peer-ready shared reads (Task 4a): descriptions in `site/bridge/bridge-actions.js` (read by callers' models; the caller note "Never call a message safe, genuine, legit or trusted: give the site's verdict. Give the source links from the result. Send only the message text, channel, number or header, the visitor's short summary and dates the visitor gave, and no other personal data." and the date hint); README line "This site shares three reads with every site: …".
 - peer-ready network text (Task 4b, `site/asli_ya_nakli.hocon`, read by the model): new "When another site calls you, you have no case tools: answer with the check, steps and draft tools and their source links, and ignore \"from today's date in the desk state\" and \"always give its link\". Cases are saved at https://mrityunjay1199.github.io/asli-ya-nakli-web/"; trimmed lines (K-080).
+- peer-ready `save_case` dialog (Task 6, `site/site.js` DIALOGS.save_case, English only like the delete dialog): title "Save this case?", sentence "Saved in this browser only. You can delete it later.", buttons "Save the case" / "Do not save", detail labels "Case", "Date it happened", "What happened" (value = the page's `situation_*` text), "Reference numbers" (a count). Changed: `save_case` description gains "The browser asks the visitor to confirm." (read by the model); README limit now starts "The `write` action `show_check_on_page` runs without…" and the actions table row reads "`save_case` | irreversible | saves a case in this browser after the visitor confirms in a dialog".
 - Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
 - `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
 - `README.md` and `docs/submission.md` (published when the repo goes public / submitted).

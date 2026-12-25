@@ -3,6 +3,7 @@
 // The page needs the mount markup in index.html#assistant.
 // Adapted from the challenge skill's templates/site.js (commit in docs/SOURCES.md).
 // App.page is imported by the URL the page script uses, so there is one page state.
+import { weekday } from "./js/core/dates.js";
 import { dateText, t } from "./js/i18n.js";
 import { App } from "./js/page/app.js";
 import { GREETING, greet, localiseSetup, pageLang } from "./js/page/first-message.js";
@@ -27,6 +28,12 @@ export class AssistantMount {
    * leave this empty.
    */
   static DIALOGS = {
+    save_case: {
+      title: "Save this case?",
+      sentence: "Saved in this browser only. You can delete it later.",
+      confirm: "Save the case",
+      decline: "Do not save",
+    },
     delete_case: {
       title: "Delete this saved case?",
       sentence: "The case below will be removed from this browser. This cannot be undone.",
@@ -230,6 +237,19 @@ export class AssistantMount {
         "Case": check.case.title,
         "Date it happened": dateText({date: check.case.date, weekday: check.case.dateWeekday}, "en"),
         "Reference numbers": check.case.refs.length ? check.case.refs.join(", ") : "None",
+      };
+    }
+    if (action === "save_case") {
+      const check = App.page.checkSaveCase(args);
+      if (!check.ok) {
+        return {refusal: App.page.pack().reasons[check.reason].en};
+      }
+      return {
+        "Case": check.case.title,
+        "Date it happened": dateText({date: check.case.date, weekday: weekday(check.case.date)}, "en"),
+        "What happened": t(`situation_${check.case.situation}`, "en"),
+        // R4.2: how many reference numbers, not the numbers (they are under "Technical details").
+        "Reference numbers": String(check.case.refs.length),
       };
     }
     return {};

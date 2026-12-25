@@ -39,7 +39,8 @@ test("the README's partner text example is what the pack builds, and the partner
 });
 
 test("the README limits list names the writes without a dialog, the CSP limit and the subpath", async () => {
-  assert.match(readme, /`write` actions \(`save_case`, `show_check_on_page`\) run without showing the visitor a dialog/u);
+  assert.ok(readme.includes("\n- The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow;"), "R4.4");
+  assert.ok(!/`save_case`[^\n]*without showing the visitor a dialog/u.test(readme), "save_case asks first (R4.1)");
   assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
   assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
   assert.ok(readme.includes("This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`."));
@@ -55,5 +56,5 @@ test("the README limits list names the writes without a dialog, the CSP limit an
     "a call costs more than the card's token estimate",
   ]) assert.ok(readme.includes(limit), limit);
   assert.ok((await stat(root("site/bridge/bridge-actions.js"))).isFile(), "bridge-actions.js shares the three reads");
-  assert.ok(Object.keys(AssistantMount.DIALOGS).includes("delete_case"));
+  for (const name of ["delete_case", "save_case"]) assert.ok(Object.keys(AssistantMount.DIALOGS).includes(name), name);
 });

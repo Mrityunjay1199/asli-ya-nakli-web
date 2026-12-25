@@ -6,11 +6,10 @@ import { checkMessage } from "../core/checker.js";
 import { addDays, dateInfo, weekday } from "../core/dates.js";
 import { draftComplaint } from "../core/drafts.js";
 import { getReportSteps } from "../core/steps.js";
+import { caseFields, refuse } from "./case-fields.js";
 import { CaseStore, StorageUnavailable } from "./cases.js";
 
-export const TITLE_MAX = 80;
-export const REFS_MAX = 5;
-export const REF_MAX = 40;
+export { REF_MAX, REFS_MAX, TITLE_MAX } from "./case-fields.js";
 
 /** What the site cannot do (design → Network). */
 export const CANNOT_DO = [
@@ -20,22 +19,12 @@ export const CANNOT_DO = [
   "Give legal advice.",
 ];
 
-/** @typedef {{ok: false, reason: string, field: string}} Refusal */
-/** @typedef {import("./cases.js").StoredDeadline} StoredDeadline */
+/** @typedef {import("./case-fields.js").Refusal} Refusal */
 /** @typedef {import("./cases.js").StorageLike} StorageLike */
 /** @typedef {{result(r: any): void, cases(state: any): void}} View */
 
 /** @type {View} */
 const NO_VIEW = { result() {}, cases() {} };
-
-/**
- * @param {string} reason
- * @param {string} field
- * @returns {Refusal}
- */
-function refuse(reason, field) {
-  return { ok: false, reason, field };
-}
 
 /**
  * Keep only the named keys of a plain input object.
@@ -217,46 +206,28 @@ export class Page {
   }
 
   /**
-   * Validate and save a case with the deadlines the site computes for it.
+   * Read-only check for saveCase, also used by the confirmation dialog: the same
+   * validation, the deadlines the site works out, and no write.
+   * @param {unknown} input {title, date, refs, situation}
+   */
+  checkSaveCase(input) {
+    const fields = caseFields(pick(input, ["title", "date", "refs", "situation"]), this.todayIso(), this.pack());
+    if (!fields.ok) return fields;
+    if (!this.store.readable()) return refuse("storage_unavailable", "cases");
+    return fields;
+  }
+
+  /**
+   * Save a case with the deadlines the site computes for it, after the check passes.
    * @param {unknown} input {title, date, refs, situation}
    */
   saveCase(input) {
-    const { title, date, refs, situation } = pick(input, ["title", "date", "refs", "situation"]);
-    if (title === undefined || title === null || (typeof title === "string" && title.trim() === "")) return refuse("field_missing", "title");
-    if (typeof title !== "string") return refuse("value_invalid", "title");
-    if ([...title].length > TITLE_MAX) return refuse("field_too_long", "title");
-    /** @type {string[]} */
-    let list = [];
-    if (refs !== undefined && refs !== null) {
-      if (!Array.isArray(refs)) return refuse("value_invalid", "refs");
-      for (const ref of refs) {
-        if (typeof ref !== "string") return refuse("value_invalid", "refs");
-        if ([...ref].length > REF_MAX) return refuse("field_too_long", "refs");
-      }
-      list = refs.map((r) => r.trim()).filter((r) => r !== "");
-      if (list.length > REFS_MAX) return refuse("too_many_refs", "refs");
-    }
-    if (date === undefined || date === null || date === "") return refuse("field_missing", "date");
-    const today = this.todayIso();
-    const steps = /** @type {any} */ (getReportSteps({ situation, incidentDate: date, today }, this.pack()));
-    if (!steps.ok) return steps.field === "incidentDate" ? refuse(steps.reason, "date") : steps;
-    /** @type {StoredDeadline[]} */
-    const deadlines = steps.steps
-      .filter((/** @type {any} */ s) => s.deadline)
-      .map((/** @type {any} */ s) => ({ id: s.channelId, date: s.deadline.date, rule: s.deadline.rule, source: s.deadline.source }));
-    if (steps.rbi) {
-      const { rbi } = steps;
-      const add = (/** @type {string} */ id, /** @type {{date: string} | undefined} */ d) => d && deadlines.push({ id, date: d.date, rule: rbi.rule, source: rbi.source });
-      add("rbi_zero_liability", rbi.zeroLiabilityBy);
-      add("rbi_limited_liability", rbi.limitedLiabilityBy);
-      add("rbi_one_time_relief", rbi.oneTimeRelief?.reportBy);
-    }
-    const added = this.storeChange(() =>
-      this.store.add({ title: title.trim(), date: /** @type {string} */ (date), situation: /** @type {string} */ (situation), refs: list, deadlines }),
-    );
+    const check = this.checkSaveCase(input);
+    if (!check.ok) return check;
+    const added = this.storeChange(() => this.store.add(check.case));
     if ("ok" in added) return added;
     this.view.cases(this.getState());
-    return { ok: true, case: this.caseView(added.saved, today, true), casesVersion: added.version };
+    return { ok: true, case: this.caseView(added.saved, this.todayIso(), true), casesVersion: added.version };
   }
 
   /**

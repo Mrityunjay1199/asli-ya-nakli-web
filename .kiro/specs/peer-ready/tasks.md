@@ -37,7 +37,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: R2.7 holds on two local origins (catalog is exactly the three reads, results equal the page's own for inputs with explicit dates) and `scripts/check.sh` ends in PASS; output saved in `docs/research/peer-check.md`.
   - Requirements: R2.7.
 
-- [ ] 6. `save_case` asks first
+- [x] 6. `save_case` asks first
   - Files: `site/site-actions.js`, `site/js/page/app.js` (`checkSaveCase`), `site/site.js` (`DIALOGS.save_case`, `reviewDetails`), `README.md` and `tests/site/readme.test.mjs` (limit names only `show_check_on_page`), `tests/site/actions.test.mjs`, `tests/site/dialog.test.mjs`.
   - Also: `tests/site/writes.test.mjs` and `tests/site/dialog.test.mjs` (lines ~131 and ~148: the bundle tests; use a partner-origin bundle where `save_case` would now throw).
   - Done when: R4.1 to R4.5 hold, proved by the tests of the design; `scripts/check.sh` shows P4 as PASS or INFO and its output is in the commit body; screenshot of the dialog in the hand-over.

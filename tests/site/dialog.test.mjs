@@ -1,6 +1,7 @@
 // @ts-check
 // delete_case and the confirmation dialog in site.js (tasks.md → Task 9; skill "Test
-// every action"), adapted from the skill's agentified.test.mjs.
+// every action"), adapted from the skill's agentified.test.mjs. save_case's dialog
+// (peer-ready R4) is in save-dialog.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dispatchToolCall } from "../../site/runtime/runner.js";
@@ -23,6 +24,11 @@ function validDelete(title = "  Case to delete  ") {
  * @param {string} [origin]
  */
 const item = (args, origin = BASE) => ({ action: "delete_case", origin, effect: "irreversible", arguments: args });
+/**
+ * @param {object} args
+ * @param {string} [origin]
+ */
+const saveItem = (args, origin = BASE) => ({ action: "save_case", origin, effect: "irreversible", arguments: args });
 
 test("delete_case is hidden without a confirmation handler, and a decline changes nothing", async () => {
   const loaded = await load();
@@ -39,13 +45,20 @@ test("delete_case is hidden without a confirmation handler, and a decline change
   assert.deepEqual(App.page.getCase({ id: args.id }).ok, true, "the case is still there, refs included");
 });
 
-test("DIALOGS has words for delete_case only, buttons say what they do, GREETING is filled in", async () => {
+test("DIALOGS has words for each irreversible action, buttons say what they do, GREETING is filled in", async () => {
   const reg = await registry();
   const irreversible = reg.catalog({ base: BASE, network: "asli_ya_nakli" }).filter((/** @type {any} */ e) => e.effect === "irreversible").map((/** @type {any} */ e) => e.name);
   assert.deepEqual(Object.keys(AssistantMount.DIALOGS), irreversible);
-  const words = AssistantMount.DIALOGS.delete_case;
-  for (const k of ["title", "sentence", "confirm", "decline"]) assert.ok(words[k] && !words[k].includes("TODO"), k);
-  for (const k of ["confirm", "decline"]) assert.ok(!["Cancel", "OK", "Confirm"].includes(words[k]));
+  assert.deepEqual(irreversible, ["save_case", "delete_case"]);
+  for (const words of Object.values(AssistantMount.DIALOGS)) {
+    for (const k of ["title", "sentence", "confirm", "decline"]) assert.ok(words[k] && !words[k].includes("TODO"), k);
+    for (const k of ["confirm", "decline"]) assert.ok(!["Cancel", "OK", "Confirm"].includes(words[k]));
+  }
+  const save = AssistantMount.DIALOGS.save_case;
+  assert.equal(save.sentence, "Saved in this browser only. You can delete it later.");
+  assert.ok(!JSON.stringify(save).includes("cannot be undone"));
+  assert.equal(save.confirm, "Save the case");
+  assert.equal(save.decline, "Do not save");
   assert.ok(AssistantMount.GREETING.length > 20 && !AssistantMount.GREETING.includes("TODO"));
 });
 
@@ -128,16 +141,22 @@ test("a chat form that bundles delete_case with another action runs nothing", as
   const args = validDelete();
   const before = pageSnapshot();
   const plan = [
-    ...reg.prepare({ kind: "action", action: ref(reg, "save_case"), arguments: { title: "x", date: "2027-01-08", situation: "attempted_fraud" } }),
+    ...reg.prepare({ kind: "action", action: ref(reg, "show_check_on_page"), arguments: { text: "Share the OTP now" } }),
     ...reg.prepare({ kind: "action", action: ref(reg, "delete_case"), arguments: args }),
   ];
-  const dialogs = document.body.children.length;
-  const runIt = reg.execute(plan, AssistantMount.review, "test-bundle");
-  const opened = document.body.children.length - dialogs;
-  if (opened) document.body.children.at(-1).close();
-  assert.equal(opened, 0);
-  await assert.rejects(runIt, /needs its own confirmation/u);
-  assert.equal(pageSnapshot(), before);
+  const savePlan = [
+    ...reg.prepare({ kind: "action", action: ref(reg, "show_check_on_page"), arguments: { text: "Share the OTP now" } }),
+    ...reg.prepare({ kind: "action", action: ref(reg, "save_case"), arguments: { title: "x", date: "2027-01-08", situation: "attempted_fraud" } }),
+  ];
+  for (const [bundle, confirm] of [[plan, "Delete the case"], [savePlan, "Save the case"]]) {
+    const dialogs = document.body.children.length;
+    const runIt = reg.execute(bundle, AssistantMount.review, "test-bundle");
+    const opened = document.body.children.length - dialogs;
+    if (opened) document.body.children.at(-1).close();
+    assert.equal(opened, 0);
+    await assert.rejects(runIt, new RegExp(`"${confirm}" needs its own confirmation`, "u"));
+    assert.equal(pageSnapshot(), before);
+  }
 });
 
 test("other bundles get the runtime's dialog", async () => {
@@ -145,8 +164,10 @@ test("other bundles get the runtime's dialog", async () => {
   const seen = [];
   AssistantMount.defaultReview = async (/** @type {any} */ items) => (seen.push(items), false);
   document.provide("#ns-input", [new StubElement("textarea")]);
-  const writes = [{ action: "save_case", origin: BASE, effect: "write", arguments: {} }, { action: "save_case", origin: BASE, effect: "write", arguments: {} }];
-  const partner = [item({}, "https://partner.example"), item({}, "https://partner.example")];
+  // Neither bundle holds one of this page's DIALOGS actions: save_case and delete_case
+  // from a partner's origin are the partner's, so they get the runtime's dialog too.
+  const writes = [{ action: "show_check_on_page", origin: BASE, effect: "write", arguments: {} }, { action: "show_check_on_page", origin: BASE, effect: "write", arguments: {} }];
+  const partner = [saveItem({}, "https://partner.example"), item({}, "https://partner.example")];
   for (const items of [writes, partner]) assert.equal(await AssistantMount.review(items), false);
   assert.deepEqual(seen, [writes, partner]);
 });

@@ -79,7 +79,7 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 | `show_check_on_page` | write | the same check, shown in the page's result panel |
 | `get_report_steps` | read | steps and deadlines |
 | `draft_complaint` | read | 1909 or Chakshu text |
-| `save_case` | write | saves a case in this browser |
+| `save_case` | irreversible | saves a case in this browser after the visitor confirms in a dialog |
 | `delete_case` | irreversible | deletes one case after the visitor confirms in a dialog |
 
 "Delete all cases" is a page-only button.
@@ -98,7 +98,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 ## Limits
 
 - Static hosting only, with the challenge's patched copy of nsdeploy's runtime.
-- `write` actions (`save_case`, `show_check_on_page`) run without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
+- The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
 - Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends, and never touch saved cases; saving or deleting a case stays on this page.
 - Each partner call runs on the visitor's key after the visitor agrees, at most 4 per message and 1 per partner.
 - A partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded.

@@ -89,6 +89,20 @@ export class CaseStore {
     }
   }
 
+  /**
+   * Can the storage be read now? A blocked storage throws on read; a full one is
+   * found only by `write`.
+   * @returns {boolean}
+   */
+  readable() {
+    try {
+      this.getStorage().getItem(CASES_KEY);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** @returns {number} */
   version() {
     return this.read().version;
