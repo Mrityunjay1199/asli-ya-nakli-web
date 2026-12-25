@@ -1,0 +1,108 @@
+# Asli ya Nakli? ("Real or Fake?")
+
+An open agentic website for people in India who got a suspicious call, SMS or WhatsApp message. It checks the message and the sender against official Indian rules (TRAI, DoT, RBI, MHA/I4C), gives the official reporting steps with their deadlines, and writes the complaint text. An assistant runs in the visitor's browser on the visitor's own LLM key and calls the site's own functions. Entry for the Open Agentic Web Challenge (Cognizant).
+
+- Site: https://mrityunjay1199.github.io/asli-ya-nakli-web/
+- Network URL: https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli
+
+## What it does
+
+- **Check a message without AI.** Paste the text (and the number or SMS header). Site code, not the model, decides the verdict: `do_not_respond`, `be_careful` or `no_signs_found`. Each sign shows the words that raised it, a plain explanation in English or Hindi, and its official source. The site never calls a message safe: "no signs" comes with "this does not prove who sent it".
+- **Check the sender.** Number classes (140, 1600, 1601, ordinary 10-digit, international, short codes) and SMS headers (`XY-ABCDEF-P/S/T/G`), with the 1600 rule for bank calls and the promotional-header mismatch.
+- **Where to report, by when.** Steps for money lost (1930, then cybercrime.gov.in, then the bank), fraud attempts (Chakshu, 30 days), spam (1909, 7 days), international calls showing +91, and unknown connections; the RBI liability rule picked by transaction date (2017 rule to 31 Dec 2026, 2027 rule from 1 Jan 2027) with its dates.
+- **Complaint text** for 1909 and Chakshu, with a copy button. The site sends nothing.
+- **Saved cases** in this browser only (localStorage), with their deadlines.
+- **Assistant** in English, Hindi or Hinglish, using the same functions. It can ask the partner site **Nijama** (Tamil Nadu job-offer scams) about a job-offer pattern, after the visitor agrees.
+
+Everything works without the assistant. The page is English first with a Hindi toggle.
+
+## Setup
+
+Needs Node.js 22 or newer and nothing else to run the tests. The build, serve and conformance scripts call the challenge repo's scripts:
+
+```shell
+git clone https://github.com/cognizant-ai-labs/agentic-web ~/Personal/hackathons/agentic-web
+# or set AGENTIC_WEB_DIR to your clone
+```
+
+## Test
+
+```shell
+npm test                      # unit, page and site-action tests (node --test)
+scripts/build.sh --check      # network and discovery files match the .hocon and manifest
+scripts/serve.sh &            # serve site/ on http://localhost:8080/
+scripts/check.sh              # tests, type check, build check, conformance (scripted model)
+node scripts/browser-check.mjs [--block-runtime]   # 360 px layout, text size, tap targets (headless Chrome)
+node scripts/console-check.mjs                     # consent card and delete dialog, no key needed
+node scripts/contrast.mjs                          # text colour contrast
+```
+
+The type check uses TypeScript, which is not a project dependency: `TSC=<path to tsc> scripts/check.sh`.
+
+## Hosting
+
+GitHub Pages, published by `.github/workflows/pages.yml` from `site/` after `npm test` passes. `site/.nojekyll` keeps the `.well-known` files. GitHub Pages sends `Access-Control-Allow-Origin: *` on every file, so other agent sites can read the manifest and the network.
+
+## How it is built
+
+```
+site/rules/in.json     Rule pack: every India fact, pattern, channel and source
+site/js/core/          Checker: pure functions over the Rule pack (no DOM, no network, no clock)
+site/js/page/          App.page state and operations, rendering, the page's forms
+site/site-actions.js   the eight assistant actions, thin wrappers over App.page
+site/site.js           boots the challenge runtime, greeting, confirmation dialog
+site/asli_ya_nakli.hocon   the agent network (built to asli_ya_nakli.network.json)
+site/runtime/          challenge runtime, copied unchanged (docs/SOURCES.md)
+```
+
+Code decides, the model explains: verdicts, number classes, deadlines and drafts come from the Checker. The network instructions hold no facts.
+
+### The Rule pack as a reusable component
+
+`site/rules/in.json` and `site/js/core/` are a self-contained scam checker that other countries can copy: replace the pack (sender number series, header rules, sign patterns in each language, reporting channels and windows, liability rules, every source with its URL) and keep the code. The core has no browser-only code, so the same files run in Node (the sibling repos copy them) and in the browser. Every rule, number and link in the pack names a source id, and a test checks each one against `docs/research/official-facts.md`.
+
+## Assistant actions
+
+| Action | Effect | What it does |
+|---|---|---|
+| `get_desk_state` | read | today in India, saved cases without reference numbers, what the site cannot do, the Nijama link |
+| `get_case` | read | one case with its reference numbers, only when asked |
+| `check_message` | read | the Checker's result, with source links |
+| `show_check_on_page` | write | the same check, shown in the page's result panel |
+| `get_report_steps` | read | steps and deadlines |
+| `draft_complaint` | read | 1909 or Chakshu text |
+| `save_case` | write | saves a case in this browser |
+| `delete_case` | irreversible | deletes one case after the visitor confirms in a dialog |
+
+"Delete all cases" is a page-only button.
+
+## Linked site: Nijama
+
+- Partner network: https://nijama.tnjobs.site/nijama ("Nijama job-offer checker"). From this site it can use only its shared `check_offer_text` rule check; it may ask its own partner TNJobs Pay, which shows the visitor a second card.
+- When a check finds a job-offer sign, the assistant may ask Nijama. The visitor first sees a consent card with the partner's name, host and request. **Always allow** skips the card for that host until the page is reloaded.
+- The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The assistant is told to send exactly that and never names, emails, phone numbers or codes, but **the runtime does not filter partner requests**: the visitor checks the text on the card.
+- Nijama's network runs in this browser on the visitor's key; a call costs more than the card's token estimate. Its answer is general job-scam guidance about that sentence, not a verdict on the visitor's message.
+
+## Privacy
+
+The Checker runs in the browser. Nothing is stored on a server. When the visitor chats with the assistant, their messages and the page data the assistant reads (the case list, a case's details when asked, the last check) go to the LLM provider they chose, on their own key. Case reference numbers stay out of what the assistant reads by default.
+
+## Limits
+
+- Static hosting only, with the challenge's patched copy of nsdeploy's runtime.
+- `write` actions (`save_case`, `show_check_on_page`) run without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
+- Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares none, so other agent sites that run its network get no site tools and point visitors to this page.
+- Each partner call runs on the visitor's key after the visitor agrees, at most 4 per message and 1 per partner.
+- A partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded.
+- The consent card shows only the first 140 characters of a request; the partner gets all of it.
+- The consent card shows the partner's host without its scheme, and "Always allow" covers that host until reload.
+- The site is a GitHub Pages project page under `/asli-ya-nakli-web/`: the `.well-known` files are not at the domain root, so they do nothing for discovery, and a partner that names this site may show the visitor a card for it (allowing it only skips the call).
+- GitHub Pages cannot set response headers, so `runtime/sandbox-worker.js` is served without the Content-Security-Policy the challenge skill recommends.
+- The LLM provider must allow CORS. The network file, including its instructions, is public.
+- The runtime's own chat and settings are in English; the assistant replies in English, Hindi or Hinglish.
+- The default model (hosted Otari `alibaba/qwen3.8-flash`) was not live-tested by us; the live check ran on OpenRouter free models (`docs/research/live-check.md`). Small free models pass on the site's results correctly but sometimes add their own judgement ("scam", "fake") or generic advice.
+- Bank holidays are not known to the site; working days are counted Monday to Saturday, so a deadline is never shown later than the branch's own.
+
+## Licence
+
+MIT, see `LICENSE`.

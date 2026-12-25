@@ -1,0 +1,43 @@
+// @ts-check
+// README claims that no other test covers (tasks.md → Task 12): hosting files, the
+// action table, the partner text, the network URL and the limits list.
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+import test from "node:test";
+import { partnerText } from "../../site/js/core/checker.js";
+import { AssistantMount, load, registry, rules } from "./harness.mjs";
+
+const root = (/** @type {string} */ p) => new URL(`../../${p}`, import.meta.url);
+const readme = await readFile(root("README.md"), "utf8");
+
+test("the Pages workflow runs npm test, then publishes site/; .nojekyll is there", async () => {
+  const wf = await readFile(root(".github/workflows/pages.yml"), "utf8");
+  assert.ok(wf.indexOf("run: npm test") > 0 && wf.indexOf("run: npm test") < wf.indexOf("upload-pages-artifact"));
+  assert.match(wf, /path: site\n/u);
+  assert.ok((await stat(root("site/.nojekyll"))).isFile());
+});
+
+test("the README action table matches the registered actions and their effects", async () => {
+  const reg = await registry();
+  for (const e of reg.catalog({ base: "http://localhost:8080", network: "asli_ya_nakli" })) {
+    assert.match(readme, new RegExp(`\\| \`${e.name}\` \\| ${e.effect} \\|`, "u"), e.name);
+  }
+  const { manifest } = await load();
+  assert.ok(readme.includes(`https://mrityunjay1199.github.io/asli-ya-nakli-web/${manifest.networks[0].name}`));
+});
+
+test("the README's partner text example is what the pack builds, and the partner URL is the one in the network", async () => {
+  assert.ok(readme.includes(`("${partnerText(["job_offer"], rules)}")`));
+  const { config } = await load();
+  assert.ok(readme.includes(Object.keys(config.link_labels)[0]));
+  assert.ok(readme.includes(`("${Object.values(config.link_labels)[0]}")`));
+});
+
+test("the README limits list names the writes without a dialog, the CSP limit and the subpath", async () => {
+  assert.match(readme, /`write` actions \(`save_case`, `show_check_on_page`\) run without showing the visitor a dialog/u);
+  assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
+  assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
+  assert.ok(readme.includes("This site shares none"));
+  await assert.rejects(stat(root("site/bridge/bridge-actions.js")), "no bridge-actions.js: the site shares no actions");
+  assert.ok(Object.keys(AssistantMount.DIALOGS).includes("delete_case"));
+});
