@@ -6,6 +6,7 @@
 
 ## Needs owner
 - New look (ui-redesign, live): approve it or name changes. Open product choice (K-066): highlight the whole link (`http://sbi-kyc.example`) in the link Sign instead of only the matched part `http://sbi` (needs a small spec change in `js/core`).
+- Assistant greeting in Hindi mode: `site/site.js` GREETING shows in English when the page is in Hindi (pre-existing). Option offered: a Hindi greeting (new published wording, goes on the wording list) or keep English.
 - Wording review (D-014): the site is public; read the wording list below and send changes, which will be pushed.
 - Task 13 (D-016): edit `docs/submission.md`, record the video (under 2 minutes, your voice), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
