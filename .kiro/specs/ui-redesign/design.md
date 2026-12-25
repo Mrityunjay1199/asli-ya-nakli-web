@@ -1,0 +1,60 @@
+# Design: focused UI redesign
+
+## Files
+
+| File | Change |
+|---|---|
+| `site/index.html` | header: inline `<svg aria-hidden="true" focusable="false">` shield logo (paths only: no `title`, `desc`, `text`, `use`, `image`, `href`, `src`); check form: textarea, Check button, then `<details id="check-more"><summary data-i18n="more_details">` with channel, number, numberKind, header; `#privacy` moved after the form, before `#check-result`; `#load-status` stays at the top of `<main>`; page wrapped in `<div class="layout">` with `<main>` and the assistant as grid children. The assistant stays `<section id="assistant">` with no nested `<section>` (`tests/site/network.test.mjs` regex) |
+| `site/css/site.css` | palette, page layout, verdict banner, sign cards, `mark`, `summary`; old `--ok` token and green rule removed |
+| `site/css/assistant.css` (new, linked after site.css) | the template's assistant rules moved out of site.css (keeps both under ~300 lines); `--ns-primary`/`--ns-accent` = `#0b4a8b`; ≥ 1200 px: `.assistant-panels` one column; overrides of the runtime's green: `.ns-anode.done .ns-adot`, `.ns-consent-done`, `.ns-llmbadge.real`, `.ns-row.k-tool_call` take `--primary` |
+| `site/js/core/text.js` | `quoteWithMatch(n, start, end, around = 4)` → `{quote, matched, matchedAt}`; `quote()` keeps its current behaviour and is implemented on it |
+| `site/js/core/checker.js` | message Signs take `matched`/`matchedAt` from `quoteWithMatch`; sender Signs `null`/`null` |
+| `site/js/page/render.js` | verdict banner, sign cards with `<mark>`; if the file passes ~300 lines, the check renderer moves to `render-check.js` |
+| `site/js/page/main.js` | `OPTIONAL = new Set(["channel", "number", "numberKind", "header"])`; `showError("check", r)` sets `byId("check-more").open = true` for those fields before `focus()` |
+| `site/js/i18n.js` | `more_details`: en "More details (optional)", hi "और जानकारी (ज़रूरी नहीं)" |
+| `scripts/contrast.mjs` | the pairs in the palette table, reading both css files |
+| `scripts/browser-check.mjs` | one run checks 360×640 and 1280×800 (`--width` limits it to one; `--screenshot <prefix>` writes one PNG per width); right after load at scrollY 0, before any input, `#check-button` bottom ≤ innerHeight, in en and hi; `summary` in the tap-target selector; measure with `#check-more` closed and open; each of the five sections has background `rgb(255, 255, 255)` and an `h2`, body `rgb(243, 244, 246)`; at 1280 px the assistant is right of `main` and its chat slot is ≥ 380 px wide |
+
+`matched`/`matchedAt` also reach the model through `forModel` (`check_message` result) and the sibling repos' copies of `js/core` (they pick it up at their next copy, with the commit noted).
+
+## Palette
+
+| Token | Value | Use |
+|---|---|---|
+| `--page` | `#f3f4f6` | page background |
+| `--card` | `#ffffff` | section cards, inputs |
+| `--panel` | `#f9fafb` | result panels inside a card |
+| `--fg` | `#1a1a1a` | text |
+| `--muted` | `#4b5563` | notes, footer |
+| `--primary` / `--primary-fg` | `#0b4a8b` / `#ffffff` | header, buttons, links |
+| `--line` | `#d1d5db` | decorative card borders |
+| `--input` | `#6b7280` | input borders (≥ 3:1 on card) |
+| `--danger` / `--danger-fg` | `#a4161a` / `#ffffff` | errors, passed deadlines, delete buttons |
+| `--high-bg` / `--high` | `#fdecea` / `#8a1c1c` | do_not_respond banner |
+| `--medium-bg` / `--medium` | `#fff4e0` / `#7a4a00` | be_careful banner |
+| `--none-bg` / `--none` | `#eef0f3` / `#374151` | no_signs_found banner (neutral: the site never calls a message safe) |
+| `--mark` | `#fff1a8` | Matched words background, text `--fg` |
+
+Text pairs checked at ≥ 4.5:1: fg on card, page, panel, mark, and each `*-bg`; muted on card, page, panel and each `*-bg`; primary on card, page and panel; primary-fg on primary; danger on card, panel and page (`#load-status`); danger-fg on danger; high on high-bg; medium on medium-bg; none on none-bg (the verdict icon uses the same pair as its banner). Non-text at ≥ 3:1: input on card.
+
+## Layout
+
+- Header: full-width `--primary` bar; inside a 1240 px wrap: 32 px logo, site name, tagline, language toggle on the right.
+- Below 1200 px: one column, max 760 px, cards stacked, assistant last.
+- From 1200 px: `.layout` grid `minmax(0, 1fr) 460px`, gap 24 px, max width 1240 px; the assistant column is not sticky (its chat is taller than many viewports); `.assistant-panels { grid-template-columns: 1fr }`; the chat slot keeps the template's 720 px height.
+- Cards: 12 px radius, 24 px padding (16 px below 480 px), 1 px `--line`, light shadow. `summary`: min-height 44 px, pointer, clear disclosure marker.
+
+## Result
+
+- `renderCheck`: `div.verdict.verdict-<v>` holding `span.verdict-icon[aria-hidden=true]` (the symbols "!" for do_not_respond and be_careful, "ⓘ" for no_signs_found; decorative symbols, not page strings), `h3` with the verdict words, and the note (if any).
+- Each Sign: `li.sign-card.sign-<severity>`: explanation `p`; `p.quote` = label + `q` whose children are the string before, `mark` (matched), the string after, split at `matchedAt` and added with `append()` (the DOM stand-in has no `createTextNode`); plain text when `matched` is null; note; sources line.
+
+## Matched words (core)
+
+`quoteWithMatch(n, start, end)`: `s0 = map[start]`; the match ends at `map[end]` when `end < map.length`, else at `original.length` (so a trailing combining mark that normalisation dropped, such as a nukta, stays inside), then trailing whitespace is trimmed; the quote is cut as today; `matchedAt = s0 - quoteStart - leadingTrim`. Tests: `quote.slice(matchedAt, matchedAt + matched.length) === matched` for every Sign of every fixture and family message; "पकड़" with a decomposed and a precomposed nukta keeps the nukta in `matched`; `matched` never ends just before a `\p{M}` character; a quote holding the same words twice (e.g. "don't share OTP. ok, share OTP now") marks the matched occurrence; variants of the fixture messages with zero-width characters, U+FEFF, leading and trailing spaces, emoji, NFD forms and a match at the very end of the text all keep the identity above.
+
+## Testing
+
+- New tests in `tests/core/text.test.mjs` and `tests/core/checker.test.mjs` (above); `tests/page/render.test.mjs` (banner class, icon and words per verdict; `mark` holds `matched`; null `matched` gives no `mark`); `tests/page/main.test.mjs` (a refused `number` opens `#check-more`, recorded inside the `focus()` stand-in to prove the order); `tests/page/i18n.test.mjs` (optional fields inside `<details id="check-more">`, message box and Check button outside it; `#privacy` after `</form>` inside `#check-section`, before `#check-result`; the logo is an inline `<svg aria-hidden="true">` with no `href`, `src` or text); `tests/page/css.test.mjs` (no green hex or `--ok` in the site's css; `.verdict-no_signs_found` uses `--none`/`--none-bg` only; `assistant.css` overrides the four runtime green selectors).
+- Updated (markup changes how text is read): `tests/page/render.test.mjs` lines that read `q.textContent` and `textOf(...).includes(sign.quote)` use a new `plainText()` helper (children joined without a separator) in `tests/helpers/dom.mjs`.
+- Manual: `scripts/contrast.mjs`; `scripts/browser-check.mjs` at 360 and 1280 px, also `--block-runtime`; screenshots at 1280 and 360 px saved to `/tmp/ui-1280.png` and `/tmp/ui-360.png` and shown to the owner; `check_site.mjs` local; after the push, public conformance and `scripts/headers-check.mjs`.
