@@ -26,6 +26,8 @@ function check(text) {
 const bankSign = (r) => r.signs.find((/** @type {{id: string}} */ s) => s.id === ID);
 /** [name, message, host of the first link (or null), Sign expected, the link the Sign quotes] */
 const TABLE = /** @type {[string, string, string | null, boolean, string | null][]} */ ([
+  ["nukta inside bank (look-alike host)", "Your bank: https://x.ba\u093Cnk.in/kyc", "x.xn--bank-rej.in", true, "https://x.ba\u093Cnk.in/kyc"],
+  ["power bank: any bank word counts (R3.1 as written, K-093)", "Power bank sale https://shop.example", "shop.example", true, "https://shop.example"],
   ["user-info trick", "Your bank account is on hold, verify at https://x.bank.in@evil.example now", "evil.example", true, "https://x.bank.in@evil.example"],
   ["subdomain trick", "Your bank KYC: https://sbi.bank.in.evil.example/kyc", "sbi.bank.in.evil.example", true, "https://sbi.bank.in.evil.example/kyc"],
   ["bank.in.example", "Bank notice: https://bank.in.example", "bank.in.example", true, "https://bank.in.example"],
@@ -126,4 +128,17 @@ test("no result text for the table says safe or genuine", () => {
     const site = JSON.stringify(r, (k, v) => (own.has(k) ? undefined : v));
     assert.doesNotMatch(site, /\bsafe\b|\bgenuine\b/iu, name);
   }
+});
+test("a zero-width break inside a link: the part before it is also judged (K-093)", () => {
+  const n = normalise("Your bank: https://evil.example\u200B.bank.in");
+  const [l] = findLinks(n);
+  assert.deepEqual(l.hosts.sort(), ["evil.example", "evil.example.bank.in"]);
+  const r = /** @type {any} */ (checkMessage({ text: "Your bank: https://evil.example\u200B.bank.in" }, rules));
+  assert.ok(r.signs.some((/** @type {any} */ s) => s.id === "bank_link_not_bank_in"));
+  const cut = /** @type {any} */ (checkMessage({ text: "Your bank: https://x.bank\u200B.in" }, rules));
+  assert.ok(cut.signs.some((/** @type {any} */ s) => s.id === "bank_link_not_bank_in"), "an app that ends the link at the break opens x.bank");
+});
+test("a tab inside a link ends it (recorded limit, K-093)", () => {
+  const r = /** @type {any} */ (checkMessage({ text: "Your bank: https://x.ba\tnk.in" }, rules));
+  assert.ok(r.signs.some((/** @type {any} */ s) => s.id === "bank_link_not_bank_in"));
 });

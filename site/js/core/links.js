@@ -2,13 +2,16 @@
 // Links in a message and their hosts (india-depth design → Core (R3)).
 // Pure: no DOM, no network, no clock.
 /** @typedef {import("./text.js").Normalised} Normalised */
-/** @typedef {{start: number, end: number, hostname: string | null}} Link */
+/** @typedef {{start: number, end: number, hostname: string | null, hosts: string[]}} Link */
 // A link starts with a scheme (http, https, hxxp, hxxps) or `www.` (R3.4). The text is
 // normalised, so it is already lower-case.
 const LINK_START = /(?:h(?:tt|xx)ps?:\/\/|www\.)\S/gu;
 // Characters that end a link inside a token, as in text.js widenLink: dashes, ellipsis,
-// danda, zero-width breaks, symbols and emoji.
-const LINK_BREAK = /^(?:[\u2013\u2014\u2026\u0964\u0965\u200B\u2060\uFEFF]|\p{So}|\p{Sk}|\p{Extended_Pictographic})$/u;
+// danda, symbols and emoji. (Zero-width breaks are gone from the normalised text; the
+// host reading below handles them in the original text.)
+const LINK_BREAK = /^(?:[\u2013\u2014\u2026\u0964\u0965]|\p{So}|\p{Sk}|\p{Extended_Pictographic})$/u;
+/** Zero-width breaks: a browser ignores them inside a host, an SMS app may end the link there. */
+const ZERO_WIDTH_BREAK = /[\u200B\u2060\uFEFF]/u;
 // Characters that can follow a link in running text and are trimmed from its end (R3.4),
 // as in text.js LINK_TRIM.
 const LINK_TRIM = /^(?:[.,;:!?'"*_~>\u0964\u0965\u2026]|\p{Pe}|\p{Pf})$/u;
@@ -49,7 +52,6 @@ function linkEnd(norm, start) {
  * @returns {string | null}
  */
 function hostOf(token) {
-  if (typeof token !== "string") return null;
   let t = token.replace(/\[\.\]|\(\.\)/gu, ".");
   if (/^hxxp/iu.test(t)) t = `http${t.slice(4)}`;
   if (/^www\./iu.test(t)) t = `http://${t}`;
@@ -62,6 +64,8 @@ function hostOf(token) {
 }
 /**
  * Find the links in normalised text. Offsets are in `n.norm`, so `quoteWithMatch(n, start, end, …)` works.
+ * `hostname` is read from the original text; `hosts` also holds the host before a
+ * zero-width break inside the link, when there is one.
  * @param {Normalised} n
  * @returns {Link[]}
  */
@@ -76,7 +80,16 @@ export function findLinks(n) {
     const end = linkEnd(norm, start);
     LINK_START.lastIndex = Math.max(end, start + 1);
     if (end <= start) continue;
-    out.push({ start, end, hostname: hostOf(norm.slice(start, end)) });
+    // The host is read from the original text: normalisation drops marks such as a nukta,
+    // which would turn a look-alike host into the real one.
+    const o0 = n.map[start];
+    const last = n.map[end - 1];
+    const original = n.original.slice(o0, last + String.fromCodePoint(/** @type {number} */ (n.original.codePointAt(last))).length);
+    const hostname = hostOf(original);
+    // With a zero-width break inside, the part before it is a second reading of the host.
+    const cut = original.search(ZERO_WIDTH_BREAK);
+    const hosts = [...new Set([hostname, cut > 0 ? hostOf(original.slice(0, cut)) : null].filter((h) => h !== null))];
+    out.push({ start, end, hostname, hosts: /** @type {string[]} */ (hosts) });
   }
   return out;
 }

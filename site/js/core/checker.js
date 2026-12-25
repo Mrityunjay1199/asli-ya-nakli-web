@@ -65,7 +65,7 @@ function linkSigns(n, rules) {
   const out = [];
   const links = findLinks(n);
   for (const s of rules.linkSigns ?? []) {
-    const off = links.find((l) => l.hostname !== null && !onBankDomain(l.hostname, s.domain));
+    const off = links.find((l) => l.hosts.some((h) => !onBankDomain(h, s.domain)));
     if (!off || !findAll(n, s.claimWords, rules, { negate: false, wholeEnd: true }).length) continue;
     const q = quoteWithMatch(n, off.start, off.end, 4, true);
     out.push({ id: s.id, severity: s.severity, quote: q.quote, matched: q.matched, matchedAt: q.matchedAt, explain: s.explain, sources: s.sources });
