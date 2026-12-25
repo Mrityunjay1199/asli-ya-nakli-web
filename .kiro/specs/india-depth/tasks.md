@@ -22,7 +22,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: the new Sign is added after the text Signs and before the sender Signs, so the `kyc_sms` pin becomes `["kyc_block","suspicious_link","bank_link_not_bank_in","alert_on_promo_header"]`; the `kyc_sms` example shows the new Sign with the quoted link and its source on the page and through `check_message`; a `.bank.in` link still gets `suspicious_link` and no Bank link Sign.
   - Requirements: R1.2, R3.5, R3.7.
 
-- [ ] 4. "How we decide"
+- [x] 4. "How we decide"
   - Files: `site/index.html`, `site/js/page/how.js`, `site/js/page/main.js`, `site/js/i18n.js` (`cannot_<n>`), `site/css/site.css`, `tests/page/how.test.mjs`, `tests/page/i18n.test.mjs`, `tests/page/app.test.mjs`.
   - Done when: R2.1, R2.3 and R2.4 hold (`CANNOT_DO` compared item by item); works with the assistant absent; `browser-check.mjs` passes on desktop and 390 px; screenshot for the owner.
   - Also: `main.js` stays at or under 300 lines (split in this commit if not).

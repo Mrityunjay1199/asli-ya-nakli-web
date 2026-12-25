@@ -6,6 +6,7 @@ import test from "node:test";
 import { checkMessage } from "../../site/js/core/checker.js";
 import { draftComplaint } from "../../site/js/core/drafts.js";
 import { getReportSteps } from "../../site/js/core/steps.js";
+import { STRINGS } from "../../site/js/i18n.js";
 import { App, CANNOT_DO, Page } from "../../site/js/page/app.js";
 import { CASES_KEY } from "../../site/js/page/cases.js";
 import { MemoryStorage } from "../helpers/memory-storage.mjs";
@@ -295,4 +296,16 @@ test("checkSaveCase gives what saveCase stores, refuses as saveCase does, and wr
   const blocked = new Page({ now: () => NOON, storage: () => { throw new Error("SecurityError"); } });
   blocked.setRules(rules);
   assert.deepEqual(blocked.checkSaveCase(CASE), { ok: false, reason: "storage_unavailable", field: "cases" });
+});
+test("limits: CANNOT_DO is the one list behind get_desk_state and the page's cannot_<n> strings (india-depth R2.3)", () => {
+  assert.deepEqual(CANNOT_DO, [
+    "Identify who owns a phone number or SMS header.",
+    "File a complaint or a police report for the visitor.",
+    "Recover lost money.",
+    "Give legal advice.",
+  ]);
+  const st = /** @type {any} */ (setup().page.getState());
+  assert.deepEqual(st.cannotDo, CANNOT_DO);
+  const pageLimits = Object.keys(STRINGS).filter((k) => /^cannot_\d+$/u.test(k)).sort((a, b) => Number(a.slice(7)) - Number(b.slice(7)));
+  assert.deepEqual(pageLimits.map((k) => STRINGS[k].en), CANNOT_DO);
 });

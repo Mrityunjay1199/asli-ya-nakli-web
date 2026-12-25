@@ -96,6 +96,18 @@ export const STRINGS = {
   confirm_delete: { en: "Delete the case", hi: "केस हटाएँ" },
   confirm_delete_all: { en: "Delete all cases", hi: "सभी केस हटाएँ" },
   confirm_keep: { en: "Keep it", hi: "रहने दें" },
+  how_heading: { en: "How we decide", hi: "हम कैसे तय करते हैं" },
+  how_intro: {
+    en: "The page decides every verdict from the official rules below; the assistant only explains them.",
+    hi: "पेज हर नतीजा नीचे दिए आधिकारिक नियमों से तय करता है; असिस्टेंट सिर्फ़ उन्हें समझाता है।",
+  },
+  how_signs_heading: { en: "Signs we look for in the message", hi: "संदेश में हम ये निशान देखते हैं" },
+  how_sender_heading: { en: "Rules about the sender", hi: "भेजने वाले से जुड़े नियम" },
+  how_limits_heading: { en: "What this site cannot do", hi: "यह साइट क्या नहीं कर सकती" },
+  cannot_1: { en: "Identify who owns a phone number or SMS header.", hi: "यह बताना कि कोई फ़ोन नंबर या SMS हेडर किसका है।" },
+  cannot_2: { en: "File a complaint or a police report for the visitor.", hi: "आपकी ओर से शिकायत या पुलिस रिपोर्ट दर्ज करना।" },
+  cannot_3: { en: "Recover lost money.", hi: "गए हुए पैसे वापस दिलाना।" },
+  cannot_4: { en: "Give legal advice.", hi: "क़ानूनी सलाह देना।" },
   footer_checked: { en: "Rules checked on {date} (Rule pack {version}). Each rule shown links to its official source.", hi: "नियम {date} को जाँचे गए (नियम पैक {version})। दिखाए गए हर नियम के साथ उसका आधिकारिक स्रोत दिया है।" },
   assistant_heading: { en: "Ask the assistant", hi: "असिस्टेंट से पूछें" },
   assistant_sentence: {

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { dateText, STRINGS, t } from "../../site/js/i18n.js";
+import { CANNOT_DO } from "../../site/js/page/app.js";
 import { bannedMatchers, findBanned } from "../helpers/banned.mjs";
 
 const rules = JSON.parse(await readFile(new URL("../../site/rules/in.json", import.meta.url), "utf8"));
@@ -150,4 +151,18 @@ test("examples sit above the message box; the result panel can take focus; the k
   const assistant = html.slice(html.indexOf('id="assistant"'));
   assert.ok(assistant.includes('data-i18n="assistant_keyless"'));
   assert.match(STRINGS.assistant_keyless.hi, /[\u0900-\u097F]/u);
+});
+test("How we decide strings: both languages; cannot_<n> English equals CANNOT_DO item by item, Hindi present (india-depth R2.3)", () => {
+  for (const key of ["how_heading", "how_intro", "how_signs_heading", "how_sender_heading", "how_limits_heading"]) {
+    assert.ok(STRINGS[key]?.en.trim(), key);
+    assert.match(STRINGS[key].hi, DEVANAGARI, key);
+  }
+  CANNOT_DO.forEach((item, i) => {
+    const key = `cannot_${i + 1}`;
+    assert.equal(STRINGS[key]?.en, item, key);
+    assert.match(STRINGS[key].hi, DEVANAGARI, key);
+    assert.notEqual(STRINGS[key].hi, item, key);
+  });
+  assert.equal(STRINGS[`cannot_${CANNOT_DO.length + 1}`], undefined, "no limit beyond CANNOT_DO");
+  assert.ok(html.includes('data-i18n="how_heading"') && html.includes('data-i18n="how_intro"'));
 });

@@ -175,6 +175,15 @@ mark { background: var(--mark); color: var(--fg); padding: 0 2px; border-radius:
 .passed { color: var(--danger); }
 .step-value a { display: inline-block; min-height: 44px; min-width: 44px; padding: 8px 0; font-weight: 600; }
 .draft-text { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: inherit; }
+/* How we decide (india-depth R2): one closed box per rule, its severity on the left edge. */
+.how-rules, .how-limits { margin: 0; }
+.how-rules { list-style: none; padding-left: 0; display: grid; gap: 8px; }
+.how-limits { padding-left: 1.2em; }
+.how-rule { border-left-width: 5px; }
+.how-rule.sign-high { border-left-color: var(--high); }
+.how-rule.sign-medium { border-left-color: var(--medium); }
+.how-rule > p { margin: 0 12px 8px; }
+.how-rule > p:last-child { margin-bottom: 12px; }
 dialog { max-width: min(92vw, 520px); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; color: var(--fg); background: var(--card); box-shadow: 0 12px 32px rgba(17, 24, 39, 0.25); }
 dialog button { margin: 8px 8px 0 0; }
 footer { color: var(--muted); padding-bottom: 32px; }

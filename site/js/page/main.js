@@ -3,6 +3,7 @@
 // to App.page and renders App.page results. It does not need the assistant runtime.
 import { STRINGS, t } from "../i18n.js";
 import { App } from "./app.js";
+import { renderHow } from "./how.js";
 import { renderCases } from "./render-cases.js";
 import { renderExamples } from "./render-examples.js";
 import { el, renderCheck, renderDraft, renderSteps } from "./render.js";
@@ -78,6 +79,7 @@ export class PageUi {
     for (const [form, reason] of Object.entries(this.errors)) if (reason) this.byId(`${form}-error`).textContent = this.rules.reasons[reason][this.lang];
     this.byId("draft-copy-status").textContent = this.copyStatus ? t(this.copyStatus, this.lang) : "";
     renderExamples(this.doc, this.byId("examples-list"), this.lang, (e) => this.onExample(e));
+    renderHow(this.doc, this.byId("how-list"), this.lang, this.rules);
   }
 
   /** @param {string} id the error element, "<form>-error" */
