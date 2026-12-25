@@ -166,3 +166,29 @@ test("How we decide strings: both languages; cannot_<n> English equals CANNOT_DO
   assert.equal(STRINGS[`cannot_${CANNOT_DO.length + 1}`], undefined, "no limit beyond CANNOT_DO");
   assert.ok(html.includes('data-i18n="how_heading"') && html.includes('data-i18n="how_intro"'));
 });
+test("first impression (india-depth R1.1, R1.3): the tagline is replaced, not duplicated; the New here? line sits above the check form and points to the examples", () => {
+  const header = /<header[\s\S]*?<\/header>/u.exec(html)?.[0] ?? "";
+  assert.equal([...html.matchAll(/data-i18n="tagline"/gu)].length, 1, "one tagline");
+  assert.ok(header.includes('data-i18n="tagline"'), "tagline in the header");
+  assert.doesNotMatch(html, /against official Indian rules, and see where to report it/u, "the old tagline is gone");
+  assert.match(STRINGS.tagline.en, /verdict/u);
+  assert.match(STRINGS.tagline.en, /reason/u);
+  assert.match(STRINGS.tagline.en, /where to report/u);
+  assert.match(STRINGS.tagline.en, /by when/u);
+  assert.match(STRINGS.tagline.hi, /नतीजा/u);
+  assert.match(STRINGS.tagline.hi, /वजह/u);
+  assert.match(STRINGS.tagline.hi, /कहाँ/u);
+  assert.match(STRINGS.tagline.hi, /तारीख तक/u);
+  const intro = /<section id="intro"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
+  assert.ok(intro, "intro section");
+  assert.ok(html.indexOf('<section id="intro"') < html.indexOf('<section id="check-section"'));
+  assert.ok(html.indexOf("<main>") < html.indexOf('<section id="intro"'), "inside main");
+  assert.match(intro, /<strong data-i18n="intro_new">/u);
+  assert.match(intro, /<a href="#examples" data-i18n="intro_link">/u);
+  assert.match(html, /<div id="examples" /u, "the link target exists");
+  for (const key of ["tagline", "intro_new", "intro_link"]) {
+    assert.ok(STRINGS[key].en.trim(), key);
+    assert.match(STRINGS[key].hi, DEVANAGARI, key);
+    for (const lang of /** @type {const} */ (["en", "hi"])) assert.doesNotMatch(STRINGS[key][lang], /\b(safe|genuine)\b|सुरक्षित|असली/iu, `${key}.${lang}`);
+  }
+});

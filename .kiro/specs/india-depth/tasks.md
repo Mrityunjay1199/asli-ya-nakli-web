@@ -28,7 +28,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Also: `main.js` stays at or under 300 lines (split in this commit if not).
   - Requirements: R2.1, R2.3, R2.4.
 
-- [ ] 5. First-impression text
+- [x] 5. First-impression text
   - Files: `site/index.html`, `site/js/i18n.js`, `site/css/site.css`, `tests/page/i18n.test.mjs`, `tests/page/main.test.mjs`.
   - Done when: R1.1 and R1.3 hold (the tagline is replaced, not duplicated); the sentence and the "New here?" box show in both languages; screenshot for the owner; no wording copied from other entries.
   - Also: `main.js` stays at or under 300 lines.

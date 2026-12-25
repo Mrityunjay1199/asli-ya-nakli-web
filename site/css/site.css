@@ -126,6 +126,8 @@ button.danger { color: var(--danger-fg); background: var(--danger); border-color
 .error { color: var(--danger); font-weight: 600; }
 
 /* Result panels */
+/* "New here?" line above the check form (india-depth R1.1): one short line, so the Check button stays on the first screen. */
+.intro p { margin: 0; }
 /* One-click examples (peer-ready R1.1): one row that scrolls sideways when it does not
    fit, so the Check button stays on the first screen at 360x640 (ui-redesign Req 1.5). */
 .examples { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0 0 8px; }
@@ -196,4 +198,5 @@ footer { color: var(--muted); padding-bottom: 32px; }
   .logo { width: 32px; height: 32px; }
   .layout { padding-top: 16px; gap: 16px; }
   #check-text { min-height: 110px; }
+  .intro { margin-bottom: -6px; }
 }
