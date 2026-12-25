@@ -2,6 +2,7 @@
 // Message checker: Signs, verdict, senders and partner text (design → Checker API).
 // Pure: no DOM, no network, no clock.
 import { findAll } from "./match.js";
+import { findLinks, onBankDomain } from "./links.js";
 import { checkSender } from "./sender.js";
 import { isLinkPattern, normalise, quoteWithMatch } from "./text.js";
 
@@ -53,6 +54,25 @@ function findClaims(n, rules) {
 }
 
 /**
+ * Link Signs (R3.2): a `claimWords` word, matched as claim words are, and a link whose
+ * host is known and not on the entry's domain. The quote is the first such link.
+ * @param {import("./text.js").Normalised} n
+ * @param {any} rules
+ * @returns {Sign[]}
+ */
+function linkSigns(n, rules) {
+  /** @type {Sign[]} */
+  const out = [];
+  const links = findLinks(n);
+  for (const s of rules.linkSigns ?? []) {
+    const off = links.find((l) => l.hostname !== null && !onBankDomain(l.hostname, s.domain));
+    if (!off || !findAll(n, s.claimWords, rules, { negate: false, wholeEnd: true }).length) continue;
+    const q = quoteWithMatch(n, off.start, off.end, 4, true);
+    out.push({ id: s.id, severity: s.severity, quote: q.quote, matched: q.matched, matchedAt: q.matchedAt, explain: s.explain, sources: s.sources });
+  }
+  return out;
+}
+/**
  * Build the partner text for Nijama from pack text only (K-013): the template plus
  * an extra for each other found Sign that has one. Null without the job-offer Sign,
  * or if the text would be over 140 chars (a pack test keeps it under).
@@ -103,6 +123,7 @@ export function checkMessage(input, rules) {
     signs.push({ id: s.id, severity: s.severity, quote: q.quote, matched: q.matched, matchedAt: q.matchedAt, explain: s.explain, sources: s.sources });
   }
 
+  signs.push(...linkSigns(n, rules));
   const claims = findClaims(n, rules);
   const alert = findAll(n, rules.alertWords, rules).length > 0;
   const shared = { channel, claims, alert };

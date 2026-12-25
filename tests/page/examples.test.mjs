@@ -11,7 +11,7 @@ const rules = JSON.parse(await readFile(new URL("../../site/rules/in.json", impo
 /** Each example's verdict and Sign ids, in the Checker's order. A change here is a person's decision. */
 const PINNED = {
   digital_arrest: { verdict: "do_not_respond", signs: ["impersonation", "parcel"] },
-  kyc_sms: { verdict: "do_not_respond", signs: ["kyc_block", "suspicious_link", "alert_on_promo_header"] },
+  kyc_sms: { verdict: "do_not_respond", signs: ["kyc_block", "suspicious_link", "bank_link_not_bank_in", "alert_on_promo_header"] }, // K-088
   electricity: { verdict: "do_not_respond", signs: ["disconnection"] },
   bank_call: { verdict: "be_careful", signs: ["bfsi_not_1600"] },
   delivery_otp: { verdict: "no_signs_found", signs: [] },

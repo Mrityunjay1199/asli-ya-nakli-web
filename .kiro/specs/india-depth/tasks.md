@@ -12,7 +12,7 @@ Start only after `peer-ready` Task 9 is pushed. Each task: one commit, box check
   - Done when: the verified facts of the design are in `official-facts.md` with their confidence; the pack has `sources.rbi_bank_in_2025`, `linkSigns` (text limited to R3.6; `claims` untouched), a `label` en + hi on every Sign, `version` and `checked` updated; the rules tests pass (R3.1, R2.2); every new Hindi text is on the wording list.
   - Requirements: R2.2, R3.1, R3.6.
 
-- [ ] 2. Link check in the Checker
+- [x] 2. Link check in the Checker
   - Files: `site/js/core/links.js`, `site/js/core/checker.js`, `tests/core/links.test.mjs`, `tests/core/checker.test.mjs`; regression runs of `tests/core/fixtures/families.mjs` and `tests/core/checker-partner.test.mjs` unchanged.
   - Done when: R3.2 to R3.5 and R3.7 hold, proved by the table-driven tests of the design (every case of R3.3, SBI Life, HDFC Life and Axis Mutual Fund give no Sign); `findLinks` returns offsets in the normalised text and a test shows the quote; no output says safe or genuine.
   - Requirements: R3.2 to R3.5, R3.7.

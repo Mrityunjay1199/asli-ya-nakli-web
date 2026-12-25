@@ -1,6 +1,6 @@
 # Status
 
-**Active spec:** `india-depth` (D-026): Tasks 0–1 done; next Task 2. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
+**Active spec:** `india-depth` (D-026): Tasks 0–2 done; next Task 3. `peer-ready` (D-021) done: Tasks 0–9, final full review of 94f3b48^..4a80843 with no HIGH, MEDIUM fixed; published and green on the public URL (headers-check 77/77, browser-check, check_site --scripted-only, peer-check, check_partner for this site and Nijama all PASS, 25 Dec 2026). `ui-redesign` and `scam-check-site` Tasks 0–12 done.
 **Next step:** `india-depth` Tasks 0–8 (`.kiro/specs/india-depth/`), then Task 13 preparation (D-024, owner addendum: only after india-depth is published; screenshots and video script show the bank-link example and "How we decide"). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily. `asli_guide` 4843 / `cases_agent` 3098 instruction chars.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 

@@ -241,3 +241,29 @@ test("each Sign carries id, severity, explain in en and hi, and https-backed sou
   assert.deepEqual(ids(twice), ["request_credentials"]);
   assert.match(twice.signs[0].quote, /^Please share the OTP/u);
 });
+test("the Bank link Sign alone gives be_careful; its quote is the link; claims stay as before", () => {
+  // suspicious_link matches http://, https:// and www., so a defanged hxxps link shows the new Sign alone.
+  const r = ok({ text: "Your bank statement is ready at hxxps://statement-view[.]example" });
+  assert.deepEqual(ids(r), ["bank_link_not_bank_in"]);
+  assert.equal(r.verdict, "be_careful");
+  assert.equal(r.note, null);
+  assert.deepEqual(r.claims, ["bfsi"]);
+  const s = r.signs[0];
+  assert.equal(s.matched, "hxxps://statement-view[.]example");
+  assert.equal(s.quote, "statement is ready at hxxps://statement-view[.]example");
+  assert.equal(s.quote.slice(s.matchedAt, s.matchedAt + s.matched.length), s.matched);
+  assert.deepEqual(Object.keys(s).sort(), ["explain", "id", "matched", "matchedAt", "quote", "severity", "sources"]);
+  assert.equal(r.partnerText, null);
+});
+test("the Bank link Sign joins other Signs after the text Signs and before the sender Signs", () => {
+  const text = "Share the OTP. Your bank KYC is pending, update at https://kyc.example";
+  const r = ok({ text, header: "XY-BNKALR-P" });
+  const got = ids(r);
+  assert.ok(got.includes("request_credentials") && got.includes("bank_link_not_bank_in") && got.includes("alert_on_promo_header"), got.join());
+  assert.equal(got.indexOf("bank_link_not_bank_in"), got.length - 2);
+  assert.equal(got.at(-1), "alert_on_promo_header");
+  assert.equal(r.verdict, "do_not_respond");
+  assert.equal(r.signs[got.indexOf("bank_link_not_bank_in")].matched, "https://kyc.example");
+  const onDomain = ok({ text: "Your bank KYC is pending, update at https://sbi.bank.in/kyc" });
+  assert.ok(!ids(onDomain).includes("bank_link_not_bank_in"));
+});
