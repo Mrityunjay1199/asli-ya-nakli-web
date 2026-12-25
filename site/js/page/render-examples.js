@@ -17,6 +17,8 @@ export function renderExamples(doc, list, lang, onPick) {
   const buttons = EXAMPLES.map((example) => {
     const b = el(doc, "button", t(`example_${example.id}`, lang), { type: "button", class: "secondary example" });
     b.addEventListener("click", () => onPick(example));
+    // On a phone the row scrolls sideways; a focused button scrolls into view whole.
+    b.addEventListener("focus", () => b.scrollIntoView?.({ block: "nearest", inline: "nearest" }));
     return b;
   });
   list.replaceChildren(...buttons);

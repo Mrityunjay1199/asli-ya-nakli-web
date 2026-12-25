@@ -79,6 +79,7 @@ const FIRST = `(() => {
 // The first button shows whole; after a click the verdict has focus and is on screen; no request.
 const EXAMPLES_RUN = `(async () => {
   const out = [];
+  document.getElementById("examples-list").scrollLeft = 0;
   const row = document.getElementById("examples-list").getBoundingClientRect();
   const first = document.querySelector("#examples-list button").getBoundingClientRect();
   const firstWhole = first.left >= row.left - 1 && first.right <= row.right + 1;
@@ -90,6 +91,18 @@ const EXAMPLES_RUN = `(async () => {
     const v = document.querySelector("#check-result .verdict h3");
     const top = v ? v.getBoundingClientRect().top : -1;
     out.push({ label: b.textContent, firstWhole, focused: document.activeElement === v, verdictOnScreen: top >= 0 && top < innerHeight, requests: performance.getEntriesByType("resource").length - before });
+  }
+  return out;
+})()`;
+// Keyboard: each example button, once focused, is fully inside the row (peer-ready R1.1).
+const EXAMPLES_TAB = `(async () => {
+  const row = document.getElementById("examples-list").getBoundingClientRect();
+  const out = [];
+  for (const b of document.querySelectorAll("#examples-list button")) {
+    b.focus();
+    await new Promise((r) => setTimeout(r, 150));
+    const r = b.getBoundingClientRect();
+    out.push(r.left >= row.left - 1 && r.right <= row.right + 1);
   }
   return out;
 })()`;
@@ -147,6 +160,8 @@ async function firstMessage(expected, label) {
 }
 let failed = false;
 try {
+  // Headless Chrome fires no focus events unless the page is treated as focused.
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   if (blockRuntime) {
     await send("Network.enable");
     await send("Network.setBlockedURLs", { urls: ["*/runtime/*"] });
@@ -166,6 +181,8 @@ try {
     }
     for (const lang of ["hi", "en"]) {
       if (lang === "en") await run(`document.getElementById("lang-toggle").click()`);
+      const tab = await run(EXAMPLES_TAB);
+      if (tab.includes(false)) { console.log(`${lang} examples not whole when focused at ${size.width}px:`, JSON.stringify(tab)); failed = true; }
       const ex = await run(EXAMPLES_RUN);
       console.log(`${lang} examples at ${size.width}px:`, JSON.stringify(ex));
       if (ex.length !== 5 || ex.some((x) => !x.firstWhole || !x.focused || !x.verdictOnScreen || x.requests !== 0)) failed = true;
