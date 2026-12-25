@@ -64,8 +64,9 @@ test("the no-signs verdict uses the neutral tokens only", () => {
   assert.doesNotMatch(rule, /#[0-9a-f]{3,6}/iu);
 });
 
-test("assistant.css overrides the runtime's four green status colours", () => {
-  for (const sel of [".ns-anode.done .ns-adot", ".ns-consent-done", ".ns-llmbadge.real", ".ns-row.k-tool_call"]) {
-    assert.ok(assistant.includes(`#agent-app ${sel} {`), sel);
+test("assistant.css overrides the runtime's green and teal status colours with the primary blue", () => {
+  for (const sel of [".ns-anode.done .ns-adot", ".ns-consent-done", ".ns-llmbadge.real", ".ns-row.k-tool_call", ".ns-row.k-mcp_call"]) {
+    const body = new RegExp(`#agent-app ${sel.replace(/\./gu, "\\.")} \\{([^}]*)\\}`, "u").exec(assistant)?.[1] ?? "";
+    assert.match(body, /var\(--primary\)/u, sel);
   }
 });

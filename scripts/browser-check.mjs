@@ -3,7 +3,7 @@
 // at 360 CSS px, fills every form, then reports horizontal scroll, body font size and
 // controls smaller than 44x44 px, in English and Hindi. Uses the Chrome DevTools
 // Protocol over Node's built-in WebSocket; no npm dependency.
-// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1000|1280]
+// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--width 360|1000|1200|1280]
 //          [--screenshot <prefix>] (writes <prefix>-<width>.png) [--block-runtime]
 // One run checks 360x640, 1000x800 and 1280x800: first screen (Check button visible, cards), then the
 // page filled in, with More details closed and open, in English and Hindi.
@@ -13,7 +13,7 @@ import { openChrome, sleep } from "./cdp.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1000|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
+  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--width 360|1000|1200|1280] [--screenshot <prefix>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
@@ -99,6 +99,7 @@ const widthArg = args.includes("--width") ? Number(args[args.indexOf("--width") 
 const SIZES = [
   { width: 360, height: 640, mobile: true },
   { width: 1000, height: 800, mobile: false },
+  { width: 1200, height: 800, mobile: false },
   { width: 1280, height: 800, mobile: false },
 ].filter((z) => widthArg === null || z.width === widthArg);
 

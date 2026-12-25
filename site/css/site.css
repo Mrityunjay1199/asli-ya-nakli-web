@@ -104,7 +104,7 @@ summary {
   color: var(--primary);
 }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: "▸" / ""; display: inline-block; transition: transform 0.15s; }
+summary::before { content: "▸"; content: "▸" / ""; display: inline-block; transition: transform 0.15s; }
 details[open] > summary::before { transform: rotate(90deg); }
 .more-fields { display: grid; gap: 8px; padding: 0 12px 12px; }
 button {

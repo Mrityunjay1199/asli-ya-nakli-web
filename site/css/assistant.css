@@ -98,11 +98,12 @@ body > dialog button { margin-right: 8px; }
    desktops; keep text at 16px or more and fields at least 44px tall. */
 #agent-app * { font-size: max(1em, 16px); }
 #agent-app input:not([type="checkbox"]):not([type="radio"]), #agent-app select, #agent-app textarea { min-height: 44px; }
-/* The runtime's own status colours are green; this site uses no green (ui-redesign Req 2.1). */
-#agent-app .ns-anode.done .ns-adot { background: #0b4a8b; }
-#agent-app .ns-consent-done { color: #0b4a8b; }
-#agent-app .ns-llmbadge.real { background: #e8eef7; color: #0b4a8b; border-color: #0b4a8b; }
-#agent-app .ns-row.k-tool_call { border-left-color: #0b4a8b; }
+/* The runtime's own status colours are green or teal; this site uses no green (ui-redesign Req 2.1). */
+#agent-app .ns-anode.done .ns-adot { background: var(--primary); }
+#agent-app .ns-consent-done { color: var(--primary); }
+#agent-app .ns-llmbadge.real { background: #e8eef7; color: var(--primary); border-color: var(--primary); }
+#agent-app .ns-row.k-tool_call { border-left-color: var(--primary); }
+#agent-app .ns-row.k-mcp_call { border-left-color: var(--primary); background: #e8eef7; }
 /* From 1200 px the assistant is a column beside the page: chat and agents stacked. */
 @media (min-width: 1200px) {
   .assistant-panels { grid-template-columns: 1fr; }
