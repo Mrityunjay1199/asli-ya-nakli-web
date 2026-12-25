@@ -22,7 +22,7 @@ Start only after `ui-redesign` Task 6 is pushed. Each task: one commit, box chec
   - Done when: schemas are functions of the pack with a date-hint parameter; no behaviour change for the page's actions (the page keeps its own date-hint wording); the existing action tests pass unchanged; `site-actions.js` imports both modules.
   - Requirements: R2.1, R2.5 (groundwork).
 
-- [ ] 4a. Shared reads through the bridge
+- [x] 4a. Shared reads through the bridge
   - Files: `site/bridge/bridge-actions.js`, `jsconfig.json`, `README.md` (replace "This site shares none"), `tests/site/bridge.test.mjs`, `tests/site/readme.test.mjs` (replace the "shares none" and "no bridge-actions.js" assertions; the `save_case` limit sentence is handled in Task 6), `.kiro/specs/scam-check-site/design.md` (the two "shares no actions" lines), `docs/DECISIONS.md` (K-row superseding K-014).
   - Done when: R2.1 to R2.5 hold, proved by the tests of the design; `scripts/build.sh --check` is clean and regenerated files are committed, never edited by hand; `npm test` and the type check pass with no stale "shares none" left (`grep -rn "shares none\|shares no\|No action is shared\|Share no actions" README.md tests .kiro/specs docs` is empty, except the K-014 row in `docs/DECISIONS.md`, which stays as history and is explained by the new row that supersedes it (`scam-check-site/design.md` line 38 and line 223 are edited)).
   - Requirements: R2.1 to R2.5, R3.1 (replacement part).

@@ -1,7 +1,7 @@
 # Status
 
-**Active spec:** `peer-ready` (D-021): Tasks 0–3 done; next Task 4a. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
-**Next step:** `peer-ready` Task 4a (shared reads through the bridge). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Active spec:** `peer-ready` (D-021): Tasks 0–4a done; next Task 4b. Order (D-024): peer-ready Tasks 0–9, then Task 13 preparation. `ui-redesign` done (Tasks 1–6, final reviews with no HIGH, K-066–K-070). Parent `scam-check-site`: Tasks 0–12 done; site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/.
+**Next step:** `peer-ready` Task 4b (caller paragraph in the network; `asli_guide` is at 4901 instruction chars before 4b). Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
@@ -22,6 +22,7 @@
 - First chat message in Hindi (ui-redesign Task 5, D-020): new strings in `site/js/i18n.js` `assistant_greeting` (en = the old GREETING, unchanged; hi new) and `assistant_setup` (en = the runtime's own setup message; hi new, button names in English). Changed: `assistant_note` last sentence en "The chat's buttons, settings and status messages are in English." / hi "चैट के बटन, सेटिंग और स्थिति संदेश अंग्रेज़ी में हैं।" (was "The chat and settings are in English."). Changed (D-022): "AI कंपनी" → "AI प्रोवाइडर" in `privacy`, `assistant_note` and `assistant_needs_key` (Hindi); `assistant_setup` already used it.
 - peer-ready examples (Task 1, review fixes: no real bank named, delivery text "Keep your delivery OTP ready and give it only to the agent at your door."): labels in `site/js/i18n.js` `examples_heading`, `example_digital_arrest`, `example_kyc_sms`, `example_electricity`, `example_bank_call`, `example_delivery_otp` (en + hi); the five example texts in `site/js/page/examples.js` (English and Hinglish, not translated).
 - peer-ready key sentence (Task 2): `assistant_keyless` en "The checks above work without a key." / hi "ऊपर की जाँच बिना key के भी काम करती है।" (assistant section).
+- peer-ready shared reads (Task 4a): descriptions in `site/bridge/bridge-actions.js` (read by callers' models; the caller note "Never call a message safe, genuine, legit or trusted: give the site's verdict. Give the source links from the result. Send only the message text, channel, number or header and dates the visitor gave, and no other personal data." and the date hint); README line "This site shares three reads with every site: …".
 - Page text: every string in `site/js/i18n.js` (en and hi), shown in `site/index.html` (Tasks 7, 9, 10), including the assistant section and the Nijama footer link.
 - `site/js/page/app.js` `CANNOT_DO` (English, read by the assistant).
 - `README.md` and `docs/submission.md` (published when the repo goes public / submitted).

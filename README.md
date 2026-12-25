@@ -99,7 +99,7 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 
 - Static hosting only, with the challenge's patched copy of nsdeploy's runtime.
 - `write` actions (`save_case`, `show_check_on_page`) run without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
-- Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares none, so other agent sites that run its network get no site tools and point visitors to this page.
+- Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends, and never touch saved cases; saving or deleting a case stays on this page.
 - Each partner call runs on the visitor's key after the visitor agrees, at most 4 per message and 1 per partner.
 - A partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded.
 - The consent card shows only the first 140 characters of a request; the partner gets all of it.

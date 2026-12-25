@@ -42,7 +42,7 @@ test("the README limits list names the writes without a dialog, the CSP limit an
   assert.match(readme, /`write` actions \(`save_case`, `show_check_on_page`\) run without showing the visitor a dialog/u);
   assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
   assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
-  assert.ok(readme.includes("This site shares none"));
+  assert.ok(readme.includes("This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`."));
   for (const limit of [
     "The runtime's settings panel and its other messages are in English; the assistant's first chat message follows the page language on an https page in its own tab or on this computer;",
     "Static hosting only, with the challenge's patched copy of nsdeploy's runtime.",
@@ -54,6 +54,6 @@ test("the README limits list names the writes without a dialog, the CSP limit an
     "The LLM provider must allow CORS. The network file, including its instructions, is public.",
     "a call costs more than the card's token estimate",
   ]) assert.ok(readme.includes(limit), limit);
-  await assert.rejects(stat(root("site/bridge/bridge-actions.js")), "no bridge-actions.js: the site shares no actions");
+  assert.ok((await stat(root("site/bridge/bridge-actions.js"))).isFile(), "bridge-actions.js shares the three reads");
   assert.ok(Object.keys(AssistantMount.DIALOGS).includes("delete_case"));
 });

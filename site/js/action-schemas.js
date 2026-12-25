@@ -26,12 +26,21 @@ export function checkSchema() {
 }
 
 /**
- * What get_report_steps does, with the page's or the bridge's date hint.
- * @param {DateHint} hint
+ * What check_message does. The bridge adds its caller note.
+ * @param {string} [note] appended as its own sentence(s)
  * @returns {string}
  */
-export function stepsDescription(hint) {
-  return `Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates (daysLeft counts calendar days). Call it when the visitor asks what to do, or where or by when to report; ${hint.inDescription}. Changes nothing.`;
+export function checkDescription(note = "") {
+  return `Check a suspicious message or call, and its sender, against the site's official rules. Returns the verdict (do_not_respond, be_careful or no_signs_found), each sign with the words that raised it, its explanation (en, hi) and source links, what the number or header says, a note, and partnerText. Changes nothing on the page. Call it before saying whether a message is a scam.${note ? ` ${note}` : ""}`;
+}
+/**
+ * What get_report_steps does, with the page's or the bridge's date hint.
+ * @param {DateHint} hint
+ * @param {string} [note] appended as its own sentence(s)
+ * @returns {string}
+ */
+export function stepsDescription(hint, note = "") {
+  return `Get the official reporting steps in order, each with its phone number or link, deadlines worked out from today, and, for money lost with a transaction date, the RBI liability rule with its dates (daysLeft counts calendar days). Call it when the visitor asks what to do, or where or by when to report; ${hint.inDescription}. Changes nothing.${note ? ` ${note}` : ""}`;
 }
 /**
  * The input of get_report_steps.
@@ -57,17 +66,19 @@ export function stepsSchema(pack, hint) {
 }
 /**
  * What draft_complaint does.
+ * @param {string} [note] appended as its own sentence(s)
  * @returns {string}
  */
-export function draftDescription() {
-  return "Write the text of a 1909 SMS complaint (ucc_1909, unwanted promotional call or SMS: needs sender and date) or a Chakshu report (chakshu, fraud attempt: needs summary and date). Returns the text, where to send it and notes. Call it when the visitor wants the complaint text, and give the text as it is. Sends nothing: the visitor sends it.";
+export function draftDescription(note = "") {
+  return `Write the text of a 1909 SMS complaint (ucc_1909, unwanted promotional call or SMS: needs sender and date) or a Chakshu report (chakshu, fraud attempt: needs summary and date). Returns the text, where to send it and notes. Call it when the visitor wants the complaint text, and give the text as it is. Sends nothing: the visitor sends it.${note ? ` ${note}` : ""}`;
 }
 /**
  * The input of draft_complaint.
  * @param {any} pack the Rule pack
+ * @param {string} [dateField] how to find the date, added to the date field (the bridge's)
  * @returns {object}
  */
-export function draftSchema(pack) {
+export function draftSchema(pack, dateField = "") {
   return {
     type: "object",
     additionalProperties: false,
@@ -75,7 +86,7 @@ export function draftSchema(pack) {
     properties: {
       kind: { type: "string", enum: Object.keys(pack.drafts), description: "ucc_1909 or chakshu." },
       sender: { type: "string", maxLength: 40, description: "The number or SMS header the visitor gave." },
-      date: { type: "string", maxLength: 20, description: "YYYY-MM-DD the visitor got it." },
+      date: { type: "string", maxLength: 20, description: `YYYY-MM-DD the visitor got it.${dateField ? ` ${dateField}` : ""}` },
       summary: { type: "string", maxLength: 1000, description: "For chakshu: what happened, in a few words from the visitor. No OTPs, PINs or card numbers." },
     },
   };

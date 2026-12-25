@@ -1,0 +1,126 @@
+// @ts-check
+// The reads shared with other agent sites through the action bridge (peer-ready Task 4a, R2.1-R2.5).
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { forModel } from "../../site/js/model-result.js";
+import { Page } from "../../site/js/page/app.js";
+const root = (/** @type {string} */ p) => new URL(`../../${p}`, import.meta.url);
+const pack = JSON.parse(await readFile(root("site/rules/in.json"), "utf8"));
+const NOW = Date.UTC(2027, 0, 9, 12, 0);
+const SHARED = ["check_message", "get_report_steps", "draft_complaint"];
+const UNSHARED = ["get_desk_state", "get_case", "show_check_on_page", "save_case", "delete_case"];
+/**
+ * Register the bridge's reads with fetch serving only the Rule pack, recording each URL.
+ * @param {{now?: () => number}} [options]
+ */
+async function load(options = { now: () => NOW }) {
+  /** @type {string[]} */
+  const fetched = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (async (/** @type {URL | string} */ url) => {
+    fetched.push(String(url));
+    if (!String(url).endsWith("/site/rules/in.json")) throw new Error(`unexpected request ${url}`);
+    return { ok: true, status: 200, json: async () => JSON.parse(await readFile(new URL(String(url)), "utf8")) };
+  });
+  /** @type {any[]} */
+  const defs = [];
+  try {
+    const { BridgeActions } = await import("../../site/bridge/bridge-actions.js");
+    await BridgeActions.registerActions({ register: (/** @type {any} */ d) => defs.push(d) }, options);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  return { defs, fetched, byName: Object.fromEntries(defs.map((d) => [d.name, d])) };
+}
+/** The page's own action definitions, from site-actions.js with the pack already loaded. */
+async function pageActions() {
+  const { App } = await import("../../site/js/page/app.js");
+  App.page.setRules(pack);
+  const { registerActions } = await import("../../site/site-actions.js");
+  /** @type {any[]} */
+  const defs = [];
+  await registerActions({ register: (/** @type {any} */ d) => defs.push(d) });
+  return Object.fromEntries(defs.map((d) => [d.name, d]));
+}
+test("the bridge shares exactly the three reads, open to every site", async () => {
+  const { defs } = await load();
+  assert.deepEqual(defs.map((d) => d.name), SHARED);
+  for (const d of defs) {
+    assert.equal(d.effect, "read", d.name);
+    assert.equal(d.availability, "bridge", d.name);
+    assert.deepEqual(d.callerOrigins, ["*"], d.name);
+  }
+  for (const name of UNSHARED) assert.ok(!defs.some((d) => d.name === name), name);
+});
+test("each shared read has the page action's name and input fields", async () => {
+  const { byName } = await load();
+  const own = await pageActions();
+  for (const name of SHARED) {
+    const a = byName[name].inputSchema;
+    const b = own[name].inputSchema;
+    assert.deepEqual(Object.keys(a.properties), Object.keys(b.properties), name);
+    assert.deepEqual(a.required, b.required, name);
+    for (const [k, v] of Object.entries(a.properties)) assert.deepEqual(/** @type {any} */ (v).enum, b.properties[k].enum, `${name}.${k}`);
+  }
+});
+test("each shared read returns what the page's own Page method returns, refusals included", async () => {
+  const { byName } = await load();
+  const page = new Page({ now: () => NOW });
+  page.setRules(pack);
+  const cases = [
+    ["check_message", { text: "Your KYC is pending, your account will be blocked today. Share OTP", channel: "sms", header: "XY-BNKALR-P" }, (/** @type {any} */ a) => page.checkRead(a)],
+    ["check_message", { text: "" }, (/** @type {any} */ a) => page.checkRead(a)],
+    ["get_report_steps", { situation: "money_lost", incidentDate: "2027-01-08" }, (/** @type {any} */ a) => page.steps(a)],
+    ["get_report_steps", { situation: "money_lost", incidentDate: "2027-02-01" }, (/** @type {any} */ a) => page.steps(a)],
+    ["draft_complaint", { kind: "ucc_1909", sender: "XX-OFFERS-P", date: "2027-01-09" }, (/** @type {any} */ a) => page.draft(a)],
+    ["draft_complaint", { kind: "chakshu", date: "2027-01-09" }, (/** @type {any} */ a) => page.draft(a)],
+  ];
+  let refusals = 0;
+  for (const [name, input, own] of /** @type {[string, any, (a: any) => any][]} */ (cases)) {
+    const got = await byName[name].execute(input);
+    assert.deepEqual(got, forModel(own(input), pack), `${name} ${JSON.stringify(input)}`);
+    if (got.ok === false) refusals++;
+  }
+  assert.ok(refusals >= 2, "refusals are covered");
+});
+test("with localStorage throwing, every shared read still works: no bridge path uses storage", async () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("storage touched"); } });
+  try {
+    const { byName } = await load();
+    assert.equal((await byName.check_message.execute({ text: "share the OTP now" })).ok, true);
+    assert.equal((await byName.get_report_steps.execute({ situation: "attempted_fraud" })).ok, true);
+    assert.equal((await byName.draft_complaint.execute({ kind: "chakshu", summary: "Caller asked for OTP", date: "2027-01-09" })).ok, true);
+  } finally {
+    if (had) Object.defineProperty(globalThis, "localStorage", had);
+    else delete (/** @type {any} */ (globalThis)).localStorage;
+  }
+});
+test("the bridge's only request is the Rule pack, from this site", async () => {
+  const { fetched, byName } = await load();
+  await byName.check_message.execute({ text: "share the OTP now" });
+  assert.deepEqual(fetched.map((u) => new URL(u).pathname.split("/").slice(-2).join("/")), ["rules/in.json"]);
+  const src = await readFile(root("site/bridge/bridge-actions.js"), "utf8");
+  assert.doesNotMatch(src.replace(/^\s*\/\/.*$/gmu, ""), /localStorage|sessionStorage|indexedDB|XMLHttpRequest|WebSocket|sendBeacon/u);
+  assert.equal(src.match(/\bfetch\(/gu)?.length, 1);
+});
+test("descriptions and schemas name no tool the caller lacks, and tell the caller's model the rules (R2.5)", async () => {
+  const { defs } = await load();
+  for (const d of defs) {
+    const text = JSON.stringify({ description: d.description, inputSchema: d.inputSchema });
+    assert.doesNotMatch(text, /website_/u, d.name);
+    for (const name of UNSHARED) assert.ok(!text.includes(name), `${d.name} names ${name}`);
+    assert.match(d.description, /Never call a message safe/u, d.name);
+    assert.match(d.description, /Give the source links from the result/u, d.name);
+    assert.match(d.description, /no other personal data/u, d.name);
+  }
+  assert.match(JSON.stringify(defs[1].inputSchema), /today's date as you know it/u);
+  assert.match(JSON.stringify(defs[2].inputSchema), /today's date as you know it/u);
+});
+test("the build names the bridge module, and the page's agentTools still list the three reads", async () => {
+  const bridge = JSON.parse(await readFile(root("site/bridge/agent-manifest.json"), "utf8"));
+  assert.equal(bridge.actions.module, "./bridge-actions.js");
+  const manifest = JSON.parse(await readFile(root("site/agent-manifest.json"), "utf8"));
+  for (const name of SHARED) assert.ok(manifest.actions.agentTools.includes(name), name);
+});

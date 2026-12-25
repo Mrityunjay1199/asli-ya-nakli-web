@@ -35,7 +35,7 @@ site.js                    boots runtime, greeting, dialogs
 asli_ya_nakli.hocon        network source
 agent-manifest.json, links.json                                              (hand-written source)
 asli_ya_nakli.network.json, agent-mcp.json, .well-known/*                    (built; never edit by hand)
-bridge/                    action-bridge.html and agent-manifest.json, written by the build (no bridge-actions.js: the site shares no actions)
+bridge/                    action-bridge.html and agent-manifest.json, written by the build; bridge-actions.js shares three reads (peer-ready, K-071)
 runtime/                   challenge runtime, unchanged
 ```
 Outside `site/`:
@@ -220,7 +220,7 @@ The Rule pack is loaded once: the page and `site-actions.js` `fetch` `rules/in.j
 | `save_case` | write | `saveCase` | only when the visitor asks |
 | `delete_case` | irreversible | `deleteCase` | dialog shows the case title, date and refs; `reviewDetails` calls `checkDeleteCase` first and returns `{refusal}` when it refuses |
 
-No action sends anything off the page. No action is shared through `bridge/bridge-actions.js` (K-014). "Delete all" stays a page-only button (no action), so the assistant cannot wipe every Case.
+No action sends anything off the page. `bridge/bridge-actions.js` shares three reads, `check_message`, `get_report_steps` and `draft_complaint`, with every site (peer-ready R2, K-071, superseding K-014); no write is shared. "Delete all" stays a page-only button (no action), so the assistant cannot wipe every Case.
 
 ## Network (`asli_ya_nakli.hocon`)
 

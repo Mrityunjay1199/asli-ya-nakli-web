@@ -8,7 +8,7 @@
 // put the reason in the visitor's language. Source ids become {title, url}, so every
 // rule the model states has its link. js/page/app.js is imported by the same URL the page
 // uses (through js/page/main.js), so there is one page state.
-import { checkSchema, draftDescription, draftSchema, stepsDescription, stepsSchema } from "./js/action-schemas.js";
+import { checkDescription, checkSchema, draftDescription, draftSchema, stepsDescription, stepsSchema } from "./js/action-schemas.js";
 import { forModel } from "./js/model-result.js";
 import { App } from "./js/page/app.js";
 export { forModel };
@@ -54,8 +54,7 @@ export async function registerActions(actions) {
   });
   actions.register({
     name: "check_message",
-    description:
-      "Check a suspicious message or call, and its sender, against the site's official rules. Returns the verdict (do_not_respond, be_careful or no_signs_found), each sign with the words that raised it, its explanation (en, hi) and source links, what the number or header says, a note, and partnerText. Changes nothing on the page. Call it before saying whether a message is a scam.",
+    description: checkDescription(),
     effect: "read",
     inputSchema: checkSchema(),
     execute: wrap((a) => page.checkRead(a)),

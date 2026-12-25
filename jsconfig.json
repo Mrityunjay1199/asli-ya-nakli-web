@@ -6,6 +6,12 @@
     "target": "es2022",
     "noEmit": true
   },
-  "include": ["site/js/**/*.js", "site/site-actions.js"],
-  "exclude": ["site/runtime"]
+  "include": [
+    "site/js/**/*.js",
+    "site/site-actions.js",
+    "site/bridge/bridge-actions.js"
+  ],
+  "exclude": [
+    "site/runtime"
+  ]
 }
