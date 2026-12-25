@@ -75,7 +75,7 @@ export function checkMessage(input, rules) {
   const { text } = input;
   if (typeof text !== "string" || text.trim() === "") return refuse("text_empty", "text");
   if (text.length > TEXT_MAX) return refuse("text_too_long", "text");
-  const channel = input.channel ?? undefined;
+  const channel = input.channel === null || input.channel === "" ? undefined : input.channel;
   if (channel !== undefined && !CHANNELS.has(channel)) return refuse("value_invalid", "channel");
 
   const n = normalise(text);
