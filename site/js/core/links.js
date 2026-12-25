@@ -11,7 +11,7 @@ const LINK_START = /(?:h(?:tt|xx)ps?:\/\/|www\.)\S/gu;
 // host reading below handles them in the original text.)
 const LINK_BREAK = /^(?:[\u2013\u2014\u2026\u0964\u0965]|\p{So}|\p{Sk}|\p{Extended_Pictographic})$/u;
 /** Zero-width breaks: a browser ignores them inside a host, an SMS app may end the link there. */
-const ZERO_WIDTH_BREAK = /[\u200B\u2060\uFEFF]/u;
+const ZERO_WIDTH_BREAK = /[\u200B-\u200D\u2060\uFEFF]/u;
 // Characters that can follow a link in running text and are trimmed from its end (R3.4),
 // as in text.js LINK_TRIM.
 const LINK_TRIM = /^(?:[.,;:!?'"*_~>\u0964\u0965\u2026]|\p{Pe}|\p{Pf})$/u;
@@ -85,7 +85,8 @@ export function findLinks(n) {
     const o0 = n.map[start];
     const last = n.map[end - 1];
     const original = n.original.slice(o0, last + String.fromCodePoint(/** @type {number} */ (n.original.codePointAt(last))).length);
-    const hostname = hostOf(original);
+    // A browser drops zero-width characters URL parsing would refuse, so read it without them too.
+    const hostname = hostOf(original) ?? hostOf(original.replace(/[\u200B-\u200D\u2060\uFEFF]/gu, ""));
     // With a zero-width break inside, the part before it is a second reading of the host.
     const cut = original.search(ZERO_WIDTH_BREAK);
     const hosts = [...new Set([hostname, cut > 0 ? hostOf(original.slice(0, cut)) : null].filter((h) => h !== null))];

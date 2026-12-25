@@ -26,6 +26,7 @@ function check(text) {
 const bankSign = (r) => r.signs.find((/** @type {{id: string}} */ s) => s.id === ID);
 /** [name, message, host of the first link (or null), Sign expected, the link the Sign quotes] */
 const TABLE = /** @type {[string, string, string | null, boolean, string | null][]} */ ([
+  ["zero-width joiner inside the host", "Your bank: https://evil\u200D.example/kyc", "evil.example", true, "https://evil\u200D.example/kyc"],
   ["nukta inside bank (look-alike host)", "Your bank: https://x.ba\u093Cnk.in/kyc", "x.xn--bank-rej.in", true, "https://x.ba\u093Cnk.in/kyc"],
   ["power bank: any bank word counts (R3.1 as written, K-093)", "Power bank sale https://shop.example", "shop.example", true, "https://shop.example"],
   ["user-info trick", "Your bank account is on hold, verify at https://x.bank.in@evil.example now", "evil.example", true, "https://x.bank.in@evil.example"],
