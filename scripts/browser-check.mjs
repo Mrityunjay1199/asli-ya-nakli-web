@@ -3,7 +3,8 @@
 // at 360 CSS px, fills every form, then reports horizontal scroll, body font size and
 // controls smaller than 44x44 px, in English and Hindi. Uses the Chrome DevTools
 // Protocol over Node's built-in WebSocket; no npm dependency.
-// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--screenshot out.png]
+// Usage: node scripts/browser-check.mjs [http://localhost:8080/] [--chrome /usr/bin/google-chrome] [--screenshot out.png] [--block-runtime]
+// --block-runtime blocks every request under runtime/, to check the page without the assistant.
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,12 +12,13 @@ import path from "node:path";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--screenshot <file.png>]   (serve the site first: scripts/serve.sh)");
+  console.log("Usage: node scripts/browser-check.mjs [url] [--chrome <path>] [--screenshot <file.png>] [--block-runtime]   (serve the site first: scripts/serve.sh)");
   process.exit(0);
 }
 const url = args.find((a) => /^https?:/u.test(a)) ?? "http://localhost:8080/";
 const chrome = args.includes("--chrome") ? args[args.indexOf("--chrome") + 1] : "google-chrome";
 const shot = args.includes("--screenshot") ? args[args.indexOf("--screenshot") + 1] : null;
+const blockRuntime = args.includes("--block-runtime");
 const port = 9333;
 const profile = await mkdtemp(path.join(tmpdir(), "asli-chrome-"));
 const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
@@ -82,6 +84,7 @@ const MEASURE = `(() => {
     if (el.closest("[hidden]") || r.width === 0) continue;
     if (r.width < 44 || r.height < 44) small.push((el.id || el.tagName) + " " + Math.round(r.width) + "x" + Math.round(r.height));
   }
+  const textEls = [...document.querySelectorAll("body *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
   const wide = [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > vw + 0.5).map((el) => el.id || el.tagName);
   return {
     viewport: vw,
@@ -89,7 +92,8 @@ const MEASURE = `(() => {
     horizontalScroll: document.documentElement.scrollWidth > vw,
     wider: wide.slice(0, 10),
     bodyFontPx: parseFloat(getComputedStyle(document.body).fontSize),
-    smallestTextPx: Math.min(...[...document.querySelectorAll("body *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+    smallestTextPx: Math.min(...textEls.map((e) => parseFloat(getComputedStyle(e).fontSize))),
+    smallText: textEls.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 && e.getBoundingClientRect().width > 0).map((e) => (e.id || e.className || e.tagName) + " " + getComputedStyle(e).fontSize).slice(0, 12),
     smallTargets: small,
   };
 })()`;
@@ -113,17 +117,22 @@ const FILL = `(async () => {
     draftShown: !document.getElementById("draft-result").hidden,
     casesShown: document.getElementById("case-list").textContent.includes("Fake SBI KYC SMS"),
     loadError: document.getElementById("load-status").hidden ? null : document.getElementById("load-status").textContent,
+    assistantStatus: document.getElementById("assistant-status")?.textContent ?? null,
   };
 })()`;
 
 let failed = false;
 try {
   await send("Page.enable");
+  if (blockRuntime) {
+    await send("Network.enable");
+    await send("Network.setBlockedURLs", { urls: ["*/runtime/*"] });
+  }
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
   const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r(null)));
   await send("Page.navigate", { url });
   await loaded;
-  await sleep(500);
+  await sleep(1500);
   const usable = await run(FILL);
   console.log("page usable without the assistant:", JSON.stringify(usable));
   if (!usable.resultShown || !usable.stepsShown || !usable.draftShown || !usable.casesShown || usable.loadError) failed = true;
@@ -131,7 +140,7 @@ try {
     if (lang === "hi") await run(`document.getElementById("lang-toggle").click()`);
     const m = await run(MEASURE);
     console.log(`${lang} at 360px:`, JSON.stringify(m));
-    if (m.horizontalScroll || m.bodyFontPx < 16 || m.smallTargets.length) failed = true;
+    if (m.horizontalScroll || m.bodyFontPx < 16 || m.smallTargets.length || m.smallText.length) failed = true;
   }
   if (shot) {
     await run(`document.getElementById("lang-toggle").click()`);

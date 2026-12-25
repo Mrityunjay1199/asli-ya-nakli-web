@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "asli_ya_nakli",
+      "front_man": "asli_guide",
+      "aliases": [
+        "asli_ya_nakli",
+        "asli_guide"
+      ],
+      "url": "asli_ya_nakli"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

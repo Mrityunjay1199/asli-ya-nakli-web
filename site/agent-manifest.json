@@ -1,0 +1,84 @@
+{
+  "brand": "Asli ya Nakli? Assistant",
+  "networks": [
+    {
+      "name": "asli_ya_nakli",
+      "front_man": "asli_guide",
+      "hocon": "./asli_ya_nakli.network.json",
+      "description": "Check a suspicious call, SMS or WhatsApp message against official Indian rules, see where and by when to report it, and get the complaint text.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "I got a call from 'CBI' saying I am under digital arrest and must stay on video call. Is this real?",
+        "SMS from XY-BNKALR-P says my KYC expires today, click the link. Real or fake?",
+        "Someone called me from an ordinary 10-digit number saying they are from my bank. Is that allowed?",
+        "I lost ₹8,000 in a UPI scam yesterday. What do I do and by when?",
+        "Draft a 1909 complaint for a promotional SMS I got today from the header XX-OFFERS-P.",
+        "Can you tell me who owns this number?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "asli_ya_nakli",
+    "front_man": "asli_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5394"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "asli_ya_nakli",
+        "front_man": "asli_guide",
+        "aliases": [
+          "asli_ya_nakli",
+          "asli_guide"
+        ],
+        "url": "asli_ya_nakli"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "get_case",
+      "check_message",
+      "show_check_on_page",
+      "get_report_steps",
+      "draft_complaint",
+      "save_case",
+      "delete_case"
+    ]
+  }
+}

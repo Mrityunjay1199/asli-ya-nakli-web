@@ -1,0 +1,127 @@
+// @ts-check
+// The site actions (tasks.md → Task 9; skill "Test every action"): registration, the read
+// tool through runAgent, reads that change nothing, refusals with pack English text.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { dispatchToolCall, runAgent } from "../../site/runtime/runner.js";
+import { App, CALL_BUDGET, approve, arrangeCase, clearFocus, context, focusedIds, load, pageSnapshot, registry, rules, run, TODAY, tool } from "./harness.mjs";
+import { ScriptedModel } from "./scripted_model.mjs";
+
+test("every agentTools name is a registered local-only action with no TODO; writes say to run only when asked", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  const byName = new Map(reg.catalog({ base: "http://localhost:8080", network: "asli_ya_nakli" }).map((/** @type {any} */ e) => [e.name, e]));
+  assert.deepEqual([...byName.keys()].sort(), [...loaded.manifest.actions.agentTools].sort());
+  const effects = Object.fromEntries([...byName].map(([n, e]) => [n, e.effect]));
+  assert.deepEqual(effects, {
+    get_desk_state: "read", get_case: "read", check_message: "read", show_check_on_page: "write",
+    get_report_steps: "read", draft_complaint: "read", save_case: "write", delete_case: "irreversible",
+  });
+  for (const [name, e] of byName) {
+    assert.equal(e.availability, "local-only", name);
+    assert.ok(!JSON.stringify([e.description, e.inputSchema]).includes("TODO"), name);
+    if (e.effect === "write") assert.ok(e.description.includes("only when the visitor asks"), name);
+  }
+  assert.match(byName.get("delete_case").description, /first call website_get_desk_state and wait for its result/u);
+  assert.match(byName.get("check_message").inputSchema.properties.channel.description, /call for a phone call/u);
+  assert.match(byName.get("check_message").inputSchema.properties.numberKind.description, /does not give the number/u);
+});
+
+test("the front agent reads the desk state through a website tool, within the call budget", async (t) => {
+  const loaded = await load();
+  const reg = await registry();
+  const model = new ScriptedModel([{ tool: "website_get_desk_state", arguments: {} }, { text: "Here is what I found." }]);
+  const ctx = context(loaded, reg, model, approve);
+  const result = await runAgent(ctx, ctx.frontMan, "What is today's date?", null, []);
+  assert.ok(model.toolNames(0).includes("website_get_desk_state"));
+  const receipt = model.toolResults(1)[0];
+  assert.equal(receipt.status, "succeeded");
+  assert.equal(receipt.result.today.iso, TODAY);
+  assert.match(result.text, /found/u);
+  const sent = model.calls[0];
+  const prompt = sent.messages[0].content.length;
+  const tools = JSON.stringify(sent.tools).length;
+  t.diagnostic(`Each model call sends ${prompt} characters of system prompt and ${tools} of tool definitions.`);
+  assert.ok(prompt + tools <= CALL_BUDGET, `${prompt + tools} > ${CALL_BUDGET}`);
+});
+
+test("each read gives the page's own result for the model and leaves the page as it was", async () => {
+  const reg = await registry();
+  const saved = arrangeCase();
+  App.page.check({ text: "Earlier check: you have won a lottery" });
+  const before = pageSnapshot();
+  clearFocus();
+  const check = await run(reg, "check_message", { text: "Share the OTP now, click here http://x.example", number: "9876501234", channel: "call" });
+  assert.equal(check.verdict, "do_not_respond");
+  const sign = check.signs.find((/** @type {any} */ s) => s.id === "request_credentials");
+  const src = rules.sources[rules.signs.find((/** @type {any} */ s) => s.id === "request_credentials").sources[0]];
+  assert.deepEqual(sign.sources[0], { title: src.title.en, url: src.url }, "source ids become links");
+  const tenSrc = rules.sources[rules.sender.tenDigit.sources[0]];
+  assert.deepEqual(check.senders[0].source, { title: tenSrc.title.en, url: tenSrc.url });
+  const steps = await run(reg, "get_report_steps", { situation: "money_lost", incidentDate: "2027-01-08" });
+  assert.deepEqual(steps.steps.map((/** @type {any} */ s) => s.value), ["1930", "https://cybercrime.gov.in/", rules.channels.find((/** @type {any} */ c) => c.id === "bank_helpline").value]);
+  assert.match(steps.rbi.source.url, /^https:\/\//u);
+  const draft = await run(reg, "draft_complaint", { kind: "ucc_1909", sender: "XY-OFFERS-P", date: TODAY });
+  assert.equal(draft.text, "The UCC, XY-OFFERS-P, 09/01/27");
+  const one = await run(reg, "get_case", { id: saved.id });
+  assert.deepEqual(one.case.refs, ["CHK-778812", "SBI-REF-11"]);
+  await run(reg, "get_desk_state");
+  assert.equal(pageSnapshot(), before);
+  assert.deepEqual(focusedIds(), []);
+});
+
+test("no read but get_case returns a case's reference numbers", async () => {
+  const reg = await registry();
+  arrangeCase({ refs: ["NCRP-31501270099", "PRIVATE-REF-7"] });
+  const reads = [
+    await run(reg, "get_desk_state"),
+    await run(reg, "check_message", { text: "hello" }),
+    await run(reg, "get_report_steps", { situation: "attempted_fraud", incidentDate: TODAY }),
+    await run(reg, "draft_complaint", { kind: "chakshu", summary: "x", date: TODAY }),
+  ];
+  for (const r of reads) for (const ref of ["NCRP-31501270099", "PRIVATE-REF-7"]) assert.ok(!JSON.stringify(r).includes(ref), ref);
+});
+
+test("each action's refusal carries the pack's English text, its code and field, and changes nothing", async () => {
+  const reg = await registry();
+  const c = arrangeCase();
+  const v = App.page.getState().casesVersion;
+  const cases = [
+    ["check_message", { text: "   " }, "text_empty", "text"],
+    ["show_check_on_page", { text: "x".repeat(4001) }, "text_too_long", "text"],
+    ["check_message", { text: "hi", number: "98765abc10" }, "number_invalid", "number"],
+    ["get_report_steps", { situation: "money_lost", incidentDate: "2027-01-10" }, "date_future", "incidentDate"],
+    ["get_report_steps", { situation: "money_lost", bankMessageDate: "2027-01-05" }, "bank_date_needs_incident", "incidentDate"],
+    ["draft_complaint", { kind: "ucc_1909", date: TODAY }, "field_missing", "sender"],
+    ["save_case", { title: "t".repeat(81), date: TODAY, situation: "attempted_fraud" }, "field_too_long", "title"],
+    ["save_case", { title: "t", date: "2027-02-30", situation: "attempted_fraud" }, "date_invalid", "date"],
+    ["save_case", { title: "t", date: TODAY, situation: "attempted_fraud", refs: Array(6).fill("r") }, "too_many_refs", "refs"],
+    ["get_case", { id: "case-99" }, "case_unknown", "id"],
+    ["delete_case", { id: c.id, expectedVersion: v + 1 }, "cases_changed", "expectedVersion"],
+    ["delete_case", { id: "case-99", expectedVersion: v }, "case_unknown", "id"],
+  ];
+  const before = pageSnapshot();
+  for (const [name, args, code, field] of cases) {
+    const r = await run(reg, /** @type {string} */ (name), /** @type {object} */ (args));
+    assert.deepEqual(r, { ok: false, reason: rules.reasons[/** @type {string} */ (code)].en, code, field }, `${name} ${JSON.stringify(args)}`);
+  }
+  assert.equal(pageSnapshot(), before);
+});
+
+test("arguments outside the schema run nothing", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  const ctx = context(loaded, reg, new ScriptedModel([]), approve);
+  const before = pageSnapshot();
+  const bad = [
+    ["check_message", { text: "x", channel: "email" }],
+    ["check_message", { text: "x", extra: 1 }],
+    ["get_report_steps", { situation: "lost" }],
+    ["draft_complaint", { kind: "police" }],
+    ["save_case", { title: "t", date: TODAY, situation: "x" }],
+  ];
+  for (const [name, args] of bad) {
+    await assert.rejects(dispatchToolCall(ctx, await tool(loaded, ctx, /** @type {string} */ (name)), args, null, []), /Invalid arguments|Unexpected arguments/u, String(name));
+  }
+  assert.equal(pageSnapshot(), before);
+});

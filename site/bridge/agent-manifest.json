@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "asli_ya_nakli"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

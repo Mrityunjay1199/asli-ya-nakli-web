@@ -90,6 +90,22 @@ export const STRINGS = {
   confirm_delete_all: { en: "Delete all cases", hi: "सभी केस हटाएँ" },
   confirm_keep: { en: "Keep it", hi: "रहने दें" },
   footer_checked: { en: "Rules checked on {date} (Rule pack {version}). Each rule shown links to its official source.", hi: "नियम {date} को जाँचे गए (नियम पैक {version})। दिखाए गए हर नियम के साथ उसका आधिकारिक स्रोत दिया है।" },
+  assistant_heading: { en: "Ask the assistant", hi: "असिस्टेंट से पूछें" },
+  assistant_sentence: {
+    en: "Tell it what happened in English, Hindi or Hinglish. It uses this page's own checks, steps and drafts, and can save or delete a case for you.",
+    hi: "जो हुआ वह अंग्रेज़ी, हिंदी या हिंग्लिश में बताएँ। यह इसी पेज की जाँच, क़दम और शिकायत के टेक्स्ट का इस्तेमाल करता है, और आपके लिए केस सेव कर सकता है या हटा सकता है।",
+  },
+  assistant_note: {
+    en: "Your messages and the page data it reads go to the AI provider you choose in the settings below, on your own key. You confirm before it deletes anything. The chat and settings are in English.",
+    hi: "आपके संदेश और पेज का जो डेटा यह पढ़ता है, वह नीचे की सेटिंग में चुनी गई AI कंपनी को, आपकी अपनी key से, जाता है। कुछ भी हटाने से पहले यह आपसे पूछता है। चैट और सेटिंग अंग्रेज़ी में हैं।",
+  },
+  assistant_connecting: {
+    en: "Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.",
+    hi: "असिस्टेंट जुड़ रहा है… अगर यह संदेश बना रहे, तो असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।",
+  },
+  assistant_needs_key: { en: "The assistant needs your AI provider key. Add it in AI model settings below.", hi: "असिस्टेंट को आपकी AI कंपनी की key चाहिए। उसे नीचे AI model settings में जोड़ें।" },
+  assistant_connected: { en: "Assistant connected to this page.", hi: "असिस्टेंट इस पेज से जुड़ गया है।" },
+  assistant_failed: { en: "The assistant could not load. You can still use the page directly.", hi: "असिस्टेंट लोड नहीं हो सका। आप पेज का सीधे इस्तेमाल कर सकते हैं।" },
   load_failed: { en: "The rules could not load. Reload the page.", hi: "नियम लोड नहीं हो सके। पेज फिर से खोलें।" },
   weekday_Sunday: { en: "Sunday", hi: "रविवार" },
   weekday_Monday: { en: "Monday", hi: "सोमवार" },

@@ -64,7 +64,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Checks: `diff -r SK/runtime site/runtime` empty; each script runs with `--help` or a dry run; `npm test` still passes.
   - Covers: Req 6.1 (runtime present).
 
-- [ ] 9. Network, manifest and actions
+- [x] 9. Network, manifest and actions
   - Files: `site/asli_ya_nakli.hocon`, `site/agent-manifest.json`, `site/links.json`, `site/site-actions.js`, `site/site.js`, assistant section in `site/index.html` and `site/css/site.css`, generated files from the build, `tests/site/*.test.mjs` (the skill's `agentified.test.mjs` split into files under 300 lines), `docs/DECISIONS.md` (K-row for the split).
   - Eight actions as in the design table; refusals carry pack English text, not codes (tested for each action and the `delete_case` dialog); `metadata.sample_queries` copied to the manifest's `sample_queries`; `delete_case` dialog with title, date and refs; network without the partner and without `{partner_rules}`; sample queries as in design.
   - Owner: GREETING, DIALOGS, assistant-section text, network instructions and sample queries added to the wording review list.
