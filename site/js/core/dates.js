@@ -97,3 +97,14 @@ export function dateInfo(date, today) {
   const daysLeft = daysBetween(today, date);
   return { date, weekday: weekday(date), daysLeft, passed: daysLeft < 0 };
 }
+
+/**
+ * Format a date as "dd/mm/yy" or "dd/mm/yyyy" (the pack's draft formats).
+ * @param {string} iso a valid date
+ * @param {string} format "dd/mm/yy" or "dd/mm/yyyy"
+ * @returns {string}
+ */
+export function formatDate(iso, format) {
+  const [y, m, d] = iso.split("-");
+  return format === "dd/mm/yy" ? `${d}/${m}/${y.slice(2)}` : `${d}/${m}/${y}`;
+}

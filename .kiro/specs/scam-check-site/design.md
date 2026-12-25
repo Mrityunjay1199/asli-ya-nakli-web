@@ -165,7 +165,8 @@ getReportSteps({ situation, incidentDate?, bankMessageDate?, today }, rules)
 
 draftComplaint({ kind: "ucc_1909"|"chakshu", sender?, date?, summary?, today }, rules)   // date YYYY-MM-DD, valid and not after today
                 // required: ucc_1909 → sender, date; chakshu → summary, date (sender optional)
-  -> { ok: true, kind, text, sendTo, note } | { ok: false, reason, field }
+  -> { ok: true, kind, text, sendTo, note, notes, source } | { ok: false, reason, field }
+                // K-045: notes = [{id, en, hi}] (dndUnregistered on ucc_1909); values trimmed; limits in code points
 
 ```
 

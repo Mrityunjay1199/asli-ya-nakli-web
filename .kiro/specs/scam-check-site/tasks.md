@@ -41,7 +41,7 @@ One task per run, one commit per task, box checked in that commit, test output i
   - Tests: each of the 5 situations, money-lost order 1930 → cybercrime.gov.in → bank; unknown situation refused; `zeroLiabilityBy` / `limitedLiabilityBy` / relief `reportBy` have date, weekday, days left and passed; for `incidentDate` and `bankMessageDate` each: invalid, after today, and (bank message) before the transaction refused with that `field`; `bankMessageDate` without `incidentDate` refused; 1909 and Chakshu deadline = incident + 6 / + 29 (day 1 = incident date, unless Task 0 recorded another convention); days left 0, positive and negative (passed note, step kept); RBI 2017 on 31 Dec 2026 with a bank message date (Mon–Sat count, Sunday skipped, across the year end) and without one (transaction date used, note shown); RBI 2027 on 1 Jan 2027 (5 calendar days, `appliesTo`, `notCovered` text, relief with every condition); RBI 2017 `appliesTo`, `notCovered` and `limitedCaps`; `scope` text on both rules; `spam_commercial` steps carry the DND note; a transaction on 1 Jan 2028 (no relief); holidays note present; every step has a URL or phone value; no Banned word in any step or note.
   - Covers: Req 3.1–3.9.
 
-- [ ] 5. Complaint drafts
+- [x] 5. Complaint drafts
   - Files: `site/js/core/drafts.js`, `tests/core/drafts.test.mjs`.
   - Tests: exact 1909 text for a 10-digit number and a header sender, date as dd/mm/yy; invalid and future `date` refused with `field: "date"`; the 1909 draft carries the DND note; Chakshu text holds only given details; refusal for each missing field and each over-limit field, value at the limit accepted; no Banned word; text never says it was sent.
   - Covers: Req 4.1, 4.2, 4.4.
