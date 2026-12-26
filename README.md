@@ -96,9 +96,9 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 ## Linked site: Nijama
 
-- Partner network: https://nijama.tnjobs.site/nijama ("Nijama job-offer checker"). From this site it can use only its shared `check_offer_text` rule check; it may ask its own partner TNJobs Pay, which shows the visitor a second card.
+- Partner network: https://nijama.tnjobs.site/nijama ("Nijama job-offer checker"). From this site it can use only its shared `check_offer_text` rule check; Nijama's own partner calls (to TNJobs Pay) are refused by this page, because their text is written by Nijama's model, not built by this site's Checker.
 - When a check finds a job-offer sign, the assistant may ask Nijama. The visitor first sees a consent card with the partner's name, host and request. **Always allow** counts as one allow: the next call asks again.
-- The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The runtime sends the model's whole request, so the page enforces it: `site/site.js` refuses, before any card or contact, every request that is not exactly one of the texts the Checker can build (`partnerTexts` in `site/js/core/checker.js`). The model may then tell the visitor the request was declined.
+- The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The runtime sends the model's whole request, so the page enforces it: `site/site.js` refuses, before any card or contact, every request that is not exactly one of the texts the Checker can build (`partnerTexts` in `site/js/core/checker.js`). A refused request shows no card; the runtime tells the assistant that the visitor declined, so the assistant may say so.
 - Nijama's network runs in this browser on the visitor's key; a call costs more than the card's token estimate. Its answer is general job-scam guidance about that sentence, not a verdict on the visitor's message.
 
 ## Call this site from your agent site

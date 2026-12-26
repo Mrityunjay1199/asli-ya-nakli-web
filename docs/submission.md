@@ -80,14 +80,14 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 
 - The assistant is built with the challenge's runtime and runs in the visitor's browser on the visitor's own key. It speaks English, Hindi or Hinglish and calls the same functions as the page.
 - Two agents. The front agent, `asli_guide`, checks, gives steps and writes drafts. A second agent, `cases_agent`, is the only one that can save or delete a case, and the browser shows the visitor a confirmation dialog before it runs.
-- Partner: for job-offer scams the assistant can ask Nijama, a Tamil Nadu job-offer checker on another site, after the visitor agrees on a consent card. The assistant is told to send only fixed text built from the signs found, with none of the visitor's words. The runtime itself does not filter partner requests, so the visitor sees the text on the card first.
+- Partner: for job-offer scams the assistant can ask Nijama, a Tamil Nadu job-offer checker on another site, after the visitor agrees on a consent card. The request is fixed text built from the signs found, with none of the visitor's words, and the page enforces it: any other text is refused before a card or any contact.
 - Other agent sites can call this site through its action bridge. It shares exactly three reads, open to every site: `check_message`, `get_report_steps` and `draft_complaint`. They return public rule text applied to what the caller sends and never touch saved cases; saving and deleting stay on this page.
 - The Rule pack is reusable data with a source on every rule.
 
 ### Challenges we ran into
 
 - Models add their own judgement. In our live checks (free OpenRouter models and Gemini 3.5 Flash-Lite) the models passed on the site's verdicts, sources, dates and drafts, but sometimes added "this is a scam" or their own advice. So the page shows the exact rule text in its own panels, and this is listed as a limit in the README.
-- Partner requests are not filtered by the runtime. We build the partner request from fixed Rule pack text, and the consent card shows it before it is sent.
+- Partner requests are not filtered by the runtime, which sends the model's whole request. We build the request from fixed Rule pack text, and the page's own consent hook refuses any other text before the card.
 - Splitting saves and deletes into a second agent costs time: about 1 to 1.5 s more per save or delete on Gemini 3.5 Flash-Lite.
 - GitHub Pages cannot set response headers, so the runtime's sandbox worker is served without the Content-Security-Policy the challenge recommends. This is in the README's limits.
 

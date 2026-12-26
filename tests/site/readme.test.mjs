@@ -44,6 +44,8 @@ test("the README limits list names the writes without a dialog, the CSP limit an
   assert.ok(!/`save_case`[^\n]*without showing the visitor a dialog/u.test(readme), "save_case asks first (R4.1)");
   assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
   assert.ok(readme.includes("so the page enforces it: `site/site.js` refuses, before any card or contact, every request that is not exactly one of the texts the Checker can build"), "partner requests are enforced, not left to the model");
+  assert.ok(readme.includes("Nijama's own partner calls (to TNJobs Pay) are refused by this page"), "the second hop is refused, and the README says so");
+  assert.ok(readme.includes("A refused request shows no card; the runtime tells the assistant that the visitor declined"), "honest about what the visitor sees");
   assert.ok(readme.includes("This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`."));
   for (const limit of [
     "The runtime's settings panel and its other messages are in English; the assistant's first chat message follows the page language on an https page in its own tab or on this computer;",

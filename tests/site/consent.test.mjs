@@ -90,6 +90,8 @@ test("a partner request that is not one of the site's partner texts is refused b
       "",
       undefined,
       PARTNER_TEXT.toUpperCase(),
+      ` ${PARTNER_TEXT} `,
+      "(discover available tools)",
     ]) {
       assert.equal(await AssistantMount.consent({ ...info, requestText }), "decline", String(requestText));
     }
@@ -105,7 +107,23 @@ test("an allowed partner text gets the card, and Always allow counts as one allo
   for (const [answer, expected] of [["allow", "allow"], ["decline", "decline"], ["always", "allow"]]) {
     let shown = 0;
     AssistantMount.defaultConsent = async () => (shown++, answer);
-    assert.equal(await AssistantMount.consent({ ...info, requestText: ` ${PARTNER_TEXT} ` }), expected, answer);
+    assert.equal(await AssistantMount.consent({ ...info, requestText: PARTNER_TEXT }), expected, answer);
     assert.equal(shown, 1, answer);
   }
+});
+
+test("with no Rule pack loaded, every partner request is refused", async () => {
+  const saved = App.page.rules;
+  let shown = 0;
+  AssistantMount.defaultConsent = async () => (shown++, "allow");
+  const warn = console.warn;
+  console.warn = () => {};
+  App.page.rules = null;
+  try {
+    assert.equal(await AssistantMount.consent({ ...info, requestText: PARTNER_TEXT }), "decline");
+  } finally {
+    App.page.rules = saved;
+    console.warn = warn;
+  }
+  assert.equal(shown, 0);
 });

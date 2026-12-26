@@ -155,8 +155,8 @@ export class AssistantMount {
    * Focus the card while it waits, then put focus back in the chat.
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
-   * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
-   *   declines the call when this returns anything else.
+   * :return: "decline" without a card when the request is not one of this site's partner
+   *   texts; otherwise the card's answer, with "always" turned into "allow".
    */
   static async consent(info) {
     // Only this site's own partner text may leave the page. The runtime sends the model's
@@ -183,11 +183,11 @@ export class AssistantMount {
    * Whether a request to a partner is exactly one of the texts the Checker builds.
    *
    * :param text: The request the runtime would send.
-   * :return: True only for one of partnerTexts(), after trimming outer spaces.
+   * :return: True only for exactly one of partnerTexts().
    */
   static allowedRequest(text) {
     try {
-      return typeof text === "string" && partnerTexts(App.page.pack()).includes(text.trim());
+      return typeof text === "string" && partnerTexts(App.page.pack()).includes(text);
     } catch {
       return false;
     }
