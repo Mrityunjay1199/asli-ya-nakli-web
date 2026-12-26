@@ -6,7 +6,7 @@ Nothing here is sent. The owner reviews, edits and submits. Written against comm
 
 1. Approve or edit the wording on this page: the Devpost text, the listing row, the PR title and body, the video script (D-014, D-023; it is on the wording list in `docs/STATUS.md`).
 2. Fill in your Devpost team name in the listing row (`<DevPost team>`).
-3. Record the video in your own voice, under 2 minutes, from the script below. Say it in your own words; the script is a guide. Upload it and put its link in the Devpost form.
+3. **Done 26 Dec 2026:** the video is recorded in the owner's own voice (103 s, shots 1 to 7 of the script; the README shot was left out to stay well under 2 minutes) and uploaded to YouTube as **Unlisted**: https://youtu.be/Zg9hc98LTgU. Before submitting: set it to **Public** (the challenge requires a publicly visible YouTube video) and put the link in the Devpost form. If the wording review changes text that the video shows, record those shots again.
 4. Check the Devpost submission form and rules page: add the full rule list and the form's real field list to `docs/research/challenge-rules.md`, and move the text below into the right fields.
 5. Approve the PR text; then the PR adding the row to `cognizant-ai-labs/agentic-web` is opened (not opened yet).
 6. Before submitting: re-run the public checks (`docs/research/public-checks.md`: conformance, headers, peer check, `check_partner.mjs` for Nijama; remove the partner if it fails).

@@ -1,7 +1,7 @@
 # Status
 
 **Active spec:** none. Done: `india-depth` (D-026, Tasks 0–8), `peer-ready` (D-021, Tasks 0–9), `ui-redesign`, `scam-check-site` Tasks 0–12; Task 13 preparation done (`docs/submission.md`, `docs/media/`, CONTRIBUTING.md, SECURITY.md, issue template), reviewed by a fresh agent with its MEDIUMs fixed. Site live at https://mrityunjay1199.github.io/asli-ya-nakli-web/ and green on 169d330 (`docs/research/public-checks.md`).
-**Next step:** the owner (Needs owner below): one wording pass over the wording list; record the video from the script in `docs/submission.md`; Devpost fields; approve the listing row and PR text, then the PR is opened; Devpost rules into `docs/research/challenge-rules.md`. Agents: nothing open; if wording changes come back, apply them, re-run the checks, push. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
+**Next step:** the owner (Needs owner below): one wording pass over the wording list; (video recorded and uploaded as Unlisted, 26 Dec 2026: https://youtu.be/Zg9hc98LTgU; make it Public before submitting) record the video from the script in `docs/submission.md`; Devpost fields; approve the listing row and PR text, then the PR is opened; Devpost rules into `docs/research/challenge-rules.md`. Agents: nothing open; if wording changes come back, apply them, re-run the checks, push. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
