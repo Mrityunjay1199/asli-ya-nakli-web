@@ -5,6 +5,7 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
+- `check_message` text wording (26 Dec): "Never a single word" gives no rule when one word is all the visitor gave (e.g. "OTP?"); and "in their own words" sits oddly next to "the full message text" (a forwarded SMS is not the visitor's words). Option: "…Never shorten it to a single word; if one word is all they gave, pass it and ask for the rest." Decide at the wording pass.
 - GitHub repo settings (owner account): turn on private vulnerability reporting (Settings → Code security), which `SECURITY.md` points to; create the label `rule` used by `.github/ISSUE_TEMPLATE/wrong-rule.md`.
 - Tagline (K-096): en says "call or SMS" (the 360 px header fits 3 lines; "call or message" wraps to 4 and pushes Check off the first screen), hi says "कॉल या संदेश"; WhatsApp is no longer named in the header. Decide at the wording review.
 - peer-ready Task 7 (K-084): the split was measured with 2 two-agent runs, not 3, under your 40-request cap (save 1.48×, delete 1.77× of one agent; limit 2×). OK to keep as is, or allow one more run (about 9 Vertex requests)?

@@ -154,6 +154,7 @@ test("descriptions and schemas name no tool the caller lacks, and tell the calle
     assert.match(d.description, /Give the source links from the result/u, d.name);
     assert.match(d.description, /no other personal data/u, d.name);
   }
+  assert.match(JSON.stringify(defs[0].inputSchema), /whole and unshortened.*Never a single word\./u, "the shared check asks for the whole account too");
   assert.match(JSON.stringify(defs[1].inputSchema), /today's date as you know it/u);
   assert.match(JSON.stringify(defs[2].inputSchema), /today's date as you know it/u);
 });
