@@ -1,21 +1,21 @@
 # Submission text (Task 13): owner to approve every line
 
-Nothing here is sent. The owner reviews, edits and submits. Written against commit `3059b52` (the published site is the same as `631d0b0`; later commits changed only docs and tests). `tests/site/readme.test.mjs` checks the facts below that can drift: the three shared reads, the network URL, the example labels, the rule counts, the dialog titles and the script's timings and length.
+Nothing here is sent. The owner reviews, edits and submits. Written against commit `70d153a`, the published site on 26 Dec 2026 (after the Codex review fixes K-098 and K-099). `tests/site/readme.test.mjs` checks the facts below that can drift: the three shared reads, the network URL, the example labels, the rule counts, the dialog titles and the script's timings and length.
 
 ## What the owner must still do
 
 1. Approve or edit the wording on this page: the Devpost text, the listing row, the PR title and body, the video script (D-014, D-023; it is on the wording list in `docs/STATUS.md`).
-2. Fill in your Devpost team name in the listing row (`<DevPost team>`).
+2. **Done:** the listing row names the Devpost profile `mrityunjay1199kumar` (https://devpost.com/mrityunjay1199kumar).
 3. **Done 26 Dec 2026:** the video is recorded in the owner's own voice (103 s, shots 1 to 7 of the script; the README shot was left out to stay well under 2 minutes) and uploaded to YouTube as **Unlisted**: https://youtu.be/Zg9hc98LTgU. Before submitting: set it to **Public** (the challenge requires a publicly visible YouTube video) and put the link in the Devpost form. If the wording review changes text that the video shows, record those shots again.
 4. Check the Devpost submission form and rules page: add the full rule list and the form's real field list to `docs/research/challenge-rules.md`, and move the text below into the right fields.
 5. Approve the PR text; then the PR adding the row to `cognizant-ai-labs/agentic-web` is opened (not opened yet).
 6. Before submitting: re-run the public checks (`docs/research/public-checks.md`: conformance, headers, peer check, `check_partner.mjs` for Nijama; remove the partner if it fails).
-7. Fill in the re-run date in the PR body and the test count in "How we built it".
+7. **Done:** the re-run date and the test count are filled in (26 Dec 2026, 296 tests).
 
 ## Row for `docs/agentic_websites.md` (pull request to cognizant-ai-labs/agentic-web)
 
 ```
-|https://mrityunjay1199.github.io/asli-ya-nakli-web/|Asli ya Nakli?| Checks a suspicious Indian call, SMS or WhatsApp message against official TRAI, DoT, RBI and MHA rules. Site code gives the verdict, the words behind each sign with its official source, the reporting steps with deadlines and the complaint text, in English or Hindi; it never calls a message safe. Five one-click examples need no AI key. The assistant runs on the visitor's own key, saves a case only after the visitor confirms, and can ask the Nijama job-offer checker. Other agent sites can call three reads, check_message, get_report_steps and draft_complaint, which never touch saved cases.| <DevPost team> | [Link](https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli.network.json) |
+|https://mrityunjay1199.github.io/asli-ya-nakli-web/|Asli ya Nakli?| Checks a suspicious Indian call, SMS or WhatsApp message against official TRAI, DoT, RBI and MHA rules. Site code gives the verdict, the words behind each sign with its official source, the reporting steps with deadlines and the complaint text, in English or Hindi; it never calls a message safe. Five one-click examples need no AI key. The assistant runs on the visitor's own key, saves a case only after the visitor confirms, and can ask the Nijama job-offer checker. Other agent sites can call three reads, check_message, get_report_steps and draft_complaint, which never touch saved cases.| [mrityunjay1199kumar](https://devpost.com/mrityunjay1199kumar) | [Link](https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli.network.json) |
 ```
 
 ## Pull request (do not open until the owner approves)
@@ -29,7 +29,7 @@ Adds one row to docs/agentic_websites.md for Asli ya Nakli?, https://mrityunjay1
 
 It checks suspicious Indian calls, SMS and WhatsApp messages against official TRAI, DoT, RBI and MHA rules, gives the reporting steps with deadlines and writes the complaint text. Site code decides the verdict; the assistant explains it on the visitor's own key.
 
-- Conformance: conformance/check_site.mjs on the public URL, scripted model: PASS (run on <date of the re-run>).
+- Conformance: conformance/check_site.mjs on the public URL, scripted model: PASS (run on 26 Dec 2026, commit 70d153a).
 - Partner: it can ask Nijama (https://nijama.tnjobs.site/nijama) about a job-offer pattern, after a consent card.
 - Callable by other sites: its action bridge shares three reads with every site, check_message, get_report_steps and draft_complaint. They never touch saved cases. How to call them: https://github.com/Mrityunjay1199/asli-ya-nakli-web#call-this-site-from-your-agent-site
 ```
@@ -58,7 +58,7 @@ The verdict is "Do not respond", "Be careful" or "No signs found". Each sign car
 
 When a message mentions a bank and has a link that is not on `.bank.in`, the site says so, citing the RBI circular of 22 April 2025 that asked banks to move their websites to `.bank.in` by 31 October 2025. The sign never says a link is fake. Its limits: the circular is addressed to commercial, primary (urban) co-operative, state co-operative and district central co-operative banks; any bank word counts; only links that start with `http://`, `https://` (or `hxxp://`, `hxxps://`) or `www.` are found.
 
-It then gives the official steps in order with real dates. For money lost: 1930, then cybercrime.gov.in, then the bank, and the RBI rule that applies by transaction date (the 2017 rule's working days, or the 2027 rule's five calendar days and one-time relief), with the days left. For a fraud attempt: Chakshu within 30 days; for spam: 1909 within 7 days. It writes the 1909 SMS or the Chakshu report for the visitor to send; the site sends nothing.
+It then gives the official steps in order with real dates. For money lost: 1930, then cybercrime.gov.in, then the bank, and the RBI rule that applies by transaction date (the 2017 rule's working days, estimated without the branch's holidays, or the 2027 rule's five calendar days and one-time relief), with the days left. For a fraud attempt: Chakshu within 30 days; for spam: 1909 within 7 days. It writes the 1909 SMS or the Chakshu report for the visitor to send; the site sends nothing.
 
 Cases are saved in the visitor's browser with their deadlines. "Copy summary" gives a case's plain-text summary in the page language: what happened, each deadline with its date, days left and source link, and the reference numbers. The summary is page-only: it is not an action or a shared read, so it never goes to the assistant.
 
@@ -74,7 +74,7 @@ Plain JavaScript modules: no framework, no bundler or compile step, no runtime d
 
 Code decides, the model explains: verdicts, number classes, deadlines and drafts come from the checker, and the agent instructions hold no facts.
 
-289 automated tests (`npm test` at commit `3059b52`, 26 Dec 2026; update the number at submission). On the public URL on 25 Dec 2026: the challenge's Stage 1 conformance check (scripted model) PASS, every published file served with `Access-Control-Allow-Origin: *`, and a page on another origin called the three shared reads.
+296 automated tests (`npm test` at commit `70d153a`, 26 Dec 2026). On the public URL on 26 Dec 2026: the challenge's Stage 1 conformance check (scripted model) PASS, every published file served with `Access-Control-Allow-Origin: *`, and a page on another origin called the three shared reads.
 
 ### The agentic web part
 

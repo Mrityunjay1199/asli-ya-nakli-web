@@ -89,3 +89,10 @@ Run on 25 Dec 2026 (IST, about 23:10 to 23:25) on the laptop, model `google/gemi
 - Model requests (counted by `live-check.mjs` from the page's `fetch` to `/chat/completions`): one agent 5 per run (save: model → `save_case` → reply; delete: model → `get_desk_state` → `delete_case` → reply), two agents 9 per run (each action adds one `asli_guide` call and one `cases_agent` call). Total for this measurement: 33 requests (3 × 5 + 2 × 9), under the 40-request budget set for the task; a third two-agent run would have made 42, so it was not run.
 - R5.4: neither case action takes more than twice as long (save 1.48×, delete 1.77×), so the split is kept. The delete is the closer one, and its two runs differ by 1 s; a third run would make the mean firmer.
 - The added time is about 1 to 1.5 s per action on this model; the skill's guesthouse example measured 4 s more for a cancel and 14 s more for a booking on `alibaba/qwen3.8-flash`, which was not measured here (no Otari key, D-010).
+
+## Final check after the Codex review fixes (26 Dec 2026, commit 70d153a, Vertex `gemini-3.5-flash-lite`)
+| Request | Actions called | Result |
+|---|---|---|
+| WhatsApp job offer, "ask the job-offer checker" (`--allow-partner`) | check_message (whole message, channel whatsapp), then Nijama | Pass: the consent card showed exactly "A job offer for paid online tasks. Is this a known job-scam pattern?", so the page's partner-text guard (K-099) let it through; verdict "Do not respond" with its two sources; Nijama's answer shown as its own, general job-scam guidance. Turn 11.6 s |
+| Save it as a case (`--approve-dialogs`) | get_desk_state, cases_agent → save_case | Pass: the "Save this case?" dialog with title, date, what happened and "Reference numbers 0"; saved; reply "Case saved". Turn 4 s |
+

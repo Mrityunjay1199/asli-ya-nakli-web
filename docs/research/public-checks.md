@@ -1,5 +1,17 @@
 # Public checks
 Each run checks the published site, https://mrityunjay1199.github.io/asli-ya-nakli-web/, after GitHub Pages served the commit named. Commands from the repo root.
+## 26 Dec 2026, commit 70d153a (final check before submission; Codex review fixes K-098, K-099)
+| Check | Command | Result |
+|---|---|---|
+| Stage 1 conformance | `node conformance/check_site.mjs https://mrityunjay1199.github.io/asli-ya-nakli-web/` (challenge repo at 3655714, no key) | PASS, 26 PASS lines; the real model request was skipped (no key) |
+| Headers | `node scripts/headers-check.mjs` | 81 files checked, 0 failed, PASS |
+| Callable by other sites | `check_partner.mjs .../asli_ya_nakli` | OK |
+| Nijama partner | `check_partner.mjs https://nijama.tnjobs.site/nijama --origin https://mrityunjay1199.github.io` | OK |
+| Shared reads in a browser | `node scripts/peer-check.mjs https://mrityunjay1199.github.io/asli-ya-nakli-web/` | PASS: catalog is exactly check_message, draft_complaint, get_report_steps, and each equals the page's own result |
+| Runtime copy | `diff -r site/runtime <challenge>/skills/agentify-website/runtime` | identical |
+| Repo | `npm test`; `tsc -p jsconfig.json`; `scripts/build.sh --check` | 296 pass; clean; up to date |
+| Live model (Vertex Gemini 3.5 Flash-Lite, on the PC, local site) | `scripts/live-check-vertex.sh --allow-partner --approve-dialogs` with a job offer and a save | Job offer: the Nijama card showed exactly the Rule pack partner text, Nijama answered; save: the "Save this case?" dialog, then saved |
+
 ## 25 Dec 2026, commit 631d0b0 (peer-ready and india-depth published)
 | Check | Command | Result |
 |---|---|---|
