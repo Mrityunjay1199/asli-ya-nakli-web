@@ -5,6 +5,7 @@
 **Deadline:** 11 Jan 2027, 16:00 UTC (21:30 IST). Target: submit by 8 Jan (D-025).
 
 ## Needs owner
+- **To submit (owner, 26 Dec 2026):** 1) set the YouTube video https://youtu.be/Zg9hc98LTgU to Public; 2) fill the Devpost form from `docs/submission.md` (site URL, description, video link, screenshots from `docs/media/`) and submit before 11 Jan 2027 16:00 UTC; 3) approve the lines "Changed after D-027" in the wording list. Listing PR open: https://github.com/cognizant-ai-labs/agentic-web/pull/430. Until 18 Jan 2027 17:00 PT run `node scripts/headers-check.mjs` daily.
 - `check_message` text wording (26 Dec): "Never a single word" gives no rule when one word is all the visitor gave (e.g. "OTP?"); and "in their own words" sits oddly next to "the full message text" (a forwarded SMS is not the visitor's words). Option: "…Never shorten it to a single word; if one word is all they gave, pass it and ask for the rest." Decide at the wording pass.
 - GitHub repo settings (owner account): turn on private vulnerability reporting (Settings → Code security), which `SECURITY.md` points to; create the label `rule` used by `.github/ISSUE_TEMPLATE/wrong-rule.md`.
 - Tagline (K-096): en says "call or SMS" (the 360 px header fits 3 lines; "call or message" wraps to 4 and pushes Check off the first screen), hi says "कॉल या संदेश"; WhatsApp is no longer named in the header. Decide at the wording review.

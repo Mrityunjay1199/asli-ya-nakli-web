@@ -8,7 +8,7 @@ Nothing here is sent. The owner reviews, edits and submits. Written against comm
 2. **Done:** the listing row names the Devpost profile `mrityunjay1199kumar` (https://devpost.com/mrityunjay1199kumar).
 3. **Done 26 Dec 2026:** the video is recorded in the owner's own voice (103 s, shots 1 to 7 of the script; the README shot was left out to stay well under 2 minutes) and uploaded to YouTube as **Unlisted**: https://youtu.be/Zg9hc98LTgU. Before submitting: set it to **Public** (the challenge requires a publicly visible YouTube video) and put the link in the Devpost form. If the wording review changes text that the video shows, record those shots again.
 4. Check the Devpost submission form and rules page: add the full rule list and the form's real field list to `docs/research/challenge-rules.md`, and move the text below into the right fields.
-5. Approve the PR text; then the PR adding the row to `cognizant-ai-labs/agentic-web` is opened (not opened yet).
+5. **Done 26 Dec 2026:** the PR adding the row is open: https://github.com/cognizant-ai-labs/agentic-web/pull/430 (owner's go in chat).
 6. Before submitting: re-run the public checks (`docs/research/public-checks.md`: conformance, headers, peer check, `check_partner.mjs` for Nijama; remove the partner if it fails).
 7. **Done:** the re-run date and the test count are filled in (26 Dec 2026, 296 tests).
 
@@ -18,7 +18,7 @@ Nothing here is sent. The owner reviews, edits and submits. Written against comm
 |https://mrityunjay1199.github.io/asli-ya-nakli-web/|Asli ya Nakli?| Checks a suspicious Indian call, SMS or WhatsApp message against official TRAI, DoT, RBI and MHA rules. Site code gives the verdict, the words behind each sign with its official source, the reporting steps with deadlines and the complaint text, in English or Hindi; it never calls a message safe. Five one-click examples need no AI key. The assistant runs on the visitor's own key, saves a case only after the visitor confirms, and can ask the Nijama job-offer checker. Other agent sites can call three reads, check_message, get_report_steps and draft_complaint, which never touch saved cases.| [mrityunjay1199kumar](https://devpost.com/mrityunjay1199kumar) | [Link](https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli.network.json) |
 ```
 
-## Pull request (do not open until the owner approves)
+## Pull request (opened 26 Dec 2026: https://github.com/cognizant-ai-labs/agentic-web/pull/430)
 
 Title: `Add Asli ya Nakli? (Indian scam-message checker)`
 
