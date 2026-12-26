@@ -9,7 +9,7 @@
 - GitHub repo settings (owner account): turn on private vulnerability reporting (Settings → Code security), which `SECURITY.md` points to; create the label `rule` used by `.github/ISSUE_TEMPLATE/wrong-rule.md`.
 - Tagline (K-096): en says "call or SMS" (the 360 px header fits 3 lines; "call or message" wraps to 4 and pushes Check off the first screen), hi says "कॉल या संदेश"; WhatsApp is no longer named in the header. Decide at the wording review.
 - peer-ready Task 7 (K-084): the split was measured with 2 two-agent runs, not 3, under your 40-request cap (save 1.48×, delete 1.77× of one agent; limit 2×). OK to keep as is, or allow one more run (about 9 Vertex requests)?
-- Wording review (D-014, D-023): one pass at the end over every new and changed string on the wording list below (English and Hindi), including the peer-ready examples, the key sentence, the `save_case` dialog and the caller text.
+- Wording review: **done, approved with no changes (D-027, 26 Dec 2026).**
 - Task 13 (D-016, D-024): edit `docs/submission.md`, record the video after peer-ready is published (under 2 minutes, your voice, script in `docs/submission.md`), check the Devpost rules page and add the full rule list to `docs/research/challenge-rules.md`; then the PR row to `cognizant-ai-labs/agentic-web` is opened with your OK on its wording.
 
 ## Owner decisions this session
