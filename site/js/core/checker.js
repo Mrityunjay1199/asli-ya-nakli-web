@@ -91,6 +91,25 @@ export function partnerText(signIds, rules) {
   return out.length > PARTNER_MAX ? null : out;
 }
 /**
+ * Every request text partnerText can produce: the template with each combination of
+ * extras. The page refuses any other text to a partner (site.js consent check), because
+ * the runtime sends the model's whole request.
+ * @param {any} rules
+ * @returns {string[]}
+ */
+export function partnerTexts(rules) {
+  const p = rules.partner.nijama;
+  const keys = Object.keys(p.extra);
+  /** @type {Set<string>} */
+  const out = new Set();
+  for (let mask = 0; mask < 2 ** keys.length; mask++) {
+    const ids = [p.sign, ...keys.filter((_, i) => mask & (2 ** i))];
+    const text = partnerText(ids, rules);
+    if (text) out.add(text);
+  }
+  return [...out];
+}
+/**
  * Check a message and its sender.
  * @param {{text?: unknown, number?: any, numberKind?: any, header?: any, channel?: any}} input
  * @param {any} rules

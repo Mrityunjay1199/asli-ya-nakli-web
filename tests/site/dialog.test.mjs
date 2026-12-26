@@ -141,11 +141,11 @@ test("a chat form that bundles delete_case with another action runs nothing", as
   const args = validDelete();
   const before = pageSnapshot();
   const plan = [
-    ...reg.prepare({ kind: "action", action: ref(reg, "show_check_on_page"), arguments: { text: "Share the OTP now" } }),
+    ...reg.prepare({ kind: "action", action: ref(reg, "check_message"), arguments: { text: "Share the OTP now" } }),
     ...reg.prepare({ kind: "action", action: ref(reg, "delete_case"), arguments: args }),
   ];
   const savePlan = [
-    ...reg.prepare({ kind: "action", action: ref(reg, "show_check_on_page"), arguments: { text: "Share the OTP now" } }),
+    ...reg.prepare({ kind: "action", action: ref(reg, "check_message"), arguments: { text: "Share the OTP now" } }),
     ...reg.prepare({ kind: "action", action: ref(reg, "save_case"), arguments: { title: "x", date: "2027-01-08", situation: "attempted_fraud" } }),
   ];
   for (const [bundle, confirm] of [[plan, "Delete the case"], [savePlan, "Save the case"]]) {
@@ -166,7 +166,7 @@ test("other bundles get the runtime's dialog", async () => {
   document.provide("#ns-input", [new StubElement("textarea")]);
   // Neither bundle holds one of this page's DIALOGS actions: save_case and delete_case
   // from a partner's origin are the partner's, so they get the runtime's dialog too.
-  const writes = [{ action: "show_check_on_page", origin: BASE, effect: "write", arguments: {} }, { action: "show_check_on_page", origin: BASE, effect: "write", arguments: {} }];
+  const writes = [{ action: "check_message", origin: BASE, effect: "read", arguments: {} }, { action: "get_report_steps", origin: BASE, effect: "read", arguments: {} }];
   const partner = [saveItem({}, "https://partner.example"), item({}, "https://partner.example")];
   for (const items of [writes, partner]) assert.equal(await AssistantMount.review(items), false);
   assert.deepEqual(seen, [writes, partner]);

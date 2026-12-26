@@ -18,7 +18,7 @@ test("the model is told to pass the whole message to website_check_message, neve
   const ctx = context(loaded, reg, model, async () => false);
   const result = await runAgent(ctx, ctx.frontMan, MESSAGE, null, []);
   assert.equal(result.text, "Do not respond.");
-  for (const name of ["website_check_message", "website_show_check_on_page"]) {
+  for (const name of ["website_check_message"]) {
     const offered = model.calls[0].tools.find((/** @type {any} */ t) => t.function.name === name);
     assert.ok(offered, `${name} is offered to the front agent`);
     const text = offered.function.parameters.properties.text.description;

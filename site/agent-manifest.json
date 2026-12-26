@@ -76,7 +76,6 @@
       "get_desk_state",
       "get_case",
       "check_message",
-      "show_check_on_page",
       "get_report_steps",
       "draft_complaint",
       "save_case",

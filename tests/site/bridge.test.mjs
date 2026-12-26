@@ -10,7 +10,7 @@ const root = (/** @type {string} */ p) => new URL(`../../${p}`, import.meta.url)
 const pack = JSON.parse(await readFile(root("site/rules/in.json"), "utf8"));
 const NOW = Date.UTC(2027, 0, 9, 12, 0);
 const SHARED = ["check_message", "get_report_steps", "draft_complaint"];
-const UNSHARED = ["get_desk_state", "get_case", "show_check_on_page", "save_case", "delete_case"];
+const UNSHARED = ["get_desk_state", "get_case", "save_case", "delete_case", "show_check_on_page"];
 /** @type {(() => void)[]} */
 const cleanups = [];
 afterEach(() => {

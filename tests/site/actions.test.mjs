@@ -16,7 +16,7 @@ test("every agentTools name is a registered local-only action with no TODO; writ
   assert.deepEqual([...byName.keys()].sort(), [...loaded.manifest.actions.agentTools].sort());
   const effects = Object.fromEntries([...byName].map(([n, e]) => [n, e.effect]));
   assert.deepEqual(effects, {
-    get_desk_state: "read", get_case: "read", check_message: "read", show_check_on_page: "write",
+    get_desk_state: "read", get_case: "read", check_message: "read",
     get_report_steps: "read", draft_complaint: "read", save_case: "irreversible", delete_case: "irreversible",
   });
   for (const [name, e] of byName) {
@@ -123,11 +123,10 @@ test("the case summary is page-only: no action or shared read returns it or call
       await run(reg, "get_report_steps", { situation: "money_lost", incidentDate: TODAY }),
       await run(reg, "draft_complaint", { kind: "chakshu", summary: "x", date: TODAY }),
     ];
-    // The writes too: a save, a check shown on the page and a delete (approved dialogs).
+    // The changes too: a save and a delete (approved dialogs).
     const other = arrangeCase({ title: "Other", refs: ["OTHER-REF-1"] });
     const writes = [
       await run(reg, "save_case", { title: "Saved by the model", date: TODAY, situation: "attempted_fraud", refs: ["MODEL-REF-9"] }),
-      await run(reg, "show_check_on_page", { text: "share the OTP now" }),
     ];
     const deleted = await run(reg, "delete_case", { id: other.id, expectedVersion: (await run(reg, "get_desk_state")).casesVersion });
     const marker = STRINGS.summary_deadlines.en.split("(")[0].trim();
@@ -151,7 +150,7 @@ test("each action's refusal carries the pack's English text, its code and field,
   const v = App.page.getState().casesVersion;
   const cases = [
     ["check_message", { text: "   " }, "text_empty", "text"],
-    ["show_check_on_page", { text: "x".repeat(4001) }, "text_too_long", "text"],
+    ["check_message", { text: "x".repeat(4001) }, "text_too_long", "text"],
     ["check_message", { text: "hi", number: "98765abc10" }, "number_invalid", "number"],
     ["get_report_steps", { situation: "money_lost", incidentDate: "2027-01-10" }, "date_future", "incidentDate"],
     ["get_report_steps", { situation: "money_lost", bankMessageDate: "2027-01-05" }, "bank_date_needs_incident", "incidentDate"],

@@ -60,13 +60,6 @@ export async function registerActions(actions) {
     execute: wrap((a) => page.checkRead(a)),
   });
   actions.register({
-    name: "show_check_on_page",
-    description: "Run the same check and show it in the page's result panel. Call it only when the visitor asks to see the check on the page. Returns the same result as website_check_message.",
-    effect: "write",
-    inputSchema: checkSchema(),
-    execute: wrap((a) => page.check(a)),
-  });
-  actions.register({
     name: "get_report_steps",
     description: stepsDescription(DATE_HINT),
     effect: "read",

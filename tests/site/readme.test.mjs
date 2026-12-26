@@ -39,18 +39,19 @@ test("the README's partner text example is what the pack builds, and the partner
 });
 
 test("the README limits list names the writes without a dialog, the CSP limit and the subpath", async () => {
-  assert.ok(readme.includes("\n- The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow;"), "R4.4");
+  assert.ok(readme.includes("\n- The assistant has no `write` action: every action that changes something on the page (`save_case`, `delete_case`) is `irreversible`"), "no write action runs without a dialog");
+  assert.ok(!readme.includes("`show_check_on_page`"), "the removed action is not described");
   assert.ok(!/`save_case`[^\n]*without showing the visitor a dialog/u.test(readme), "save_case asks first (R4.1)");
   assert.match(readme, /cannot set response headers, so `runtime\/sandbox-worker\.js` is served without the Content-Security-Policy/u);
-  assert.match(readme, /\*\*the runtime does not filter partner requests\*\*/u);
+  assert.ok(readme.includes("so the page enforces it: `site/site.js` refuses, before any card or contact, every request that is not exactly one of the texts the Checker can build"), "partner requests are enforced, not left to the model");
   assert.ok(readme.includes("This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`."));
   for (const limit of [
     "The runtime's settings panel and its other messages are in English; the assistant's first chat message follows the page language on an https page in its own tab or on this computer;",
     "Static hosting only, with the challenge's patched copy of nsdeploy's runtime.",
     "at most 4 per message and 1 per partner",
     "never answers leaves the chat waiting",
-    "shows only the first 140 characters of a request; the partner gets all of it",
-    "without its scheme, and \"Always allow\" covers that host",
+    "shows only the first 140 characters of a request; every request this page lets through is one of its own partner texts, which are shorter",
+    "without its scheme. The runtime follows a redirect of the partner's files without a new card.",
     "the `.well-known` files are not at the domain root",
     "The LLM provider must allow CORS. The network file, including its instructions, is public.",
     "a call costs more than the card's token estimate",

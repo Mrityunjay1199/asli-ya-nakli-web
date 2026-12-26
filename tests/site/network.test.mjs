@@ -107,7 +107,7 @@ test("no Banned word in GREETING, DIALOGS or the assistant section", () => {
 });
 /** The website tools each agent lists (peer-ready R5.1). */
 const AGENT_TOOLS = {
-  asli_guide: ["get_desk_state", "get_case", "check_message", "show_check_on_page", "get_report_steps", "draft_complaint"],
+  asli_guide: ["get_desk_state", "get_case", "check_message", "get_report_steps", "draft_complaint"],
   cases_agent: ["save_case", "delete_case", "get_case", "get_desk_state"],
 };
 test("two agents: only cases_agent lists save_case and delete_case, only the two reads are on both (peer-ready R5.1, R5.5)", async () => {

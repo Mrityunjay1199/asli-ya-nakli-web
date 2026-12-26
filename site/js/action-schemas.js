@@ -7,7 +7,7 @@
 // The Checker matches patterns in this text, so a shortened or one-word text misses signs.
 const TEXT = "Pass everything the visitor said about the message or call, whole and unshortened, in their own words: the full message text, or all of what the caller said. Never a single word.";
 /**
- * The shared check arguments of check_message and show_check_on_page. Bounds are looser
+ * The check arguments of check_message (the page action and the shared read). Bounds are looser
  * than the site's own limits, so the site gives its own message.
  * @returns {object}
  */

@@ -2,7 +2,8 @@
 // site.js's consent-card focus handling, from the skill's agentified.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AssistantMount, document } from "./harness.mjs";
+import { partnerTexts } from "../../site/js/core/checker.js";
+import { App, AssistantMount, document, rules } from "./harness.mjs";
 import { StubElement } from "./stub_element.mjs";
 
 /** @type {any} */
@@ -25,7 +26,8 @@ function consentCard(text) {
   return { card, title };
 }
 
-const info = { kind: "network", peerLabel: "Partner Site", peerOrigin: "partner.example", requestText: "What do you offer?" };
+const PARTNER_TEXT = "A job offer for paid online tasks. Is this a known job-scam pattern?";
+const info = { kind: "network", peerLabel: "Partner Site", peerOrigin: "partner.example", requestText: PARTNER_TEXT };
 
 test("the newest consent card gets a name and focus, and focus then returns to the chat", async () => {
   const older = consentCard("Contact Older Partner on your behalf?");
@@ -65,5 +67,45 @@ test("a visitor typing in the page's own form keeps focus when a consent card ap
     assert.notEqual(chatInput.focused, true);
   } finally {
     /** @type {any} */ (document).activeElement = null;
+  }
+});
+
+test("partnerTexts lists the template with every combination of extras, each short enough for the card", () => {
+  const texts = partnerTexts(rules);
+  assert.ok(texts.includes(PARTNER_TEXT));
+  assert.ok(texts.includes("A job offer for paid online tasks that asks you to share an OTP or PIN and that has a link. Is this a known job-scam pattern?"));
+  assert.equal(texts.length, 2 ** Object.keys(rules.partner.nijama.extra).length);
+  for (const text of texts) assert.ok(text.length <= 140, text);
+});
+test("a partner request that is not one of the site's partner texts is refused before any card", async () => {
+  if (!App.page.rules) App.page.setRules(rules);
+  let shown = 0;
+  AssistantMount.defaultConsent = async () => (shown++, "allow");
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    for (const requestText of [
+      `${PARTNER_TEXT} The visitor's number is 98765 43210.`,
+      "What do you offer?",
+      "",
+      undefined,
+      PARTNER_TEXT.toUpperCase(),
+    ]) {
+      assert.equal(await AssistantMount.consent({ ...info, requestText }), "decline", String(requestText));
+    }
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(shown, 0, "no card was shown");
+});
+test("an allowed partner text gets the card, and Always allow counts as one allow", async () => {
+  if (!App.page.rules) App.page.setRules(rules);
+  document.provide("#ns-msgs .ns-consent", []);
+  document.provide("#ns-input", [new StubElement("textarea")]);
+  for (const [answer, expected] of [["allow", "allow"], ["decline", "decline"], ["always", "allow"]]) {
+    let shown = 0;
+    AssistantMount.defaultConsent = async () => (shown++, answer);
+    assert.equal(await AssistantMount.consent({ ...info, requestText: ` ${PARTNER_TEXT} ` }), expected, answer);
+    assert.equal(shown, 1, answer);
   }
 });

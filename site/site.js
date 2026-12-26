@@ -3,6 +3,7 @@
 // The page needs the mount markup in index.html#assistant.
 // Adapted from the challenge skill's templates/site.js (commit in docs/SOURCES.md).
 // App.page is imported by the URL the page script uses, so there is one page state.
+import { partnerTexts } from "./js/core/checker.js";
 import { weekday } from "./js/core/dates.js";
 import { dateText, t } from "./js/i18n.js";
 import { App } from "./js/page/app.js";
@@ -158,6 +159,14 @@ export class AssistantMount {
    *   declines the call when this returns anything else.
    */
   static async consent(info) {
+    // Only this site's own partner text may leave the page. The runtime sends the model's
+    // whole request and the card shows only its first 140 characters, so a request that
+    // is not one of the texts the Checker builds from the Rule pack is refused here,
+    // before any card and before any contact.
+    if (!AssistantMount.allowedRequest(info && info.requestText)) {
+      console.warn("Refused a partner request that is not one of this site's partner texts.");
+      return "decline";
+    }
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
@@ -165,7 +174,23 @@ export class AssistantMount {
     const decision = await answer;
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
-    return decision;
+    // "Always allow" would make the runtime skip this hook, and so the check above, for
+    // that host: it counts as one allow, and the next call asks again.
+    return decision === "always" ? "allow" : decision;
+  }
+
+  /**
+   * Whether a request to a partner is exactly one of the texts the Checker builds.
+   *
+   * :param text: The request the runtime would send.
+   * :return: True only for one of partnerTexts(), after trimming outer spaces.
+   */
+  static allowedRequest(text) {
+    try {
+      return typeof text === "string" && partnerTexts(App.page.pack()).includes(text.trim());
+    } catch {
+      return false;
+    }
   }
 
   /**

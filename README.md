@@ -85,7 +85,6 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 | `get_desk_state` | read | today in India, saved cases without reference numbers, what the site cannot do, the Nijama link |
 | `get_case` | read | one case with its reference numbers, only when asked |
 | `check_message` | read | the Checker's result, with source links |
-| `show_check_on_page` | write | the same check, shown in the page's result panel |
 | `get_report_steps` | read | steps and deadlines |
 | `draft_complaint` | read | 1909 or Chakshu text |
 | `save_case` | irreversible | saves a case in this browser after the visitor confirms in a dialog |
@@ -98,8 +97,8 @@ Code decides, the model explains: verdicts, number classes, deadlines and drafts
 ## Linked site: Nijama
 
 - Partner network: https://nijama.tnjobs.site/nijama ("Nijama job-offer checker"). From this site it can use only its shared `check_offer_text` rule check; it may ask its own partner TNJobs Pay, which shows the visitor a second card.
-- When a check finds a job-offer sign, the assistant may ask Nijama. The visitor first sees a consent card with the partner's name, host and request. **Always allow** skips the card for that host until the page is reloaded.
-- The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The assistant is told to send exactly that and never names, emails, phone numbers or codes, but **the runtime does not filter partner requests**: the visitor checks the text on the card.
+- When a check finds a job-offer sign, the assistant may ask Nijama. The visitor first sees a consent card with the partner's name, host and request. **Always allow** counts as one allow: the next call asks again.
+- The request is the check's `partnerText`, built only from Rule pack text and the signs found ("A job offer for paid online tasks. Is this a known job-scam pattern?"), so it holds no visitor text. The runtime sends the model's whole request, so the page enforces it: `site/site.js` refuses, before any card or contact, every request that is not exactly one of the texts the Checker can build (`partnerTexts` in `site/js/core/checker.js`). The model may then tell the visitor the request was declined.
 - Nijama's network runs in this browser on the visitor's key; a call costs more than the card's token estimate. Its answer is general job-scam guidance about that sentence, not a verdict on the visitor's message.
 
 ## Call this site from your agent site
@@ -120,12 +119,12 @@ The Checker runs in the browser. Nothing is stored on a server. When the visitor
 ## Limits
 
 - Static hosting only, with the challenge's patched copy of nsdeploy's runtime.
-- The `write` action `show_check_on_page` runs without showing the visitor a dialog first, which the spec does not allow; a model that follows text in a partner's answer could change the page without asking.
+- The assistant has no `write` action: every action that changes something on the page (`save_case`, `delete_case`) is `irreversible`, so the visitor confirms it in a dialog that shows its details first (spec §3.1). The assistant shows checks in the chat; the page's own Check button shows them on the page.
 - Partners get only the actions a site's `bridge/bridge-actions.js` shares. This site shares three reads with every site: `check_message`, `get_report_steps` and `draft_complaint`. They return only public rule text applied to what the caller sends, and never touch saved cases; saving or deleting a case stays on this page. How to call them: [Call this site from your agent site](#call-this-site-from-your-agent-site).
 - Each partner call runs on the visitor's key after the visitor agrees, at most 4 per message and 1 per partner.
 - A partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded.
-- The consent card shows only the first 140 characters of a request; the partner gets all of it.
-- The consent card shows the partner's host without its scheme, and "Always allow" covers that host until reload.
+- The consent card shows only the first 140 characters of a request; every request this page lets through is one of its own partner texts, which are shorter.
+- The consent card shows the partner's host without its scheme. The runtime follows a redirect of the partner's files without a new card.
 - The site is a GitHub Pages project page under `/asli-ya-nakli-web/`: the `.well-known` files are not at the domain root, so they do nothing for discovery, and a partner that names this site may show the visitor a card for it (allowing it only skips the call).
 - GitHub Pages cannot set response headers, so `runtime/sandbox-worker.js` is served without the Content-Security-Policy the challenge skill recommends.
 - The LLM provider must allow CORS. The network file, including its instructions, is public.
