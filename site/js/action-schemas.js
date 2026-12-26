@@ -4,7 +4,8 @@
 // Task 3. Enums come from the Rule pack. Where the two differ is how the model finds
 // today's date: the page points to website_get_desk_state, the bridge cannot.
 /** @typedef {{inDescription: string, inField: string}} DateHint */
-const TEXT = "The message text, or what the caller said, in the visitor's own words.";
+// The Checker matches patterns in this text, so a shortened or one-word text misses signs.
+const TEXT = "Pass everything the visitor said about the message or call, whole and unshortened, in their own words: the full message text, or all of what the caller said. Never a single word.";
 /**
  * The shared check arguments of check_message and show_check_on_page. Bounds are looser
  * than the site's own limits, so the site gives its own message.
